@@ -1,0 +1,290 @@
+"""FonBench — worker d'évaluation.
+
+Boucle : réclame une soumission `queued` dans Supabase, télécharge le modèle
+(révision figée) et le benchmark (révision figée), transcrit, calcule WER/CER
+via fonbench_eval, écrit le résultat, marque `done` (ou `failed`).
+
+Variables d'environnement (chargées aussi depuis ../.env si présent) :
+  SUPABASE_URL / NEXT_PUBLIC_SUPABASE_URL   URL du projet
+  SUPABASE_SECRET_KEY                        clé service
+  HF_TOKEN                                   token HF lecture (benchmarks)
+  BATCH_SIZE      taille de batch d'inférence (défaut 8)
+  MAX_UTTERANCES  limite d'énoncés — pour les tests uniquement (défaut : tout)
+  POLL_SECONDS    intervalle entre deux vérifications de la file (défaut 30)
+  RUN_ONCE=1      vider la file puis s'arrêter (mode job/cron)
+
+Usage :  python worker.py            # boucle
+         RUN_ONCE=1 python worker.py # un passage
+"""
+
+from __future__ import annotations
+
+import datetime
+import os
+import sys
+import time
+import traceback
+
+import requests
+
+# fonbench_eval.py vit dans ../eval (monorepo) ou à côté (déploiement).
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "eval"))
+sys.path.insert(0, os.path.dirname(__file__))
+from fonbench_eval import FONBENCH_EVAL_VERSION, compute_metrics  # noqa: E402
+
+WORKER_VERSION = f"worker-0.1.0/eval-{FONBENCH_EVAL_VERSION}"
+
+# --- config ------------------------------------------------------------
+
+def _load_dotenv() -> None:
+    """Charge ../.env (clé=valeur) sans dépendance externe."""
+    path = os.path.join(os.path.dirname(__file__), "..", ".env")
+    if not os.path.exists(path):
+        return
+    for line in open(path, encoding="utf-8"):
+        line = line.strip()
+        if line and not line.startswith("#") and "=" in line:
+            key, _, value = line.partition("=")
+            os.environ.setdefault(key.strip(), value.strip())
+
+
+_load_dotenv()
+
+SUPABASE_URL = (
+    os.environ.get("SUPABASE_URL")
+    or os.environ.get("NEXT_PUBLIC_SUPABASE_URL")
+    or ""
+).rstrip("/")
+SECRET_KEY = os.environ.get("SUPABASE_SECRET_KEY", "")
+HF_TOKEN = os.environ.get("HF_TOKEN") or None
+BATCH_SIZE = int(os.environ.get("BATCH_SIZE", "8"))
+MAX_UTTERANCES = int(os.environ.get("MAX_UTTERANCES", "0"))  # 0 = tout
+POLL_SECONDS = int(os.environ.get("POLL_SECONDS", "30"))
+RUN_ONCE = os.environ.get("RUN_ONCE") == "1"
+
+if not SUPABASE_URL or not SECRET_KEY:
+    sys.exit("SUPABASE_URL et SUPABASE_SECRET_KEY sont requis")
+
+REST = f"{SUPABASE_URL}/rest/v1"
+HEADERS = {
+    "apikey": SECRET_KEY,
+    "Authorization": f"Bearer {SECRET_KEY}",
+    "Content-Type": "application/json",
+}
+
+
+def _now() -> str:
+    return datetime.datetime.now(datetime.timezone.utc).isoformat()
+
+
+def log(msg: str) -> None:
+    print(f"[{_now()}] {msg}", flush=True)
+
+
+# --- accès Supabase ----------------------------------------------------
+
+def claim_next_submission() -> dict | None:
+    """Prend la plus ancienne soumission queued (passage atomique en running)."""
+    r = requests.get(
+        f"{REST}/submissions",
+        headers=HEADERS,
+        params={
+            "status": "eq.queued",
+            "order": "created_at.asc",
+            "limit": "1",
+            "select": "*",
+        },
+        timeout=30,
+    )
+    r.raise_for_status()
+    rows = r.json()
+    if not rows:
+        return None
+
+    sub = rows[0]
+    r = requests.patch(
+        f"{REST}/submissions",
+        headers={**HEADERS, "Prefer": "return=representation"},
+        params={"id": f"eq.{sub['id']}", "status": "eq.queued"},
+        json={"status": "running", "started_at": _now()},
+        timeout=30,
+    )
+    r.raise_for_status()
+    claimed = r.json()
+    return claimed[0] if claimed else None  # None = pris par un autre worker
+
+
+def get_benchmark(benchmark_id: str) -> dict:
+    r = requests.get(
+        f"{REST}/benchmarks",
+        headers=HEADERS,
+        params={"id": f"eq.{benchmark_id}", "select": "*"},
+        timeout=30,
+    )
+    r.raise_for_status()
+    return r.json()[0]
+
+
+def get_secret_token(submission_id: str) -> str | None:
+    r = requests.get(
+        f"{REST}/submission_secrets",
+        headers=HEADERS,
+        params={"submission_id": f"eq.{submission_id}", "select": "hf_token"},
+        timeout=30,
+    )
+    r.raise_for_status()
+    rows = r.json()
+    return rows[0]["hf_token"] if rows else None
+
+
+def delete_secret(submission_id: str) -> None:
+    requests.delete(
+        f"{REST}/submission_secrets",
+        headers=HEADERS,
+        params={"submission_id": f"eq.{submission_id}"},
+        timeout=30,
+    )
+
+
+def finish(submission_id: str, status: str, error: str | None = None) -> None:
+    requests.patch(
+        f"{REST}/submissions",
+        headers=HEADERS,
+        params={"id": f"eq.{submission_id}"},
+        json={
+            "status": status,
+            "error_message": (error or "")[:500] or None,
+            "finished_at": _now(),
+        },
+        timeout=30,
+    ).raise_for_status()
+
+
+def insert_result(sub: dict, metrics: dict, eval_seconds: float, rtf: float | None) -> None:
+    requests.post(
+        f"{REST}/results",
+        headers=HEADERS,
+        json={
+            "submission_id": sub["id"],
+            "model_id": sub["model_id"],
+            "model_revision": sub["model_revision"],
+            "benchmark_id": sub["benchmark_id"],
+            "benchmark_version": sub["benchmark_version"],
+            "wer": metrics["wer"],
+            "cer": metrics["cer"],
+            "rtf": rtf,
+            "eval_seconds": round(eval_seconds, 1),
+            "worker_version": WORKER_VERSION,
+        },
+        timeout=30,
+    ).raise_for_status()
+
+
+# --- évaluation --------------------------------------------------------
+
+TEXT_COLUMNS = ["text", "sentence", "transcription", "transcript", "normalized_text"]
+
+
+def evaluate(sub: dict, benchmark: dict, model_token: str | None) -> tuple[dict, float, float | None]:
+    import torch
+    from datasets import Audio, load_dataset
+    from transformers import pipeline
+    from transformers.pipelines.pt_utils import KeyDataset
+
+    device = 0 if torch.cuda.is_available() else -1
+    log(f"  chargement du modèle {sub['model_id']}@{sub['model_revision'][:8]} "
+        f"(device={'cuda' if device == 0 else 'cpu'})")
+    asr = pipeline(
+        "automatic-speech-recognition",
+        model=sub["model_id"],
+        revision=sub["model_revision"],
+        token=model_token or HF_TOKEN,
+        trust_remote_code=False,  # jamais de code arbitraire des dépôts soumis
+        device=device,
+    )
+
+    log(f"  chargement du benchmark {benchmark['hf_dataset_id']}"
+        f"@{benchmark['hf_revision'][:8]} split={benchmark['hf_split']}")
+    ds = load_dataset(
+        benchmark["hf_dataset_id"],
+        benchmark.get("hf_config") or None,
+        revision=benchmark["hf_revision"],
+        split=benchmark["hf_split"],
+        token=HF_TOKEN,
+    )
+
+    audio_col = "audio" if "audio" in ds.column_names else ds.column_names[0]
+    text_col = next((c for c in TEXT_COLUMNS if c in ds.column_names), None)
+    if text_col is None:
+        raise RuntimeError(
+            f"colonne de transcription introuvable parmi {ds.column_names}"
+        )
+    ds = ds.cast_column(audio_col, Audio(sampling_rate=16000))
+
+    if MAX_UTTERANCES > 0:
+        ds = ds.select(range(min(MAX_UTTERANCES, len(ds))))
+        log(f"  ⚠ mode test : limité à {len(ds)} énoncés")
+
+    references = list(ds[text_col])
+    hypotheses: list[str] = []
+    started = time.time()
+    for out in asr(KeyDataset(ds, audio_col), batch_size=BATCH_SIZE):
+        hypotheses.append(out["text"] if isinstance(out, dict) else str(out))
+        if len(hypotheses) % 100 == 0:
+            log(f"  {len(hypotheses)}/{len(ds)} transcrits "
+                f"({time.time() - started:.0f}s)")
+    eval_seconds = time.time() - started
+
+    metrics = compute_metrics(references, hypotheses)
+
+    # RTF sur l'éval complète uniquement (durée du benchmark connue en base)
+    rtf = None
+    if not MAX_UTTERANCES and benchmark.get("duration_hours"):
+        rtf = round(eval_seconds / (float(benchmark["duration_hours"]) * 3600), 3)
+
+    return metrics, eval_seconds, rtf
+
+
+def process_one() -> bool:
+    """Traite une soumission. Renvoie False si la file est vide."""
+    sub = claim_next_submission()
+    if sub is None:
+        return False
+
+    log(f"▶ éval {sub['model_id']} sur {sub['benchmark_id']} (id={sub['id'][:8]})")
+    model_token = get_secret_token(sub["id"])
+    try:
+        benchmark = get_benchmark(sub["benchmark_id"])
+        metrics, eval_seconds, rtf = evaluate(sub, benchmark, model_token)
+        insert_result(sub, metrics, eval_seconds, rtf)
+        finish(sub["id"], "done")
+        log(f"✔ terminé : WER={metrics['wer']:.2%} CER={metrics['cer']:.2%} "
+            f"en {eval_seconds:.0f}s")
+    except Exception as exc:  # noqa: BLE001 — tout échec doit marquer failed
+        log(f"✘ échec : {exc}")
+        traceback.print_exc()
+        finish(sub["id"], "failed", f"{type(exc).__name__}: {exc}")
+    finally:
+        model_token = None
+        delete_secret(sub["id"])  # le token ne survit jamais à l'évaluation
+
+    return True
+
+
+def main() -> None:
+    log(f"FonBench worker {WORKER_VERSION} — file: {SUPABASE_URL}")
+    while True:
+        try:
+            busy = process_one()
+        except Exception as exc:  # erreur d'infra (réseau…) : on réessaie
+            log(f"erreur de boucle : {exc}")
+            busy = False
+        if not busy:
+            if RUN_ONCE:
+                log("file vide — arrêt (RUN_ONCE)")
+                return
+            time.sleep(POLL_SECONDS)
+
+
+if __name__ == "__main__":
+    main()

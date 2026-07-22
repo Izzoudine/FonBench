@@ -1,0 +1,14 @@
+# Secrets — ne jamais commiter
+.env
+.env.*
+!.env.example
+
+# Dépendances / builds
+node_modules/
+.next/
+__pycache__/
+*.pyc
+.venv/
+
+# Divers
+.DS_Store

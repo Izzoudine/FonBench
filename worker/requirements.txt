@@ -1,0 +1,6 @@
+requests
+jiwer
+datasets[audio]
+transformers
+torch
+accelerate
