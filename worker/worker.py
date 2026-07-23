@@ -227,13 +227,19 @@ def evaluate(sub: dict, benchmark: dict, model_token: str | None) -> tuple[dict,
 
     references = list(ds[text_col])
 
+    # Whisper ne traite que 30 s d'audio à la fois : le mode « chunké » est
+    # obligatoire, sinon tout énoncé plus long fait planter le pipeline.
+    call_kwargs: dict = {}
+    if getattr(asr.model.config, "model_type", "") == "whisper":
+        call_kwargs["chunk_length_s"] = 30
+
     # OOM → on réessaie avec un batch plus petit (énoncés longs possibles)
     batch_size = BATCH_SIZE
     while True:
         try:
             hypotheses: list[str] = []
             started = time.time()
-            for out in asr(KeyDataset(ds, audio_col), batch_size=batch_size):
+            for out in asr(KeyDataset(ds, audio_col), batch_size=batch_size, **call_kwargs):
                 hypotheses.append(out["text"] if isinstance(out, dict) else str(out))
                 if len(hypotheses) % 100 == 0:
                     log(f"  {len(hypotheses)}/{len(ds)} transcrits "
