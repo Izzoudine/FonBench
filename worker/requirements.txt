@@ -1,6 +1,7 @@
 requests
 jiwer
-datasets[audio]
+# datasets 4.x exige FFmpeg/torchcodec pour l'audio ; 3.x décode via soundfile
+datasets[audio]<4.0
 transformers
 torch
 accelerate

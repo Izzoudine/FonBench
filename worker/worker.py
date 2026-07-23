@@ -226,13 +226,25 @@ def evaluate(sub: dict, benchmark: dict, model_token: str | None) -> tuple[dict,
         log(f"  ⚠ mode test : limité à {len(ds)} énoncés")
 
     references = list(ds[text_col])
-    hypotheses: list[str] = []
-    started = time.time()
-    for out in asr(KeyDataset(ds, audio_col), batch_size=BATCH_SIZE):
-        hypotheses.append(out["text"] if isinstance(out, dict) else str(out))
-        if len(hypotheses) % 100 == 0:
-            log(f"  {len(hypotheses)}/{len(ds)} transcrits "
-                f"({time.time() - started:.0f}s)")
+
+    # OOM → on réessaie avec un batch plus petit (énoncés longs possibles)
+    batch_size = BATCH_SIZE
+    while True:
+        try:
+            hypotheses: list[str] = []
+            started = time.time()
+            for out in asr(KeyDataset(ds, audio_col), batch_size=batch_size):
+                hypotheses.append(out["text"] if isinstance(out, dict) else str(out))
+                if len(hypotheses) % 100 == 0:
+                    log(f"  {len(hypotheses)}/{len(ds)} transcrits "
+                        f"({time.time() - started:.0f}s)")
+            break
+        except torch.OutOfMemoryError:
+            torch.cuda.empty_cache()
+            if batch_size <= 1:
+                raise
+            batch_size = max(1, batch_size // 4)
+            log(f"  ⚠ mémoire GPU saturée — nouvelle tentative avec batch_size={batch_size}")
     eval_seconds = time.time() - started
 
     metrics = compute_metrics(references, hypotheses)
@@ -267,6 +279,16 @@ def process_one() -> bool:
     finally:
         model_token = None
         delete_secret(sub["id"])  # le token ne survit jamais à l'évaluation
+        # Libère la VRAM avant l'évaluation suivante
+        import gc
+
+        gc.collect()
+        try:
+            import torch
+
+            torch.cuda.empty_cache()
+        except Exception:
+            pass
 
     return True
 
