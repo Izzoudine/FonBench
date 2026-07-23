@@ -160,7 +160,13 @@ def finish(submission_id: str, status: str, error: str | None = None) -> None:
     ).raise_for_status()
 
 
-def insert_result(sub: dict, metrics: dict, eval_seconds: float, rtf: float | None) -> None:
+def insert_result(
+    sub: dict,
+    metrics: dict,
+    eval_seconds: float,
+    rtf: float | None,
+    architecture: str | None = None,
+) -> None:
     requests.post(
         f"{REST}/results",
         headers=HEADERS,
@@ -175,6 +181,8 @@ def insert_result(sub: dict, metrics: dict, eval_seconds: float, rtf: float | No
             "rtf": rtf,
             "eval_seconds": round(eval_seconds, 1),
             "worker_version": WORKER_VERSION,
+            "architecture": architecture,
+            "model_params": sub.get("model_params"),
         },
         timeout=30,
     ).raise_for_status()
@@ -185,7 +193,9 @@ def insert_result(sub: dict, metrics: dict, eval_seconds: float, rtf: float | No
 TEXT_COLUMNS = ["text", "sentence", "transcription", "transcript", "normalized_text"]
 
 
-def evaluate(sub: dict, benchmark: dict, model_token: str | None) -> tuple[dict, float, float | None]:
+def evaluate(
+    sub: dict, benchmark: dict, model_token: str | None
+) -> tuple[dict, float, float | None, str | None]:
     import torch
     from datasets import Audio, load_dataset
     from transformers import pipeline
@@ -260,7 +270,9 @@ def evaluate(sub: dict, benchmark: dict, model_token: str | None) -> tuple[dict,
     if not MAX_UTTERANCES and benchmark.get("duration_hours"):
         rtf = round(eval_seconds / (float(benchmark["duration_hours"]) * 3600), 3)
 
-    return metrics, eval_seconds, rtf
+    architecture = getattr(asr.model.config, "model_type", None)
+
+    return metrics, eval_seconds, rtf, architecture
 
 
 def process_one() -> bool:
@@ -273,8 +285,8 @@ def process_one() -> bool:
     model_token = get_secret_token(sub["id"])
     try:
         benchmark = get_benchmark(sub["benchmark_id"])
-        metrics, eval_seconds, rtf = evaluate(sub, benchmark, model_token)
-        insert_result(sub, metrics, eval_seconds, rtf)
+        metrics, eval_seconds, rtf, architecture = evaluate(sub, benchmark, model_token)
+        insert_result(sub, metrics, eval_seconds, rtf, architecture)
         finish(sub["id"], "done")
         log(f"✔ terminé : WER={metrics['wer']:.2%} CER={metrics['cer']:.2%} "
             f"en {eval_seconds:.0f}s")

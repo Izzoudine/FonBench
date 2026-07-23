@@ -58,7 +58,31 @@ export type Result = {
   cer: number;
   rtf: number | null;
   eval_seconds: number | null;
+  architecture: string | null;
+  model_params: number | null;
   is_hidden: boolean;
   contamination_flag: boolean;
   created_at: string;
 };
+
+// Familles d'architectures affichées comme filtres sur le leaderboard.
+// `match` liste les model_type Hugging Face correspondants.
+export const ARCHITECTURE_FAMILIES = [
+  { id: "whisper", label: "Whisper", match: ["whisper"] },
+  { id: "wav2vec2", label: "wav2vec2", match: ["wav2vec2"] },
+  { id: "w2v-bert", label: "wav2vec2-BERT", match: ["wav2vec2-bert"] },
+] as const;
+
+export function familyOf(architecture: string | null): string | null {
+  if (!architecture) return null;
+  const found = ARCHITECTURE_FAMILIES.find((f) =>
+    (f.match as readonly string[]).includes(architecture)
+  );
+  return found?.id ?? null;
+}
+
+export function formatParams(params: number | null): string {
+  if (!params) return "—";
+  if (params >= 1e9) return `${(params / 1e9).toFixed(1).replace(".", ",")} Md`;
+  return `${Math.round(params / 1e6)} M`;
+}

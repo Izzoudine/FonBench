@@ -10,9 +10,24 @@ import {
 } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
-import type { Benchmark, Result } from "@/lib/types";
+import {
+  ARCHITECTURE_FAMILIES,
+  familyOf,
+  formatParams,
+  type Benchmark,
+  type Result,
+} from "@/lib/types";
 
 export const dynamic = "force-dynamic";
+
+type SortKey = "wer" | "cer" | "size" | "date";
+
+const SORTABLE: { key: SortKey; label: string; numeric: boolean }[] = [
+  { key: "wer", label: "WER", numeric: true },
+  { key: "cer", label: "CER", numeric: true },
+  { key: "size", label: "Taille", numeric: true },
+  { key: "date", label: "Évalué le", numeric: false },
+];
 
 function formatPct(value: number) {
   return `${(value * 100).toFixed(2).replace(".", ",")} %`;
@@ -25,6 +40,19 @@ function rankBadge(rank: number) {
   return rank;
 }
 
+/** Conserve les filtres courants en changeant un seul paramètre. */
+function buildHref(
+  current: Record<string, string | undefined>,
+  changes: Record<string, string | undefined>
+) {
+  const params = new URLSearchParams();
+  for (const [k, v] of Object.entries({ ...current, ...changes })) {
+    if (v) params.set(k, v);
+  }
+  const qs = params.toString();
+  return qs ? `/?${qs}` : "/";
+}
+
 export default async function HomePage(props: PageProps<"/">) {
   const supabase = await createClient();
 
@@ -35,11 +63,22 @@ export default async function HomePage(props: PageProps<"/">) {
     .order("id");
   const benchmarks = (benchmarksData ?? []) as Benchmark[];
 
-  const searchParams = await props.searchParams;
-  const requested =
-    typeof searchParams.benchmark === "string" ? searchParams.benchmark : null;
+  const sp = await props.searchParams;
+  const asStr = (v: string | string[] | undefined) =>
+    typeof v === "string" ? v : undefined;
+
   const activeBenchmark =
-    benchmarks.find((b) => b.id === requested) ?? benchmarks[0] ?? null;
+    benchmarks.find((b) => b.id === asStr(sp.benchmark)) ?? benchmarks[0] ?? null;
+  const archFilter = asStr(sp.arch);
+  const sortKey = (asStr(sp.sort) ?? "wer") as SortKey;
+  const desc = asStr(sp.dir) === "desc";
+
+  const currentParams = {
+    benchmark: activeBenchmark?.id === benchmarks[0]?.id ? undefined : activeBenchmark?.id,
+    arch: archFilter,
+    sort: sortKey === "wer" ? undefined : sortKey,
+    dir: desc ? "desc" : undefined,
+  };
 
   let results: Result[] = [];
   if (activeBenchmark) {
@@ -47,10 +86,45 @@ export default async function HomePage(props: PageProps<"/">) {
       .from("results")
       .select("*")
       .eq("benchmark_id", activeBenchmark.id)
-      .eq("is_hidden", false)
-      .order("wer", { ascending: true });
+      .eq("is_hidden", false);
     results = (data ?? []) as Result[];
   }
+
+  // Le rang est toujours calculé sur le WER (référence du classement),
+  // indépendamment du tri d'affichage choisi.
+  const rankByModel = new Map(
+    [...results]
+      .sort((a, b) => a.wer - b.wer)
+      .map((r, i) => [r.id, i + 1] as const)
+  );
+
+  const familyCounts = new Map<string, number>();
+  for (const r of results) {
+    const fam = familyOf(r.architecture);
+    if (fam) familyCounts.set(fam, (familyCounts.get(fam) ?? 0) + 1);
+  }
+
+  let rows = archFilter
+    ? results.filter((r) => familyOf(r.architecture) === archFilter)
+    : results;
+
+  rows = [...rows].sort((a, b) => {
+    let diff: number;
+    switch (sortKey) {
+      case "cer":
+        diff = a.cer - b.cer;
+        break;
+      case "size":
+        diff = (a.model_params ?? 0) - (b.model_params ?? 0);
+        break;
+      case "date":
+        diff = Date.parse(a.created_at) - Date.parse(b.created_at);
+        break;
+      default:
+        diff = a.wer - b.wer;
+    }
+    return desc ? -diff : diff;
+  });
 
   return (
     <main className="mx-auto w-full max-w-5xl flex-1 px-4 py-10">
@@ -64,14 +138,16 @@ export default async function HomePage(props: PageProps<"/">) {
         </p>
       </div>
 
-      {/* Sélecteur de benchmark */}
-      <div className="mb-4 flex flex-wrap gap-2">
+      {/* Benchmark */}
+      <div className="mb-3 flex flex-wrap gap-2">
         {benchmarks.map((b) => {
           const isActive = b.id === activeBenchmark?.id;
           return (
             <Link
               key={b.id}
-              href={b.id === benchmarks[0]?.id ? "/" : `/?benchmark=${b.id}`}
+              href={buildHref(currentParams, {
+                benchmark: b.id === benchmarks[0]?.id ? undefined : b.id,
+              })}
               className={cn(
                 "rounded-full border px-4 py-1.5 text-sm font-medium transition-colors",
                 isActive
@@ -80,6 +156,41 @@ export default async function HomePage(props: PageProps<"/">) {
               )}
             >
               {b.name}
+            </Link>
+          );
+        })}
+      </div>
+
+      {/* Architecture */}
+      <div className="mb-4 flex flex-wrap items-center gap-2 text-sm">
+        <span className="text-muted-foreground">Architecture :</span>
+        <Link
+          href={buildHref(currentParams, { arch: undefined })}
+          className={cn(
+            "rounded-md border px-2.5 py-1 text-xs font-medium transition-colors",
+            !archFilter
+              ? "border-fon-ochre bg-fon-ochre/10 text-fon-ochre"
+              : "border-border text-muted-foreground hover:text-foreground"
+          )}
+        >
+          Toutes ({results.length})
+        </Link>
+        {ARCHITECTURE_FAMILIES.map((f) => {
+          const count = familyCounts.get(f.id) ?? 0;
+          if (count === 0) return null;
+          const isActive = archFilter === f.id;
+          return (
+            <Link
+              key={f.id}
+              href={buildHref(currentParams, { arch: f.id })}
+              className={cn(
+                "rounded-md border px-2.5 py-1 text-xs font-medium transition-colors",
+                isActive
+                  ? "border-fon-ochre bg-fon-ochre/10 text-fon-ochre"
+                  : "border-border text-muted-foreground hover:text-foreground"
+              )}
+            >
+              {f.label} ({count})
             </Link>
           );
         })}
@@ -106,29 +217,53 @@ export default async function HomePage(props: PageProps<"/">) {
             <TableRow className="bg-muted/50">
               <TableHead className="w-14 text-center">#</TableHead>
               <TableHead>Modèle</TableHead>
-              <TableHead className="text-right">WER ↓</TableHead>
-              <TableHead className="text-right">CER</TableHead>
-              <TableHead className="hidden text-right sm:table-cell">
-                Évalué le
-              </TableHead>
+              {SORTABLE.map((col) => {
+                const isActive = sortKey === col.key;
+                // Un clic sur la colonne active inverse le sens du tri.
+                const nextDir = isActive && !desc ? "desc" : undefined;
+                return (
+                  <TableHead
+                    key={col.key}
+                    className={cn(col.numeric ? "text-right" : "text-right",
+                      col.key === "date" && "hidden sm:table-cell")}
+                  >
+                    <Link
+                      href={buildHref(currentParams, {
+                        sort: col.key === "wer" ? undefined : col.key,
+                        dir: nextDir,
+                      })}
+                      className={cn(
+                        "inline-flex items-center gap-1 hover:text-foreground",
+                        isActive ? "font-semibold text-foreground" : "text-muted-foreground"
+                      )}
+                    >
+                      {col.label}
+                      <span className="text-[10px]">
+                        {isActive ? (desc ? "▼" : "▲") : "↕"}
+                      </span>
+                    </Link>
+                  </TableHead>
+                );
+              })}
             </TableRow>
           </TableHeader>
           <TableBody>
-            {results.length === 0 ? (
+            {rows.length === 0 ? (
               <TableRow>
                 <TableCell
-                  colSpan={5}
+                  colSpan={6}
                   className="py-12 text-center text-muted-foreground"
                 >
-                  Aucune évaluation sur ce benchmark pour l&apos;instant. Les
-                  premiers scores arrivent bientôt.
+                  {results.length === 0
+                    ? "Aucune évaluation sur ce benchmark pour l'instant."
+                    : "Aucun modèle ne correspond à ce filtre."}
                 </TableCell>
               </TableRow>
             ) : (
-              results.map((r, i) => (
+              rows.map((r) => (
                 <TableRow key={r.id}>
                   <TableCell className="text-center text-base">
-                    {rankBadge(i + 1)}
+                    {rankBadge(rankByModel.get(r.id) ?? 0)}
                   </TableCell>
                   <TableCell>
                     <Link
@@ -137,11 +272,16 @@ export default async function HomePage(props: PageProps<"/">) {
                     >
                       {r.model_id}
                     </Link>
+                    {r.architecture && (
+                      <span className="ml-2 text-xs text-muted-foreground">
+                        {r.architecture}
+                      </span>
+                    )}
                     {r.contamination_flag && (
                       <Badge
                         variant="outline"
                         className="ml-2 border-amber-500 text-amber-600"
-                        title="Modèle possiblement entraîné sur ce jeu de test"
+                        title="Modèle possiblement entraîné sur ce jeu de test — score non comparable"
                       >
                         ⚠ contamination
                       </Badge>
@@ -153,6 +293,9 @@ export default async function HomePage(props: PageProps<"/">) {
                   <TableCell className="text-right tabular-nums text-muted-foreground">
                     {formatPct(r.cer)}
                   </TableCell>
+                  <TableCell className="text-right tabular-nums text-muted-foreground">
+                    {formatParams(r.model_params)}
+                  </TableCell>
                   <TableCell className="hidden text-right text-sm text-muted-foreground sm:table-cell">
                     {new Date(r.created_at).toLocaleDateString("fr-FR")}
                   </TableCell>
@@ -163,7 +306,12 @@ export default async function HomePage(props: PageProps<"/">) {
         </Table>
       </div>
 
-      <p className="mt-6 text-sm text-muted-foreground">
+      <p className="mt-3 text-xs text-muted-foreground">
+        Le rang (#) reflète toujours le classement par WER, quel que soit le tri
+        affiché. Les scores marqués ⚠ ne sont pas comparables aux autres.
+      </p>
+
+      <p className="mt-4 text-sm text-muted-foreground">
         Ton modèle n&apos;est pas là ?{" "}
         <Link
           href="/submit"
