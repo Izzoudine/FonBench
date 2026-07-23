@@ -39,13 +39,13 @@ jobs:
             echo "work=true" >> "$GITHUB_OUTPUT"
           fi
 
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
         if: steps.queue.outputs.work == 'true'
 
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v6
         if: steps.queue.outputs.work == 'true'
         with:
-          python-version: "3.11"
+          python-version: "3.12"
 
       - name: Installer le SDK Lightning
         if: steps.queue.outputs.work == 'true'
