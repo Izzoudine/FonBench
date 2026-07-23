@@ -93,11 +93,24 @@ export default async function HomePage(props: PageProps<"/">) {
     results = (data ?? []) as Result[];
   }
 
+  // Comptages croisés : chaque facette compte ce qui resterait en tenant
+  // compte de l'AUTRE filtre actif. Sans ça on proposerait des filtres qui
+  // mènent à un tableau vide (ex. wav2vec2 + encodeur-décodeur).
+  const forArch = decoderFilter
+    ? results.filter((r) => r.decoder_type === decoderFilter)
+    : results;
+  const forDecoder = archFilter
+    ? results.filter((r) => familyOf(r.architecture) === archFilter)
+    : results;
+
   const familyCounts = new Map<string, number>();
-  const decoderCounts = new Map<string, number>();
-  for (const r of results) {
+  for (const r of forArch) {
     const fam = familyOf(r.architecture);
     if (fam) familyCounts.set(fam, (familyCounts.get(fam) ?? 0) + 1);
+  }
+
+  const decoderCounts = new Map<string, number>();
+  for (const r of forDecoder) {
     if (r.decoder_type)
       decoderCounts.set(r.decoder_type, (decoderCounts.get(r.decoder_type) ?? 0) + 1);
   }
@@ -178,7 +191,7 @@ export default async function HomePage(props: PageProps<"/">) {
               : "border-border text-muted-foreground hover:text-foreground"
           )}
         >
-          Toutes ({results.length})
+          Toutes ({forArch.length})
         </Link>
         {ARCHITECTURE_FAMILIES.map((f) => {
           const count = familyCounts.get(f.id) ?? 0;
@@ -214,7 +227,7 @@ export default async function HomePage(props: PageProps<"/">) {
                 : "border-border text-muted-foreground hover:text-foreground"
             )}
           >
-            Tous ({results.length})
+            Tous ({forDecoder.length})
           </Link>
           {DECODER_TYPES.map((d) => {
             const count = decoderCounts.get(d.id) ?? 0;
