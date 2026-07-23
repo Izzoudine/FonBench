@@ -93,14 +93,6 @@ export default async function HomePage(props: PageProps<"/">) {
     results = (data ?? []) as Result[];
   }
 
-  // Le rang est toujours calculé sur le WER (référence du classement),
-  // indépendamment du tri d'affichage choisi.
-  const rankByModel = new Map(
-    [...results]
-      .sort((a, b) => a.wer - b.wer)
-      .map((r, i) => [r.id, i + 1] as const)
-  );
-
   const familyCounts = new Map<string, number>();
   const decoderCounts = new Map<string, number>();
   for (const r of results) {
@@ -113,6 +105,13 @@ export default async function HomePage(props: PageProps<"/">) {
   let rows = results;
   if (archFilter) rows = rows.filter((r) => familyOf(r.architecture) === archFilter);
   if (decoderFilter) rows = rows.filter((r) => r.decoder_type === decoderFilter);
+
+  // Le rang porte sur les modèles actuellement affichés : filtrer, c'est
+  // demander « qui est le meilleur parmi ceux-là ». Il reste calculé sur le
+  // WER même si l'on trie la colonne par taille ou par date.
+  const rankByModel = new Map(
+    [...rows].sort((a, b) => a.wer - b.wer).map((r, i) => [r.id, i + 1] as const)
+  );
 
   rows = [...rows].sort((a, b) => {
     let diff: number;
@@ -354,8 +353,9 @@ export default async function HomePage(props: PageProps<"/">) {
       </div>
 
       <p className="mt-3 text-xs text-muted-foreground">
-        Le rang (#) reflète toujours le classement par WER, quel que soit le tri
-        affiché. Les scores marqués ⚠ ne sont pas comparables aux autres.
+        Le rang (#) classe par WER les modèles affichés — il se recalcule selon
+        les filtres actifs. Les scores marqués ⚠ ne sont pas comparables aux
+        autres.
       </p>
 
       <p className="mt-4 text-sm text-muted-foreground">
