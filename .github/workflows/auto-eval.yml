@@ -4,6 +4,12 @@ name: Évaluations automatiques
 # du travail. Sortie immédiate si la file est vide (économise les minutes
 # d'Actions et les crédits GPU).
 on:
+  # Chemin rapide : le site appelle l'API GitHub dès qu'un modèle est soumis
+  # → l'évaluation démarre en quelques secondes.
+  repository_dispatch:
+    types: [fonbench-submission]
+  # Filet de sécurité : rattrape les soumissions si le déclenchement direct
+  # a échoué (GitHub indisponible, token expiré…).
   schedule:
     - cron: "*/15 * * * *"
   workflow_dispatch: # bouton « Run workflow » dans l'onglet Actions

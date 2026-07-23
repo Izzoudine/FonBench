@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { resolveModel } from "@/lib/hf";
+import { triggerEvaluation } from "@/lib/trigger-eval";
 import { Button } from "@/components/ui/button";
 import { SubmitForm } from "@/components/submit-form";
 import {
@@ -140,6 +141,9 @@ async function submitModel(formData: FormData) {
       .from("submission_secrets")
       .insert({ submission_id: sub.id, hf_token: hfToken });
   }
+
+  // Réveille le pipeline tout de suite (sinon : attente du cron)
+  await triggerEvaluation();
 
   redirect("/submissions?submitted=1");
 }
