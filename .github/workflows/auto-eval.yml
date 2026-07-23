@@ -1,0 +1,63 @@
+name: Évaluations automatiques
+
+# Vérifie la file toutes les 15 min et réveille un GPU Lightning s'il y a
+# du travail. Sortie immédiate si la file est vide (économise les minutes
+# d'Actions et les crédits GPU).
+on:
+  schedule:
+    - cron: "*/15 * * * *"
+  workflow_dispatch: # bouton « Run workflow » dans l'onglet Actions
+
+concurrency:
+  group: fonbench-eval
+  cancel-in-progress: false
+
+jobs:
+  check-and-launch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: La file contient-elle du travail ?
+        id: queue
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_SECRET_KEY }}
+        run: |
+          count=$(curl -s -o /dev/null -w '%{http_code}' \
+            -H "apikey: $SUPABASE_SECRET_KEY" \
+            -H "Authorization: Bearer $SUPABASE_SECRET_KEY" \
+            "$SUPABASE_URL/rest/v1/submissions?status=in.(queued,running)&select=id&limit=1")
+          body=$(curl -s \
+            -H "apikey: $SUPABASE_SECRET_KEY" \
+            -H "Authorization: Bearer $SUPABASE_SECRET_KEY" \
+            "$SUPABASE_URL/rest/v1/submissions?status=in.(queued,running)&select=id&limit=1")
+          if [ "$body" = "[]" ]; then
+            echo "File vide — rien à faire."
+            echo "work=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "Travail détecté."
+            echo "work=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - uses: actions/checkout@v4
+        if: steps.queue.outputs.work == 'true'
+
+      - uses: actions/setup-python@v5
+        if: steps.queue.outputs.work == 'true'
+        with:
+          python-version: "3.11"
+
+      - name: Installer le SDK Lightning
+        if: steps.queue.outputs.work == 'true'
+        run: pip install --quiet lightning-sdk
+
+      - name: Lancer l'évaluation sur GPU
+        if: steps.queue.outputs.work == 'true'
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_SECRET_KEY }}
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+          GITHUB_PAT: ${{ secrets.PAT_CLONE }}
+          LIGHTNING_USER_ID: ${{ secrets.LIGHTNING_USER_ID }}
+          LIGHTNING_API_KEY: ${{ secrets.LIGHTNING_API_KEY }}
+        run: python scripts/launch_eval_job.py
