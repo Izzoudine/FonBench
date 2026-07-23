@@ -160,12 +160,24 @@ def finish(submission_id: str, status: str, error: str | None = None) -> None:
     ).raise_for_status()
 
 
+def decoder_type_of(model_class_name: str) -> str | None:
+    """Déduit le type de décodage du nom de la classe transformers chargée."""
+    if model_class_name.endswith("ForCTC"):
+        return "ctc"
+    if model_class_name.endswith(("ForConditionalGeneration", "ForSpeechSeq2Seq")):
+        return "encoder-decoder"
+    if "Transducer" in model_class_name or model_class_name.endswith("ForTDT"):
+        return "transducer"
+    return None
+
+
 def insert_result(
     sub: dict,
     metrics: dict,
     eval_seconds: float,
     rtf: float | None,
     architecture: str | None = None,
+    decoder: str | None = None,
 ) -> None:
     requests.post(
         f"{REST}/results",
@@ -182,6 +194,7 @@ def insert_result(
             "eval_seconds": round(eval_seconds, 1),
             "worker_version": WORKER_VERSION,
             "architecture": architecture,
+            "decoder_type": decoder,
             "model_params": sub.get("model_params"),
         },
         timeout=30,
@@ -195,7 +208,7 @@ TEXT_COLUMNS = ["text", "sentence", "transcription", "transcript", "normalized_t
 
 def evaluate(
     sub: dict, benchmark: dict, model_token: str | None
-) -> tuple[dict, float, float | None, str | None]:
+) -> tuple[dict, float, float | None, str | None, str | None]:
     import torch
     from datasets import Audio, load_dataset
     from transformers import pipeline
@@ -271,8 +284,9 @@ def evaluate(
         rtf = round(eval_seconds / (float(benchmark["duration_hours"]) * 3600), 3)
 
     architecture = getattr(asr.model.config, "model_type", None)
+    decoder = decoder_type_of(type(asr.model).__name__)
 
-    return metrics, eval_seconds, rtf, architecture
+    return metrics, eval_seconds, rtf, architecture, decoder
 
 
 def process_one() -> bool:
@@ -285,8 +299,10 @@ def process_one() -> bool:
     model_token = get_secret_token(sub["id"])
     try:
         benchmark = get_benchmark(sub["benchmark_id"])
-        metrics, eval_seconds, rtf, architecture = evaluate(sub, benchmark, model_token)
-        insert_result(sub, metrics, eval_seconds, rtf, architecture)
+        metrics, eval_seconds, rtf, architecture, decoder = evaluate(
+            sub, benchmark, model_token
+        )
+        insert_result(sub, metrics, eval_seconds, rtf, architecture, decoder)
         finish(sub["id"], "done")
         log(f"✔ terminé : WER={metrics['wer']:.2%} CER={metrics['cer']:.2%} "
             f"en {eval_seconds:.0f}s")

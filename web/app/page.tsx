@@ -12,6 +12,7 @@ import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
 import {
   ARCHITECTURE_FAMILIES,
+  DECODER_TYPES,
   familyOf,
   formatParams,
   type Benchmark,
@@ -70,12 +71,14 @@ export default async function HomePage(props: PageProps<"/">) {
   const activeBenchmark =
     benchmarks.find((b) => b.id === asStr(sp.benchmark)) ?? benchmarks[0] ?? null;
   const archFilter = asStr(sp.arch);
+  const decoderFilter = asStr(sp.decoder);
   const sortKey = (asStr(sp.sort) ?? "wer") as SortKey;
   const desc = asStr(sp.dir) === "desc";
 
   const currentParams = {
     benchmark: activeBenchmark?.id === benchmarks[0]?.id ? undefined : activeBenchmark?.id,
     arch: archFilter,
+    decoder: decoderFilter,
     sort: sortKey === "wer" ? undefined : sortKey,
     dir: desc ? "desc" : undefined,
   };
@@ -99,14 +102,17 @@ export default async function HomePage(props: PageProps<"/">) {
   );
 
   const familyCounts = new Map<string, number>();
+  const decoderCounts = new Map<string, number>();
   for (const r of results) {
     const fam = familyOf(r.architecture);
     if (fam) familyCounts.set(fam, (familyCounts.get(fam) ?? 0) + 1);
+    if (r.decoder_type)
+      decoderCounts.set(r.decoder_type, (decoderCounts.get(r.decoder_type) ?? 0) + 1);
   }
 
-  let rows = archFilter
-    ? results.filter((r) => familyOf(r.architecture) === archFilter)
-    : results;
+  let rows = results;
+  if (archFilter) rows = rows.filter((r) => familyOf(r.architecture) === archFilter);
+  if (decoderFilter) rows = rows.filter((r) => r.decoder_type === decoderFilter);
 
   rows = [...rows].sort((a, b) => {
     let diff: number;
@@ -196,6 +202,44 @@ export default async function HomePage(props: PageProps<"/">) {
         })}
       </div>
 
+      {/* Décodage */}
+      {decoderCounts.size > 0 && (
+        <div className="mb-4 flex flex-wrap items-center gap-2 text-sm">
+          <span className="text-muted-foreground">Décodage :</span>
+          <Link
+            href={buildHref(currentParams, { decoder: undefined })}
+            className={cn(
+              "rounded-md border px-2.5 py-1 text-xs font-medium transition-colors",
+              !decoderFilter
+                ? "border-fon-indigo bg-fon-indigo/10 text-fon-indigo dark:text-foreground"
+                : "border-border text-muted-foreground hover:text-foreground"
+            )}
+          >
+            Tous ({results.length})
+          </Link>
+          {DECODER_TYPES.map((d) => {
+            const count = decoderCounts.get(d.id) ?? 0;
+            if (count === 0) return null;
+            const isActive = decoderFilter === d.id;
+            return (
+              <Link
+                key={d.id}
+                href={buildHref(currentParams, { decoder: d.id })}
+                title={d.hint}
+                className={cn(
+                  "rounded-md border px-2.5 py-1 text-xs font-medium transition-colors",
+                  isActive
+                    ? "border-fon-indigo bg-fon-indigo/10 text-fon-indigo dark:text-foreground"
+                    : "border-border text-muted-foreground hover:text-foreground"
+                )}
+              >
+                {d.label} ({count})
+              </Link>
+            );
+          })}
+        </div>
+      )}
+
       {activeBenchmark && (
         <p className="mb-4 text-sm text-muted-foreground">
           {activeBenchmark.num_utterances?.toLocaleString("fr-FR")} énoncés ·{" "}
@@ -275,6 +319,9 @@ export default async function HomePage(props: PageProps<"/">) {
                     {r.architecture && (
                       <span className="ml-2 text-xs text-muted-foreground">
                         {r.architecture}
+                        {r.decoder_type === "ctc" && " · CTC"}
+                        {r.decoder_type === "encoder-decoder" && " · enc-déc"}
+                        {r.decoder_type === "transducer" && " · transducer"}
                       </span>
                     )}
                     {r.contamination_flag && (

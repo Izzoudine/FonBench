@@ -59,6 +59,7 @@ export type Result = {
   rtf: number | null;
   eval_seconds: number | null;
   architecture: string | null;
+  decoder_type: string | null;
   model_params: number | null;
   is_hidden: boolean;
   contamination_flag: boolean;
@@ -80,6 +81,18 @@ export function familyOf(architecture: string | null): string | null {
   );
   return found?.id ?? null;
 }
+
+// Distinction majeure en ASR : CTC (non auto-régressif, rapide) vs
+// encodeur-décodeur (auto-régressif, exploite le contexte linguistique).
+export const DECODER_TYPES = [
+  { id: "ctc", label: "CTC", hint: "Non auto-régressif — rapide" },
+  {
+    id: "encoder-decoder",
+    label: "Encodeur-décodeur",
+    hint: "Auto-régressif — contexte linguistique",
+  },
+  { id: "transducer", label: "Transducer", hint: "RNN-T / streaming" },
+] as const;
 
 export function formatParams(params: number | null): string {
   if (!params) return "—";
