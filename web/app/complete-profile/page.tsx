@@ -25,16 +25,18 @@ async function completeProfile(formData: FormData) {
   const hfUsername = String(formData.get("hf_username") ?? "").trim();
   const motivation = String(formData.get("motivation") ?? "").trim();
 
-  if (!motivation) redirect("/complete-profile?error=motivation");
-
+  // Sauvegarde partielle : ne jamais perdre ce qui a déjà été saisi,
+  // même si la motivation (obligatoire) manque encore.
   await supabase
     .from("profiles")
     .update({
       affiliation: affiliation || null,
       hf_username: hfUsername || null,
-      motivation,
+      ...(motivation ? { motivation } : {}),
     })
     .eq("id", user.id);
+
+  if (!motivation) redirect("/complete-profile?error=motivation");
 
   redirect("/");
 }
@@ -50,7 +52,7 @@ export default async function CompleteProfilePage(
 
   const { data: profile } = await supabase
     .from("profiles")
-    .select("motivation")
+    .select("motivation, affiliation, hf_username")
     .eq("id", user.id)
     .single();
   if (profile?.motivation) redirect("/");
@@ -75,12 +77,18 @@ export default async function CompleteProfilePage(
               <Input
                 id="affiliation"
                 name="affiliation"
+                defaultValue={profile?.affiliation ?? ""}
                 placeholder="Université, entreprise, indépendant…"
               />
             </div>
             <div className="grid gap-2">
               <Label htmlFor="hf_username">Pseudo Hugging Face</Label>
-              <Input id="hf_username" name="hf_username" placeholder="ex. Izzoudine" />
+              <Input
+                id="hf_username"
+                name="hf_username"
+                defaultValue={profile?.hf_username ?? ""}
+                placeholder="ex. Izzoudine"
+              />
             </div>
             <div className="grid gap-2">
               <Label htmlFor="motivation">
