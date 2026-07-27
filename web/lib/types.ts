@@ -59,6 +59,8 @@ export type Result = {
   benchmark_version: number;
   wer: number;
   cer: number;
+  wer_notone: number | null;
+  cer_notone: number | null;
   rtf: number | null;
   eval_seconds: number | null;
   architecture: string | null;

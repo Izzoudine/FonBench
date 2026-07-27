@@ -21,7 +21,7 @@ import unicodedata
 
 import jiwer
 
-FONBENCH_EVAL_VERSION = "0.1.0"
+FONBENCH_EVAL_VERSION = "0.2.0"
 
 _WHITESPACE = re.compile(r"\s+")
 
@@ -37,6 +37,25 @@ def normalize_fon(text: str) -> str:
         if unicodedata.category(ch)[0] in ("L", "M", "N") or ch.isspace()
     )
     return _WHITESPACE.sub(" ", text).strip()
+
+
+def strip_tones(text: str) -> str:
+    """Retire les marques diacritiques tonales (accents) d'un texte normalisé.
+
+    Les tons du fongbe s'écrivent avec des accents combinants (á, ɔ́, ě, ǐ…).
+    On décompose en NFD puis on supprime les marques non-espaçantes (Mn) :
+    seuls les accents tombent. Les LETTRES fongbe (ɖ, ɛ, ɔ, ŋ…) sont des
+    caractères atomiques — elles ne se décomposent pas et sont conservées.
+
+    Sert au WER/CER « insensibles aux tons » : mesure la justesse phonétique
+    de base, indépendamment de la convention de marquage tonal (qui diffère
+    d'un corpus à l'autre — ALFFA n'en met aucune, JML les met toutes).
+    """
+    decomposed = unicodedata.normalize("NFD", text)
+    without_marks = "".join(
+        ch for ch in decomposed if unicodedata.category(ch) != "Mn"
+    )
+    return unicodedata.normalize("NFC", without_marks)
 
 
 def compute_metrics(references: list[str], hypotheses: list[str]) -> dict:
@@ -62,9 +81,15 @@ def compute_metrics(references: list[str], hypotheses: list[str]) -> dict:
     refs = [r for r, _ in pairs]
     hyps = [h for _, h in pairs]
 
+    # Variante sans tons : mêmes paires, accents retirés des deux côtés.
+    refs_nt = [strip_tones(r) for r in refs]
+    hyps_nt = [strip_tones(h) for h in hyps]
+
     return {
         "wer": round(jiwer.wer(refs, hyps), 4),
         "cer": round(jiwer.cer(refs, hyps), 4),
+        "wer_notone": round(jiwer.wer(refs_nt, hyps_nt), 4),
+        "cer_notone": round(jiwer.cer(refs_nt, hyps_nt), 4),
         "num_utterances_scored": len(refs),
         "version": FONBENCH_EVAL_VERSION,
     }
@@ -79,4 +104,10 @@ if __name__ == "__main__":
     assert perfect["wer"] == 0.0 and perfect["cer"] == 0.0, perfect
     partial = compute_metrics(["un yì axi mɛ"], ["un yi axi mɛ"])
     assert 0 < partial["wer"] <= 0.5, partial
-    print("fonbench_eval OK —", partial)
+
+    # strip_tones : retire les accents, garde les lettres fongbe
+    assert strip_tones("étɛ́ ká ɖíe") == "etɛ ka ɖie", strip_tones("étɛ́ ká ɖíe")
+    # Une erreur purement tonale : WER=100% mais WER sans tons=0%
+    tone_only = compute_metrics(["un yì axi mɛ"], ["un yi axi mɛ"])
+    assert tone_only["wer"] > 0 and tone_only["wer_notone"] == 0.0, tone_only
+    print("fonbench_eval OK —", tone_only)

@@ -190,6 +190,8 @@ def insert_result(
             "benchmark_version": sub["benchmark_version"],
             "wer": metrics["wer"],
             "cer": metrics["cer"],
+            "wer_notone": metrics.get("wer_notone"),
+            "cer_notone": metrics.get("cer_notone"),
             "rtf": rtf,
             "eval_seconds": round(eval_seconds, 1),
             "worker_version": WORKER_VERSION,

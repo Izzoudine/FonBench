@@ -21,10 +21,16 @@ import {
 
 export const dynamic = "force-dynamic";
 
-type SortKey = "wer" | "cer" | "size" | "date";
+type SortKey = "wer" | "notone" | "cer" | "size" | "date";
 
-const SORTABLE: { key: SortKey; label: string; numeric: boolean }[] = [
+const SORTABLE: { key: SortKey; label: string; numeric: boolean; hint?: string }[] = [
   { key: "wer", label: "WER", numeric: true },
+  {
+    key: "notone",
+    label: "WER∅tons",
+    numeric: true,
+    hint: "WER sans marques tonales — compare la justesse phonétique, indépendamment de la convention de tons du corpus",
+  },
   { key: "cer", label: "CER", numeric: true },
   { key: "size", label: "Taille", numeric: true },
   { key: "date", label: "Évalué le", numeric: false },
@@ -129,6 +135,9 @@ export default async function HomePage(props: PageProps<"/">) {
   rows = [...rows].sort((a, b) => {
     let diff: number;
     switch (sortKey) {
+      case "notone":
+        diff = (a.wer_notone ?? 1) - (b.wer_notone ?? 1);
+        break;
       case "cer":
         diff = a.cer - b.cer;
         break;
@@ -288,6 +297,7 @@ export default async function HomePage(props: PageProps<"/">) {
                         sort: col.key === "wer" ? undefined : col.key,
                         dir: nextDir,
                       })}
+                      title={col.hint}
                       className={cn(
                         "inline-flex items-center gap-1 hover:text-foreground",
                         isActive ? "font-semibold text-foreground" : "text-muted-foreground"
@@ -307,7 +317,7 @@ export default async function HomePage(props: PageProps<"/">) {
             {rows.length === 0 ? (
               <TableRow>
                 <TableCell
-                  colSpan={6}
+                  colSpan={7}
                   className="py-12 text-center text-muted-foreground"
                 >
                   {results.length === 0
@@ -350,6 +360,9 @@ export default async function HomePage(props: PageProps<"/">) {
                     {formatPct(r.wer)}
                   </TableCell>
                   <TableCell className="text-right tabular-nums text-muted-foreground">
+                    {r.wer_notone != null ? formatPct(r.wer_notone) : "—"}
+                  </TableCell>
+                  <TableCell className="text-right tabular-nums text-muted-foreground">
                     {formatPct(r.cer)}
                   </TableCell>
                   <TableCell className="text-right tabular-nums text-muted-foreground">
@@ -367,8 +380,10 @@ export default async function HomePage(props: PageProps<"/">) {
 
       <p className="mt-3 text-xs text-muted-foreground">
         Le rang (#) classe par WER les modèles affichés — il se recalcule selon
-        les filtres actifs. Les scores marqués ⚠ ne sont pas comparables aux
-        autres.
+        les filtres actifs. <strong>WER∅tons</strong> = WER après suppression des
+        marques tonales : il isole la justesse phonétique de la fidélité aux tons
+        (les corpus n&apos;ont pas tous la même convention). Les scores marqués ⚠
+        ne sont pas comparables aux autres.
       </p>
 
       <p className="mt-4 text-sm text-muted-foreground">
