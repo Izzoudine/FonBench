@@ -226,6 +226,19 @@ def evaluate(
         device=device,
     )
 
+    # MMS multilingue : activer l'adaptateur de langue fongbe ('fon').
+    # Sans ça, mms-1b-all transcrirait en anglais (langue par défaut).
+    # Ne concerne que les tokenizers MMS (méthode set_target_lang) ; les
+    # modèles MMS déjà fine-tunés/fusionnés n'en ont pas → comportement inchangé.
+    if hasattr(asr.tokenizer, "set_target_lang"):
+        try:
+            asr.model.load_adapter("fon")
+            asr.tokenizer.set_target_lang("fon")
+            log("  adaptateur MMS 'fon' activé")
+        except Exception as e:
+            log(f"  ⚠ adaptateur 'fon' indisponible ({type(e).__name__}) "
+                "— modèle utilisé tel quel")
+
     log(f"  chargement du benchmark {benchmark['hf_dataset_id']}"
         f"@{benchmark['hf_revision'][:8]} split={benchmark['hf_split']}")
     ds = load_dataset(
