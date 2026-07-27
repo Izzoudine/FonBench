@@ -244,6 +244,15 @@ def evaluate(
         )
     ds = ds.cast_column(audio_col, Audio(sampling_rate=16000))
 
+    # Sous-ensemble figé du benchmark : shuffle à graine fixe + sélection.
+    # Reproductible tant que (révision du dataset, graine, taille) sont
+    # inchangés — c'est ce qui rend le score comparable dans le temps.
+    sample_size = benchmark.get("sample_size")
+    if sample_size and sample_size < len(ds):
+        seed = benchmark.get("sample_seed") or 42
+        ds = ds.shuffle(seed=seed).select(range(sample_size))
+        log(f"  sous-ensemble fixe : {len(ds)} énoncés (graine {seed})")
+
     if MAX_UTTERANCES > 0:
         ds = ds.select(range(min(MAX_UTTERANCES, len(ds))))
         log(f"  ⚠ mode test : limité à {len(ds)} énoncés")

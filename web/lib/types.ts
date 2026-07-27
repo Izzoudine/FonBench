@@ -27,6 +27,9 @@ export type Benchmark = {
   source_url: string | null;
   license: string | null;
   is_active: boolean;
+  is_private: boolean;
+  sample_size: number | null;
+  sample_seed: number | null;
 };
 
 export type SubmissionStatus = "queued" | "running" | "done" | "failed" | "canceled";

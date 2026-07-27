@@ -33,7 +33,9 @@ export default async function BenchmarksPage() {
             <CardHeader>
               <CardTitle className="flex items-center justify-between gap-2">
                 {b.name}
-                <Badge variant="secondary">{b.license}</Badge>
+                <Badge variant="secondary">
+                  {b.is_private ? "held-out privé" : b.license}
+                </Badge>
               </CardTitle>
               <CardDescription>{b.description}</CardDescription>
             </CardHeader>
@@ -54,6 +56,12 @@ export default async function BenchmarksPage() {
                   {b.hf_revision.slice(0, 8)}
                 </dd>
               </dl>
+              {b.is_private && (
+                <p className="mt-3 text-xs">
+                  🔒 Données non publiées. Le classement n&apos;expose que les
+                  scores agrégés — jamais l&apos;audio ni les transcriptions.
+                </p>
+              )}
               {b.source_url && (
                 <a
                   href={b.source_url}
