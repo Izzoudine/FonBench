@@ -100,7 +100,7 @@ def main() -> int:
         "set -e; "
         "apt-get update -qq && apt-get install -y -qq git > /dev/null; "
         "pip install --no-cache-dir --quiet 'datasets[audio]<4.0' transformers "
-        "jiwer requests soundfile librosa; "
+        "jiwer requests soundfile librosa av; "
         f'git clone --depth 1 "https://x-access-token:${{GITHUB_PAT}}@github.com/{GITHUB_REPO}.git" '
         "/tmp/FonBench; "
         "cd /tmp/FonBench/worker && python worker.py"

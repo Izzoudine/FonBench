@@ -206,6 +206,43 @@ def insert_result(
 TEXT_COLUMNS = ["text", "sentence", "transcription", "transcript", "normalized_text"]
 
 
+def decode_audio(cell, target_sr: int = 16000):
+    """Décode un audio (WAV/FLAC/OGG/Opus/WebM/MP3…) en mono float32 16 kHz.
+
+    `cell` est soit un dict {bytes, path} (Audio decode=False), soit des octets.
+    S'appuie sur PyAV (ffmpeg embarqué), robuste à tous les conteneurs.
+    """
+    import io
+
+    import av
+    import numpy as np
+
+    raw = cell["bytes"] if isinstance(cell, dict) else cell
+    if raw is None and isinstance(cell, dict) and cell.get("path"):
+        with open(cell["path"], "rb") as f:
+            raw = f.read()
+
+    with av.open(io.BytesIO(raw)) as container:
+        stream = container.streams.audio[0]
+        resampler = av.audio.resampler.AudioResampler(
+            format="flt", layout="mono", rate=target_sr
+        )
+        chunks: list = []
+
+        def _emit(frame):
+            res = resampler.resample(frame)
+            for rf in res if isinstance(res, list) else ([res] if res else []):
+                chunks.append(rf.to_ndarray().reshape(-1))
+
+        for frame in container.decode(stream):
+            _emit(frame)
+        _emit(None)  # flush du resampler
+
+    if not chunks:
+        return np.zeros(1, dtype=np.float32)
+    return np.concatenate(chunks).astype(np.float32)
+
+
 def evaluate(
     sub: dict, benchmark: dict, model_token: str | None
 ) -> tuple[dict, float, float | None, str | None, str | None]:
@@ -255,7 +292,10 @@ def evaluate(
         raise RuntimeError(
             f"colonne de transcription introuvable parmi {ds.column_names}"
         )
-    ds = ds.cast_column(audio_col, Audio(sampling_rate=16000))
+    # decode=False : on récupère les octets bruts et on décode nous-mêmes,
+    # car soundfile ne gère pas tous les conteneurs (WebM, Opus… fréquents
+    # dans les datasets enregistrés via navigateur). PyAV embarque ffmpeg.
+    ds = ds.cast_column(audio_col, Audio(decode=False))
 
     # Sous-ensemble figé du benchmark : shuffle à graine fixe + sélection.
     # Reproductible tant que (révision du dataset, graine, taille) sont
@@ -272,6 +312,12 @@ def evaluate(
 
     references = list(ds[text_col])
 
+    # Générateur d'entrées : décode chaque audio en 16 kHz mono float32,
+    # quel que soit le conteneur. Recréé à chaque tentative (OOM).
+    def make_inputs():
+        for row in ds:
+            yield {"raw": decode_audio(row[audio_col]), "sampling_rate": 16000}
+
     # Whisper ne traite que 30 s d'audio à la fois : le mode « chunké » est
     # obligatoire, sinon tout énoncé plus long fait planter le pipeline.
     call_kwargs: dict = {}
@@ -284,7 +330,7 @@ def evaluate(
         try:
             hypotheses: list[str] = []
             started = time.time()
-            for out in asr(KeyDataset(ds, audio_col), batch_size=batch_size, **call_kwargs):
+            for out in asr(make_inputs(), batch_size=batch_size, **call_kwargs):
                 hypotheses.append(out["text"] if isinstance(out, dict) else str(out))
                 if len(hypotheses) % 100 == 0:
                     log(f"  {len(hypotheses)}/{len(ds)} transcrits "
