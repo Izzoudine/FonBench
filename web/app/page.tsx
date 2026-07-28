@@ -21,23 +21,17 @@ import {
 
 export const dynamic = "force-dynamic";
 
-type SortKey = "wer" | "notone" | "cer" | "size" | "date";
+type SortKey = "score" | "wer" | "cer" | "rtfx" | "size";
 
-const SORTABLE: { key: SortKey; label: string; numeric: boolean; hint?: string }[] = [
-  { key: "wer", label: "WER", numeric: true },
-  {
-    key: "notone",
-    label: "WER∅tons",
-    numeric: true,
-    hint: "WER sans marques tonales — compare la justesse phonétique, indépendamment de la convention de tons du corpus",
-  },
-  { key: "cer", label: "CER", numeric: true },
-  { key: "size", label: "Taille", numeric: true },
-  { key: "date", label: "Évalué le", numeric: false },
-];
-
-function formatPct(value: number) {
+function formatPct(value: number | null) {
+  if (value == null) return "—";
   return `${(value * 100).toFixed(2).replace(".", ",")} %`;
+}
+
+// Métrique de classement : T-WER là où les tons sont annotés (JML),
+// sinon WER_seg (segmental, non biaisé), sinon WER brut en dernier recours.
+function scoreOf(r: Result): number {
+  return r.twer ?? r.wer_notone ?? r.wer;
 }
 
 function rankBadge(rank: number) {
@@ -78,14 +72,14 @@ export default async function HomePage(props: PageProps<"/">) {
     benchmarks.find((b) => b.id === asStr(sp.benchmark)) ?? benchmarks[0] ?? null;
   const archFilter = asStr(sp.arch);
   const decoderFilter = asStr(sp.decoder);
-  const sortKey = (asStr(sp.sort) ?? "wer") as SortKey;
+  const sortKey = (asStr(sp.sort) ?? "score") as SortKey;
   const desc = asStr(sp.dir) === "desc";
 
   const currentParams = {
     benchmark: activeBenchmark?.id === benchmarks[0]?.id ? undefined : activeBenchmark?.id,
     arch: archFilter,
     decoder: decoderFilter,
-    sort: sortKey === "wer" ? undefined : sortKey,
+    sort: sortKey === "score" ? undefined : sortKey,
     dir: desc ? "desc" : undefined,
   };
 
@@ -125,30 +119,52 @@ export default async function HomePage(props: PageProps<"/">) {
   if (archFilter) rows = rows.filter((r) => familyOf(r.architecture) === archFilter);
   if (decoderFilter) rows = rows.filter((r) => r.decoder_type === decoderFilter);
 
-  // Le rang porte sur les modèles actuellement affichés : filtrer, c'est
-  // demander « qui est le meilleur parmi ceux-là ». Il reste calculé sur le
-  // WER même si l'on trie la colonne par taille ou par date.
+  // Ce benchmark annote-t-il les tons ? (au moins un T-WER présent)
+  const toneAnnotated = results.some((r) => r.twer != null);
+  const scoreLabel = toneAnnotated ? "T-WER" : "WER_seg";
+
+  const SORTABLE: {
+    key: SortKey;
+    label: string;
+    hint?: string;
+    hiddenSm?: boolean;
+  }[] = [
+    {
+      key: "score",
+      label: scoreLabel,
+      hint: toneAnnotated
+        ? "T-WER = WER_seg + 2·WER_ton — métrique phare : double pénalité sur les erreurs tonales (corpus annoté en tons)"
+        : "WER_seg = WER après suppression des tons — justesse phonétique, comparable même sans annotation tonale",
+    },
+    { key: "wer", label: "WER" },
+    { key: "cer", label: "CER" },
+    { key: "rtfx", label: "RTFx", hint: "Durée audio / temps de traitement — plus haut = plus rapide (dépend du GPU)" },
+    { key: "size", label: "Taille", hiddenSm: true },
+  ];
+
+  // Le rang porte sur les modèles affichés, classés par la métrique phare.
   const rankByModel = new Map(
-    [...rows].sort((a, b) => a.wer - b.wer).map((r, i) => [r.id, i + 1] as const)
+    [...rows].sort((a, b) => scoreOf(a) - scoreOf(b)).map((r, i) => [r.id, i + 1] as const)
   );
 
   rows = [...rows].sort((a, b) => {
     let diff: number;
     switch (sortKey) {
-      case "notone":
-        diff = (a.wer_notone ?? 1) - (b.wer_notone ?? 1);
+      case "wer":
+        diff = a.wer - b.wer;
         break;
       case "cer":
         diff = a.cer - b.cer;
         break;
+      case "rtfx":
+        // Plus haut = mieux : on met les plus rapides d'abord par défaut.
+        diff = (b.rtfx ?? 0) - (a.rtfx ?? 0);
+        break;
       case "size":
         diff = (a.model_params ?? 0) - (b.model_params ?? 0);
         break;
-      case "date":
-        diff = Date.parse(a.created_at) - Date.parse(b.created_at);
-        break;
       default:
-        diff = a.wer - b.wer;
+        diff = scoreOf(a) - scoreOf(b);
     }
     return desc ? -diff : diff;
   });
@@ -289,12 +305,13 @@ export default async function HomePage(props: PageProps<"/">) {
                 return (
                   <TableHead
                     key={col.key}
-                    className={cn(col.numeric ? "text-right" : "text-right",
-                      col.key === "date" && "hidden sm:table-cell")}
+                    className={cn("text-right",
+                      col.hiddenSm && "hidden sm:table-cell",
+                      col.key === "score" && "text-foreground")}
                   >
                     <Link
                       href={buildHref(currentParams, {
-                        sort: col.key === "wer" ? undefined : col.key,
+                        sort: col.key === "score" ? undefined : col.key,
                         dir: nextDir,
                       })}
                       title={col.hint}
@@ -357,19 +374,19 @@ export default async function HomePage(props: PageProps<"/">) {
                     )}
                   </TableCell>
                   <TableCell className="text-right font-semibold tabular-nums">
-                    {formatPct(r.wer)}
+                    {formatPct(scoreOf(r))}
                   </TableCell>
                   <TableCell className="text-right tabular-nums text-muted-foreground">
-                    {r.wer_notone != null ? formatPct(r.wer_notone) : "—"}
+                    {formatPct(r.wer)}
                   </TableCell>
                   <TableCell className="text-right tabular-nums text-muted-foreground">
                     {formatPct(r.cer)}
                   </TableCell>
                   <TableCell className="text-right tabular-nums text-muted-foreground">
-                    {formatParams(r.model_params)}
+                    {r.rtfx != null ? `${r.rtfx.toLocaleString("fr-FR")}×` : "—"}
                   </TableCell>
-                  <TableCell className="hidden text-right text-sm text-muted-foreground sm:table-cell">
-                    {new Date(r.created_at).toLocaleDateString("fr-FR")}
+                  <TableCell className="hidden text-right tabular-nums text-muted-foreground sm:table-cell">
+                    {formatParams(r.model_params)}
                   </TableCell>
                 </TableRow>
               ))
@@ -378,12 +395,23 @@ export default async function HomePage(props: PageProps<"/">) {
         </Table>
       </div>
 
-      <p className="mt-3 text-xs text-muted-foreground">
-        Le rang (#) classe par WER les modèles affichés — il se recalcule selon
-        les filtres actifs. <strong>WER∅tons</strong> = WER après suppression des
-        marques tonales : il isole la justesse phonétique de la fidélité aux tons
-        (les corpus n&apos;ont pas tous la même convention). Les scores marqués ⚠
-        ne sont pas comparables aux autres.
+      <p className="mt-3 max-w-3xl text-xs text-muted-foreground">
+        Classement par <strong>{scoreLabel}</strong>
+        {toneAnnotated ? (
+          <>
+            {" "}(= WER_seg + 2·WER_ton) : ce benchmark annote les tons, on
+            pénalise doublement l&apos;erreur tonale.
+          </>
+        ) : (
+          <>
+            {" "}: WER après suppression des tons — justesse phonétique. Ce
+            corpus n&apos;annote pas (ou peu) les tons, donc le T-WER n&apos;y
+            serait pas fiable (biais méthodologique).
+          </>
+        )}{" "}
+        Le rang (#) se recalcule selon les filtres actifs. <strong>RTFx</strong>{" "}
+        = vitesse (dépend du GPU). Détail complet des métriques sur la fiche de
+        chaque modèle. Les scores ⚠ ne sont pas comparables.
       </p>
 
       <p className="mt-4 text-sm text-muted-foreground">

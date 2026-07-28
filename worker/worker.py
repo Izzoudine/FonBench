@@ -171,14 +171,7 @@ def decoder_type_of(model_class_name: str) -> str | None:
     return None
 
 
-def insert_result(
-    sub: dict,
-    metrics: dict,
-    eval_seconds: float,
-    rtf: float | None,
-    architecture: str | None = None,
-    decoder: str | None = None,
-) -> None:
+def insert_result(sub: dict, metrics: dict, eval_seconds: float, extra: dict) -> None:
     requests.post(
         f"{REST}/results",
         headers=HEADERS,
@@ -188,15 +181,26 @@ def insert_result(
             "model_revision": sub["model_revision"],
             "benchmark_id": sub["benchmark_id"],
             "benchmark_version": sub["benchmark_version"],
+            # qualité
             "wer": metrics["wer"],
             "cer": metrics["cer"],
-            "wer_notone": metrics.get("wer_notone"),
-            "cer_notone": metrics.get("cer_notone"),
-            "rtf": rtf,
+            "mer": metrics.get("mer"),
+            "wil": metrics.get("wil"),
+            # segmentale (dé-tonalisée) — colonnes existantes wer_notone/cer_notone
+            "wer_notone": metrics.get("wer_seg"),
+            "cer_notone": metrics.get("cer_seg"),
+            # tonale + phare
+            "wer_ton": metrics.get("wer_ton"),
+            "twer": metrics.get("twer"),
+            # efficience
+            "rtf": extra.get("rtf"),
+            "rtfx": extra.get("rtfx"),
+            "gpu_name": extra.get("gpu_name"),
+            "peak_vram_mb": extra.get("peak_vram_mb"),
             "eval_seconds": round(eval_seconds, 1),
             "worker_version": WORKER_VERSION,
-            "architecture": architecture,
-            "decoder_type": decoder,
+            "architecture": extra.get("architecture"),
+            "decoder_type": extra.get("decoder"),
             "model_params": sub.get("model_params"),
         },
         timeout=30,
@@ -315,16 +319,25 @@ def evaluate(
     references = list(ds[text_col])
 
     # Générateur d'entrées : décode chaque audio en 16 kHz mono float32,
-    # quel que soit le conteneur. Recréé à chaque tentative (OOM).
+    # quel que soit le conteneur. Accumule la durée audio réellement traitée
+    # (pour le RTFx, plus fiable que la durée nominale du benchmark).
+    audio = {"seconds": 0.0}
+
     def make_inputs():
+        audio["seconds"] = 0.0
         for row in ds:
-            yield {"raw": decode_audio(row[audio_col]), "sampling_rate": 16000}
+            arr = decode_audio(row[audio_col])
+            audio["seconds"] += len(arr) / 16000
+            yield {"raw": arr, "sampling_rate": 16000}
 
     # Whisper ne traite que 30 s d'audio à la fois : le mode « chunké » est
     # obligatoire, sinon tout énoncé plus long fait planter le pipeline.
     call_kwargs: dict = {}
     if getattr(asr.model.config, "model_type", "") == "whisper":
         call_kwargs["chunk_length_s"] = 30
+
+    if torch.cuda.is_available():
+        torch.cuda.reset_peak_memory_stats()
 
     # OOM → on réessaie avec un batch plus petit (énoncés longs possibles)
     batch_size = BATCH_SIZE
@@ -348,15 +361,19 @@ def evaluate(
 
     metrics = compute_metrics(references, hypotheses)
 
-    # RTF sur l'éval complète uniquement (durée du benchmark connue en base)
-    rtf = None
-    if not MAX_UTTERANCES and benchmark.get("duration_hours"):
-        rtf = round(eval_seconds / (float(benchmark["duration_hours"]) * 3600), 3)
-
-    architecture = getattr(asr.model.config, "model_type", None)
-    decoder = decoder_type_of(type(asr.model).__name__)
-
-    return metrics, eval_seconds, rtf, architecture, decoder
+    # RTFx = durée audio / temps de traitement (plus haut = plus rapide).
+    rtfx = round(audio["seconds"] / eval_seconds, 2) if eval_seconds > 0 else None
+    extra = {
+        "rtfx": rtfx,
+        "rtf": round(1 / rtfx, 4) if rtfx else None,
+        "architecture": getattr(asr.model.config, "model_type", None),
+        "decoder": decoder_type_of(type(asr.model).__name__),
+        "gpu_name": (torch.cuda.get_device_name(0)
+                     if torch.cuda.is_available() else "cpu"),
+        "peak_vram_mb": (round(torch.cuda.max_memory_allocated() / 1e6)
+                         if torch.cuda.is_available() else None),
+    }
+    return metrics, eval_seconds, extra
 
 
 def process_one() -> bool:
@@ -369,13 +386,13 @@ def process_one() -> bool:
     model_token = get_secret_token(sub["id"])
     try:
         benchmark = get_benchmark(sub["benchmark_id"])
-        metrics, eval_seconds, rtf, architecture, decoder = evaluate(
-            sub, benchmark, model_token
-        )
-        insert_result(sub, metrics, eval_seconds, rtf, architecture, decoder)
+        metrics, eval_seconds, extra = evaluate(sub, benchmark, model_token)
+        insert_result(sub, metrics, eval_seconds, extra)
         finish(sub["id"], "done")
+        twer = metrics.get("twer")
+        twer_txt = f" T-WER={twer:.2%}" if twer is not None else ""
         log(f"✔ terminé : WER={metrics['wer']:.2%} CER={metrics['cer']:.2%} "
-            f"en {eval_seconds:.0f}s")
+            f"WER_seg={metrics['wer_seg']:.2%}{twer_txt} en {eval_seconds:.0f}s")
     except Exception as exc:  # noqa: BLE001 — tout échec doit marquer failed
         log(f"✘ échec : {exc}")
         traceback.print_exc()

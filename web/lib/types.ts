@@ -59,9 +59,16 @@ export type Result = {
   benchmark_version: number;
   wer: number;
   cer: number;
-  wer_notone: number | null;
-  cer_notone: number | null;
+  mer: number | null;
+  wil: number | null;
+  wer_notone: number | null; // = WER_seg (segmental, dé-tonalisé)
+  cer_notone: number | null; // = CER_seg
+  wer_ton: number | null;
+  twer: number | null;
   rtf: number | null;
+  rtfx: number | null;
+  gpu_name: string | null;
+  peak_vram_mb: number | null;
   eval_seconds: number | null;
   architecture: string | null;
   decoder_type: string | null;

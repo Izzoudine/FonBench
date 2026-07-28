@@ -14,7 +14,8 @@ import type { Benchmark, Result } from "@/lib/types";
 
 export const dynamic = "force-dynamic";
 
-function formatPct(value: number) {
+function formatPct(value: number | null) {
+  if (value == null) return "—";
   return `${(value * 100).toFixed(2).replace(".", ",")} %`;
 }
 
@@ -69,11 +70,28 @@ export default async function ModelPage(props: PageProps<"/model/[...slug]">) {
           <TableHeader>
             <TableRow className="bg-muted/50">
               <TableHead>Benchmark</TableHead>
+              <TableHead className="text-right" title="WER_seg + 2·WER_ton (corpus annoté en tons)">
+                T-WER
+              </TableHead>
+              <TableHead className="text-right" title="WER sans tons — justesse phonétique">
+                WER_seg
+              </TableHead>
+              <TableHead className="text-right" title="Taux d'erreur sur les seules marques tonales">
+                WER_ton
+              </TableHead>
               <TableHead className="text-right">WER</TableHead>
               <TableHead className="text-right">CER</TableHead>
-              <TableHead className="hidden sm:table-cell">Révision du modèle</TableHead>
-              <TableHead className="hidden text-right sm:table-cell">
-                Évalué le
+              <TableHead className="text-right" title="Match Error Rate — borné [0,1]">
+                MER
+              </TableHead>
+              <TableHead className="text-right" title="Word Information Lost">
+                WIL
+              </TableHead>
+              <TableHead className="text-right" title="Durée audio / temps — plus haut = plus rapide">
+                RTFx
+              </TableHead>
+              <TableHead className="text-right" title="Pic mémoire GPU à l'inférence">
+                VRAM
               </TableHead>
             </TableRow>
           </TableHeader>
@@ -97,16 +115,33 @@ export default async function ModelPage(props: PageProps<"/model/[...slug]">) {
                   )}
                 </TableCell>
                 <TableCell className="text-right font-semibold tabular-nums">
+                  {formatPct(r.twer)}
+                </TableCell>
+                <TableCell className="text-right tabular-nums">
+                  {formatPct(r.wer_notone)}
+                </TableCell>
+                <TableCell className="text-right tabular-nums text-muted-foreground">
+                  {formatPct(r.wer_ton)}
+                </TableCell>
+                <TableCell className="text-right tabular-nums text-muted-foreground">
                   {formatPct(r.wer)}
                 </TableCell>
                 <TableCell className="text-right tabular-nums text-muted-foreground">
                   {formatPct(r.cer)}
                 </TableCell>
-                <TableCell className="hidden font-mono text-xs sm:table-cell">
-                  {r.model_revision.slice(0, 8)}
+                <TableCell className="text-right tabular-nums text-muted-foreground">
+                  {formatPct(r.mer)}
                 </TableCell>
-                <TableCell className="hidden text-right text-sm text-muted-foreground sm:table-cell">
-                  {new Date(r.created_at).toLocaleDateString("fr-FR")}
+                <TableCell className="text-right tabular-nums text-muted-foreground">
+                  {formatPct(r.wil)}
+                </TableCell>
+                <TableCell className="text-right tabular-nums text-muted-foreground">
+                  {r.rtfx != null ? `${r.rtfx.toLocaleString("fr-FR")}×` : "—"}
+                </TableCell>
+                <TableCell className="text-right tabular-nums text-muted-foreground">
+                  {r.peak_vram_mb != null
+                    ? `${(r.peak_vram_mb / 1000).toFixed(1)} Go`
+                    : "—"}
                 </TableCell>
               </TableRow>
             ))}
@@ -114,9 +149,14 @@ export default async function ModelPage(props: PageProps<"/model/[...slug]">) {
         </Table>
       </div>
 
-      <p className="mt-4 text-xs text-muted-foreground">
-        La révision identifie l&apos;état exact du modèle au moment de
-        l&apos;évaluation — un modèle mis à jour sur le Hub peut être resoumis.
+      <p className="mt-4 max-w-3xl text-xs text-muted-foreground">
+        <strong>T-WER</strong> = WER_seg + 2·WER_ton, métrique phare (uniquement
+        sur les corpus qui annotent les tons ; « — » sinon).{" "}
+        <strong>WER_seg</strong> mesure la justesse phonétique (tons retirés),{" "}
+        <strong>WER_ton</strong> l&apos;erreur sur les seules marques tonales.
+        RTFx et VRAM dépendent du GPU d&apos;évaluation
+        {results[0]?.gpu_name ? ` (${results[0].gpu_name})` : ""}. La révision
+        fige l&apos;état exact du modèle évalué.
       </p>
     </main>
   );
