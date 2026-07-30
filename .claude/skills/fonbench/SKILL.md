@@ -26,6 +26,24 @@ Inscription OAuth → profil → approbation admin → soumission (vérif HF +
 révision figée + déduplication + quota) → file Supabase → GitHub Actions
 détecte → job GPU Lightning → worker évalue → scores publics.
 
+## Métriques (eval/fonbench_eval.py — LA référence)
+
+| Métrique | Sens |
+|---|---|
+| WER, CER | standards, comparabilité avec la littérature |
+| MER, WIL | bornés [0,1] ; sortent du même passage `jiwer.process_words` |
+| **WER_seg** (colonne `wer_notone`) | WER après `strip_tones` — justesse phonétique, **comparable entre corpus** |
+| **WER_ton** | distance d'édition sur les séquences tonales (H/L/R/F/M par voyelle) |
+| **T-WER** = WER_seg + 2·WER_ton | **métrique phare**, double pénalité tonale |
+| RTFx | durée audio / temps de traitement (plus haut = plus rapide) ; **toujours lire avec `gpu_name`** |
+
+**Piège méthodologique majeur — densité tonale des corpus** (mesurée) :
+ALFFA **0,000** ton/lettre · Zenodo **0,054** · JML **0,23**.
+→ `WER_ton`/`T-WER` valent **`None`** si < 10 % des voyelles sont marquées
+(garde-fou anti-biais dans `compute_metrics`). Le leaderboard classe donc par
+**T-WER sur JML** et par **WER_seg ailleurs** — ne jamais comparer un WER brut
+d'un corpus à l'autre, les conventions d'écriture diffèrent.
+
 ## Règles non négociables
 
 - **Déduplication globale** : une éval par `(model_id, model_revision, benchmark_id, benchmark_version)`.
