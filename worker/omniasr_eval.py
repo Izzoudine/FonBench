@@ -75,8 +75,11 @@ def resolve_revision() -> str:
 
 
 def active_benchmarks() -> list[dict]:
-    r = requests.get(f"{REST}/benchmarks", headers=H,
-                     params={"is_active": "eq.true", "select": "*"}, timeout=30)
+    params = {"is_active": "eq.true", "select": "*"}
+    only = os.environ.get("ONLY_BENCHMARK")
+    if only:  # restreindre à un seul benchmark (ex. jml-fon)
+        params["id"] = f"eq.{only}"
+    r = requests.get(f"{REST}/benchmarks", headers=H, params=params, timeout=30)
     r.raise_for_status()
     return r.json()
 
