@@ -30,6 +30,7 @@ import requests
 # fonbench_eval.py vit dans ../eval (monorepo) ou à côté (déploiement).
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "eval"))
 sys.path.insert(0, os.path.dirname(__file__))
+from audio_io import decode_audio  # noqa: E402  (partagé avec l'entraînement)
 from fonbench_eval import FONBENCH_EVAL_VERSION, compute_metrics  # noqa: E402
 
 WORKER_VERSION = f"worker-0.1.0/eval-{FONBENCH_EVAL_VERSION}"
@@ -395,43 +396,6 @@ def transcribe_speechbrain(model_id: str, arrays: list, device: str) -> list[str
                 f"({time.time() - started:.0f}s)")
     hyps = [results[i] for i in range(len(arrays))]
     return hyps
-
-
-def decode_audio(cell, target_sr: int = 16000):
-    """Décode un audio (WAV/FLAC/OGG/Opus/WebM/MP3…) en mono float32 16 kHz.
-
-    `cell` est soit un dict {bytes, path} (Audio decode=False), soit des octets.
-    S'appuie sur PyAV (ffmpeg embarqué), robuste à tous les conteneurs.
-    """
-    import io
-
-    import av
-    import numpy as np
-
-    raw = cell["bytes"] if isinstance(cell, dict) else cell
-    if raw is None and isinstance(cell, dict) and cell.get("path"):
-        with open(cell["path"], "rb") as f:
-            raw = f.read()
-
-    with av.open(io.BytesIO(raw)) as container:
-        stream = container.streams.audio[0]
-        resampler = av.audio.resampler.AudioResampler(
-            format="flt", layout="mono", rate=target_sr
-        )
-        chunks: list = []
-
-        def _emit(frame):
-            res = resampler.resample(frame)
-            for rf in res if isinstance(res, list) else ([res] if res else []):
-                chunks.append(rf.to_ndarray().reshape(-1))
-
-        for frame in container.decode(stream):
-            _emit(frame)
-        _emit(None)  # flush du resampler
-
-    if not chunks:
-        return np.zeros(1, dtype=np.float32)
-    return np.concatenate(chunks).astype(np.float32)
 
 
 def evaluate(

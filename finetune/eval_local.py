@@ -17,8 +17,8 @@ import requests
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "eval"))
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "worker"))
+from audio_io import decode_audio  # noqa: E402
 from fonbench_eval import FONBENCH_EVAL_VERSION, compute_metrics  # noqa: E402
-from worker import decode_audio  # noqa: E402
 
 SUPABASE_URL = (os.environ.get("SUPABASE_URL") or "").rstrip("/")
 SECRET_KEY = os.environ.get("SUPABASE_SECRET_KEY", "")

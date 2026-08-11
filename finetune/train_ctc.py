@@ -24,12 +24,18 @@ import json
 import os
 import random
 import re
+import sys
 import unicodedata
 from dataclasses import dataclass
 
 import numpy as np
 import torch
 from datasets import Audio, load_dataset
+
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)),
+                                "..", "worker"))
+from audio_io import decode_audio  # noqa: E402  (même décodage qu'à l'évaluation)
+
 from transformers import (
     AutoFeatureExtractor,
     AutoModelForCTC,
@@ -195,19 +201,34 @@ def main() -> int:
     input_key = "input_features" if "input_features" in probe else "input_values"
     print(f"  extracteur : {type(extractor).__name__} → clé '{input_key}'")
 
-    train = train.cast_column("audio", Audio(sampling_rate=16000))
-    dev = dev.cast_column("audio", Audio(sampling_rate=16000))
+    # decode=False + PyAV : soundfile échoue sur certains fichiers du corpus
+    # (« array is too big »), comme déjà constaté côté worker.
+    train = train.cast_column("audio", Audio(decode=False))
+    dev = dev.cast_column("audio", Audio(decode=False))
 
     def prepare(batch):
-        audio = batch["audio"]
-        feats = extractor(audio["array"], sampling_rate=16000)
-        batch[input_key] = feats[input_key][0]
-        batch["labels"] = processor.tokenizer(batch["text"]).input_ids
+        try:
+            array = decode_audio(batch["audio"])
+            feats = extractor(array, sampling_rate=16000)
+            batch[input_key] = feats[input_key][0]
+            batch["labels"] = processor.tokenizer(batch["text"]).input_ids
+            batch["ok"] = True
+        except Exception:  # noqa: BLE001 — énoncé illisible : on l'écarte
+            batch[input_key] = [0.0]
+            batch["labels"] = [0]
+            batch["ok"] = False
         return batch
 
     cols = train.column_names
     train = train.map(prepare, remove_columns=cols, num_proc=4)
     dev = dev.map(prepare, remove_columns=dev.column_names, num_proc=4)
+
+    before = len(train), len(dev)
+    train = train.filter(lambda b: b["ok"]).remove_columns("ok")
+    dev = dev.filter(lambda b: b["ok"]).remove_columns("ok")
+    dropped = (before[0] - len(train)) + (before[1] - len(dev))
+    if dropped:
+        print(f"  ⚠ {dropped} énoncés illisibles écartés")
 
     # ~10 % de warmup, calculé explicitement (warmup_ratio n'existe plus)
     steps_per_epoch = max(1, len(train) // (args.batch * args.grad_accum))
