@@ -212,6 +212,67 @@ def insert_result(sub: dict, metrics: dict, eval_seconds: float, extra: dict) ->
 TEXT_COLUMNS = ["text", "sentence", "transcription", "transcript", "normalized_text"]
 
 
+def detect_framework(model_id: str, token: str | None) -> str:
+    """Framework du dépôt HF : 'speechbrain' ou 'transformers' (défaut)."""
+    try:
+        r = requests.get(
+            f"https://huggingface.co/api/models/{model_id}",
+            headers={"Authorization": f"Bearer {token}"} if token else {},
+            timeout=20,
+        )
+        r.raise_for_status()
+        return "speechbrain" if r.json().get("library_name") == "speechbrain" else "transformers"
+    except Exception:
+        return "transformers"
+
+
+def transcribe_speechbrain(model_id: str, arrays: list, device: str) -> list[str]:
+    """Transcrit avec SpeechBrain (EncoderASR ou EncoderDecoderASR)."""
+    import torch
+    from speechbrain.inference.ASR import EncoderASR, EncoderDecoderASR
+
+    savedir = f"/tmp/sb_{model_id.replace('/', '_')}"
+    model = None
+    for cls in (EncoderASR, EncoderDecoderASR):
+        try:
+            model = cls.from_hparams(
+                source=model_id, savedir=savedir,
+                run_opts={"device": device},
+            )
+            log(f"  SpeechBrain chargé via {cls.__name__}")
+            break
+        except Exception as e:  # noqa: BLE001 — on essaie l'autre classe
+            log(f"  {cls.__name__} : {type(e).__name__} — essai suivant")
+    if model is None:
+        raise RuntimeError("chargement SpeechBrain impossible (ni Encoder ni EncoderDecoder)")
+
+    hyps: list[str] = []
+    started = time.time()
+    # Batch par lots homogènes : SpeechBrain veut (batch, temps) + longueurs
+    # relatives ; on trie par durée pour limiter le padding.
+    order = sorted(range(len(arrays)), key=lambda i: len(arrays[i]))
+    results: dict[int, str] = {}
+    bs = max(1, BATCH_SIZE // 2)
+    for start in range(0, len(order), bs):
+        idxs = order[start:start + bs]
+        batch = [torch.from_numpy(arrays[i]) for i in idxs]
+        maxlen = max(len(b) for b in batch)
+        padded = torch.zeros(len(batch), maxlen)
+        lens = torch.zeros(len(batch))
+        for k, b in enumerate(batch):
+            padded[k, : len(b)] = b
+            lens[k] = len(b) / maxlen
+        with torch.no_grad():
+            texts, _ = model.transcribe_batch(padded.to(device), lens.to(device))
+        for k, i in enumerate(idxs):
+            results[i] = texts[k] if isinstance(texts[k], str) else " ".join(texts[k])
+        if (start + bs) % 100 < bs:
+            log(f"  {min(start + bs, len(order))}/{len(order)} transcrits "
+                f"({time.time() - started:.0f}s)")
+    hyps = [results[i] for i in range(len(arrays))]
+    return hyps
+
+
 def decode_audio(cell, target_sr: int = 16000):
     """Décode un audio (WAV/FLAC/OGG/Opus/WebM/MP3…) en mono float32 16 kHz.
 
@@ -258,29 +319,33 @@ def evaluate(
     from transformers.pipelines.pt_utils import KeyDataset
 
     device = 0 if torch.cuda.is_available() else -1
+    framework = detect_framework(sub["model_id"], model_token or HF_TOKEN)
     log(f"  chargement du modèle {sub['model_id']}@{sub['model_revision'][:8]} "
-        f"(device={'cuda' if device == 0 else 'cpu'})")
-    asr = pipeline(
-        "automatic-speech-recognition",
-        model=sub["model_id"],
-        revision=sub["model_revision"],
-        token=model_token or HF_TOKEN,
-        trust_remote_code=False,  # jamais de code arbitraire des dépôts soumis
-        device=device,
-    )
+        f"(device={'cuda' if device == 0 else 'cpu'}, framework={framework})")
 
-    # MMS multilingue : activer l'adaptateur de langue fongbe ('fon').
-    # Sans ça, mms-1b-all transcrirait en anglais (langue par défaut).
-    # Ne concerne que les tokenizers MMS (méthode set_target_lang) ; les
-    # modèles MMS déjà fine-tunés/fusionnés n'en ont pas → comportement inchangé.
-    if hasattr(asr.tokenizer, "set_target_lang"):
-        try:
-            asr.model.load_adapter("fon")
-            asr.tokenizer.set_target_lang("fon")
-            log("  adaptateur MMS 'fon' activé")
-        except Exception as e:
-            log(f"  ⚠ adaptateur 'fon' indisponible ({type(e).__name__}) "
-                "— modèle utilisé tel quel")
+    asr = None
+    if framework == "transformers":
+        asr = pipeline(
+            "automatic-speech-recognition",
+            model=sub["model_id"],
+            revision=sub["model_revision"],
+            token=model_token or HF_TOKEN,
+            trust_remote_code=False,  # jamais de code arbitraire des dépôts soumis
+            device=device,
+        )
+
+        # MMS multilingue : activer l'adaptateur de langue fongbe ('fon').
+        # Sans ça, mms-1b-all transcrirait en anglais (langue par défaut).
+        # Ne concerne que les tokenizers MMS (méthode set_target_lang) ; les
+        # modèles MMS déjà fine-tunés/fusionnés n'en ont pas → inchangé.
+        if hasattr(asr.tokenizer, "set_target_lang"):
+            try:
+                asr.model.load_adapter("fon")
+                asr.tokenizer.set_target_lang("fon")
+                log("  adaptateur MMS 'fon' activé")
+            except Exception as e:
+                log(f"  ⚠ adaptateur 'fon' indisponible ({type(e).__name__}) "
+                    "— modèle utilisé tel quel")
 
     log(f"  chargement du benchmark {benchmark['hf_dataset_id']}"
         f"@{benchmark['hf_revision'][:8]} split={benchmark['hf_split']}")
@@ -333,30 +398,40 @@ def evaluate(
     # Whisper ne traite que 30 s d'audio à la fois : le mode « chunké » est
     # obligatoire, sinon tout énoncé plus long fait planter le pipeline.
     call_kwargs: dict = {}
-    if getattr(asr.model.config, "model_type", "") == "whisper":
+    if asr is not None and getattr(asr.model.config, "model_type", "") == "whisper":
         call_kwargs["chunk_length_s"] = 30
 
     if torch.cuda.is_available():
         torch.cuda.reset_peak_memory_stats()
 
-    # OOM → on réessaie avec un batch plus petit (énoncés longs possibles)
-    batch_size = BATCH_SIZE
-    while True:
-        try:
-            hypotheses: list[str] = []
-            started = time.time()
-            for out in asr(make_inputs(), batch_size=batch_size, **call_kwargs):
-                hypotheses.append(out["text"] if isinstance(out, dict) else str(out))
-                if len(hypotheses) % 100 == 0:
-                    log(f"  {len(hypotheses)}/{len(ds)} transcrits "
-                        f"({time.time() - started:.0f}s)")
-            break
-        except torch.OutOfMemoryError:
-            torch.cuda.empty_cache()
-            if batch_size <= 1:
-                raise
-            batch_size = max(1, batch_size // 4)
-            log(f"  ⚠ mémoire GPU saturée — nouvelle tentative avec batch_size={batch_size}")
+    if framework == "speechbrain":
+        # SpeechBrain veut les tableaux en mémoire (pas de générateur).
+        arrays = [decode_audio(ds[i][audio_col]) for i in range(len(ds))]
+        audio["seconds"] = sum(len(a) / 16000 for a in arrays)
+        started = time.time()
+        hypotheses = transcribe_speechbrain(
+            sub["model_id"], arrays, "cuda" if device == 0 else "cpu"
+        )
+    else:
+        # OOM → on réessaie avec un batch plus petit (énoncés longs possibles)
+        batch_size = BATCH_SIZE
+        while True:
+            try:
+                hypotheses = []
+                started = time.time()
+                for out in asr(make_inputs(), batch_size=batch_size, **call_kwargs):
+                    hypotheses.append(out["text"] if isinstance(out, dict) else str(out))
+                    if len(hypotheses) % 100 == 0:
+                        log(f"  {len(hypotheses)}/{len(ds)} transcrits "
+                            f"({time.time() - started:.0f}s)")
+                break
+            except torch.OutOfMemoryError:
+                torch.cuda.empty_cache()
+                if batch_size <= 1:
+                    raise
+                batch_size = max(1, batch_size // 4)
+                log(f"  ⚠ mémoire GPU saturée — nouvelle tentative avec "
+                    f"batch_size={batch_size}")
     eval_seconds = time.time() - started
 
     metrics = compute_metrics(references, hypotheses)
@@ -366,8 +441,10 @@ def evaluate(
     extra = {
         "rtfx": rtfx,
         "rtf": round(1 / rtfx, 4) if rtfx else None,
-        "architecture": getattr(asr.model.config, "model_type", None),
-        "decoder": decoder_type_of(type(asr.model).__name__),
+        "architecture": (getattr(asr.model.config, "model_type", None)
+                         if asr is not None else "speechbrain"),
+        "decoder": (decoder_type_of(type(asr.model).__name__)
+                    if asr is not None else "ctc"),
         "gpu_name": (torch.cuda.get_device_name(0)
                      if torch.cuda.is_available() else "cpu"),
         "peak_vram_mb": (round(torch.cuda.max_memory_allocated() / 1e6)
