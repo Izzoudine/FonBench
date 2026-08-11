@@ -1,69 +1,42 @@
 name: Évaluations automatiques
 
-# Vérifie la file toutes les 15 min et réveille un GPU Lightning s'il y a
-# du travail. Sortie immédiate si la file est vide (économise les minutes
-# d'Actions et les crédits GPU).
+# Le moteur d'évaluation est désormais un serveur GPU L4 dédié, sur lequel
+# tourne en permanence le service systemd `fonbench-worker` (il interroge la
+# file toutes les 60 s et redémarre tout seul). Aucune action n'est donc
+# nécessaire pour déclencher une évaluation.
+#
+# Ce workflow ne sert plus que de FILET DE SÉCURITÉ : il vérifie que la file
+# ne stagne pas (worker mort, serveur éteint) et alerte le cas échéant.
 on:
-  # Chemin rapide : le site appelle l'API GitHub dès qu'un modèle est soumis
-  # → l'évaluation démarre en quelques secondes.
-  repository_dispatch:
-    types: [fonbench-submission]
-  # Filet de sécurité : rattrape les soumissions si le déclenchement direct
-  # a échoué (GitHub indisponible, token expiré…).
   schedule:
-    - cron: "*/15 * * * *"
-  workflow_dispatch: # bouton « Run workflow » dans l'onglet Actions
+    - cron: "0 */6 * * *" # 4 fois par jour
+  workflow_dispatch:
 
 concurrency:
   group: fonbench-eval
   cancel-in-progress: false
 
 jobs:
-  check-and-launch:
+  check-queue-health:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 5
     steps:
-      - name: La file contient-elle du travail ?
-        id: queue
+      - name: La file avance-t-elle ?
         env:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_SECRET_KEY }}
         run: |
-          count=$(curl -s -o /dev/null -w '%{http_code}' \
+          # Soumissions en attente depuis plus de 2 h = worker probablement HS
+          cutoff=$(date -u -d '2 hours ago' +%Y-%m-%dT%H:%M:%S)
+          stale=$(curl -s \
             -H "apikey: $SUPABASE_SECRET_KEY" \
             -H "Authorization: Bearer $SUPABASE_SECRET_KEY" \
-            "$SUPABASE_URL/rest/v1/submissions?status=in.(queued,running)&select=id&limit=1")
-          body=$(curl -s \
-            -H "apikey: $SUPABASE_SECRET_KEY" \
-            -H "Authorization: Bearer $SUPABASE_SECRET_KEY" \
-            "$SUPABASE_URL/rest/v1/submissions?status=in.(queued,running)&select=id&limit=1")
-          if [ "$body" = "[]" ]; then
-            echo "File vide — rien à faire."
-            echo "work=false" >> "$GITHUB_OUTPUT"
+            "$SUPABASE_URL/rest/v1/submissions?status=eq.queued&created_at=lt.$cutoff&select=model_id")
+          if [ "$stale" = "[]" ]; then
+            echo "✅ File saine — rien qui traîne depuis plus de 2 h."
           else
-            echo "Travail détecté."
-            echo "work=true" >> "$GITHUB_OUTPUT"
+            echo "⚠️ Des évaluations attendent depuis plus de 2 h :"
+            echo "$stale"
+            echo "→ Vérifier le worker L4 : systemctl status fonbench-worker"
+            exit 1
           fi
-
-      - uses: actions/checkout@v5
-        if: steps.queue.outputs.work == 'true'
-
-      - uses: actions/setup-python@v6
-        if: steps.queue.outputs.work == 'true'
-        with:
-          python-version: "3.12"
-
-      - name: Installer le SDK Lightning
-        if: steps.queue.outputs.work == 'true'
-        run: pip install --quiet lightning-sdk
-
-      - name: Lancer l'évaluation sur GPU
-        if: steps.queue.outputs.work == 'true'
-        env:
-          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
-          SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_SECRET_KEY }}
-          HF_TOKEN: ${{ secrets.HF_TOKEN }}
-          GITHUB_PAT: ${{ secrets.PAT_CLONE }}
-          LIGHTNING_USER_ID: ${{ secrets.LIGHTNING_USER_ID }}
-          LIGHTNING_API_KEY: ${{ secrets.LIGHTNING_API_KEY }}
-        run: python scripts/launch_eval_job.py
