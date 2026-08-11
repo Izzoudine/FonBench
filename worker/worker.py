@@ -484,15 +484,25 @@ def evaluate(
                 log(f"  ⚠ adaptateur 'fon' indisponible ({type(e).__name__}) "
                     "— modèle utilisé tel quel")
 
-    log(f"  chargement du benchmark {benchmark['hf_dataset_id']}"
+    dataset_id = benchmark["hf_dataset_id"]
+    log(f"  chargement du benchmark {dataset_id}"
         f"@{benchmark['hf_revision'][:8]} split={benchmark['hf_split']}")
-    ds = load_dataset(
-        benchmark["hf_dataset_id"],
-        benchmark.get("hf_config") or None,
-        revision=benchmark["hf_revision"],
-        split=benchmark["hf_split"],
-        token=HF_TOKEN,
-    )
+    if dataset_id.startswith("/"):
+        # Benchmark matérialisé localement (jeu de test dérivé d'un corpus
+        # trop volumineux pour être stocké, ou non publiable sur le Hub).
+        ds = load_dataset(
+            "parquet",
+            data_files=os.path.join(dataset_id, "*.parquet"),
+            split="train",
+        )
+    else:
+        ds = load_dataset(
+            dataset_id,
+            benchmark.get("hf_config") or None,
+            revision=benchmark["hf_revision"],
+            split=benchmark["hf_split"],
+            token=HF_TOKEN,
+        )
 
     audio_col = "audio" if "audio" in ds.column_names else ds.column_names[0]
     text_col = next((c for c in TEXT_COLUMNS if c in ds.column_names), None)

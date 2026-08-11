@@ -1,0 +1,232 @@
+"""FonBench — fine-tuning CTC (wav2vec2 / w2v-BERT / MMS) sur le fongbe.
+
+Données : split `JMLdata/fon-split-v1.0` matérialisé localement
+(voir worker/build_jml_test_v1.py). Le split garantit des locuteurs
+disjoints entre train/dev/test et un cutoff temporel sur le texte —
+c'est ce qui rend le score final honnête.
+
+Échantillonnage : quand on n'entraîne pas sur les 93 h, on tire un
+sous-ensemble en **préservant la diversité des locuteurs** (on prend un peu
+de chaque voix plutôt que tout de quelques-unes) : c'est ce qui compte le
+plus pour la généralisation, davantage que le volume brut.
+
+Exemple :
+    python finetune/train_ctc.py \
+        --base facebook/mms-300m --hours 30 --epochs 3 --batch 8
+
+Sortie : ./runs/<nom>/ (checkpoints + processor), prêt pour l'évaluation.
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import random
+import re
+import unicodedata
+from dataclasses import dataclass
+
+import torch
+from datasets import Audio, load_dataset
+from transformers import (
+    AutoModelForCTC,
+    AutoProcessor,
+    Trainer,
+    TrainingArguments,
+    Wav2Vec2CTCTokenizer,
+    Wav2Vec2FeatureExtractor,
+    Wav2Vec2Processor,
+)
+
+TRAIN_DIR = os.environ.get("TRAIN_DIR", "/root/data/jml-train-v1")
+DEV_DIR = os.environ.get("DEV_DIR", "/root/data/jml-dev-v1")
+
+
+# --- texte ------------------------------------------------------------
+
+_KEEP = re.compile(r"[^\w\sɖɛɔŋƒʋàáâǎèéêěìíîǐòóôǒùúûǔ]", re.UNICODE)
+
+
+def clean_text(text: str) -> str:
+    """Normalisation d'entraînement : cohérente avec fonbench_eval.
+
+    On garde les tons et les lettres fongbe (ils font partie de la cible),
+    on retire la ponctuation qui n'est pas prononcée.
+    """
+    text = unicodedata.normalize("NFC", text).lower()
+    text = _KEEP.sub(" ", text)
+    return re.sub(r"\s+", " ", text).strip()
+
+
+def build_vocab(texts: list[str], out_path: str) -> str:
+    chars = sorted({c for t in texts for c in t})
+    vocab = {c: i for i, c in enumerate(chars)}
+    vocab["|"] = vocab.pop(" ", len(vocab))  # séparateur de mots CTC
+    vocab["[UNK]"] = len(vocab)
+    vocab["[PAD]"] = len(vocab)
+    with open(out_path, "w", encoding="utf-8") as f:
+        json.dump(vocab, f, ensure_ascii=False)
+    return out_path
+
+
+# --- échantillonnage ---------------------------------------------------
+
+def sample_hours(ds, hours: float, seed: int = 42):
+    """Sous-ensemble d'environ `hours` heures, équilibré par locuteur."""
+    if hours <= 0:
+        return ds
+    by_speaker: dict[str, list[int]] = {}
+    for i, spk in enumerate(ds["recorded_by"]):
+        by_speaker.setdefault(spk or "?", []).append(i)
+
+    rng = random.Random(seed)
+    for idxs in by_speaker.values():
+        rng.shuffle(idxs)
+
+    durations = ds["duration_sec"]
+    target = hours * 3600
+    chosen: list[int] = []
+    total = 0.0
+    # Tour de rôle entre locuteurs : chacun contribue un peu avant qu'un
+    # seul ne domine l'échantillon.
+    pointers = {spk: 0 for spk in by_speaker}
+    speakers = list(by_speaker)
+    while total < target:
+        progressed = False
+        for spk in speakers:
+            p = pointers[spk]
+            if p >= len(by_speaker[spk]):
+                continue
+            i = by_speaker[spk][p]
+            pointers[spk] += 1
+            chosen.append(i)
+            total += float(durations[i] or 0)
+            progressed = True
+            if total >= target:
+                break
+        if not progressed:  # plus rien à prendre
+            break
+    print(f"  échantillon : {len(chosen)} énoncés, {total / 3600:.2f} h, "
+          f"{len(by_speaker)} locuteurs")
+    return ds.select(chosen)
+
+
+# --- collate ------------------------------------------------------------
+
+@dataclass
+class CTCCollator:
+    processor: object
+
+    def __call__(self, features: list[dict]) -> dict:
+        inputs = [{"input_values": f["input_values"]} for f in features]
+        labels = [{"input_ids": f["labels"]} for f in features]
+        batch = self.processor.pad(inputs, padding=True, return_tensors="pt")
+        with self.processor.as_target_processor():
+            lab = self.processor.pad(labels, padding=True, return_tensors="pt")
+        # -100 = position ignorée par la perte CTC
+        batch["labels"] = lab["input_ids"].masked_fill(
+            lab.attention_mask.ne(1), -100
+        )
+        return batch
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--base", default="facebook/mms-300m",
+                    help="modèle pré-entraîné de départ")
+    ap.add_argument("--hours", type=float, default=30.0,
+                    help="heures d'entraînement (0 = tout)")
+    ap.add_argument("--epochs", type=float, default=3.0)
+    ap.add_argument("--batch", type=int, default=8)
+    ap.add_argument("--grad-accum", type=int, default=2)
+    ap.add_argument("--lr", type=float, default=3e-4)
+    ap.add_argument("--name", default=None)
+    args = ap.parse_args()
+
+    name = args.name or (
+        f"{args.base.split('/')[-1]}-fon-{int(args.hours)}h"
+    )
+    outdir = os.path.join("runs", name)
+    os.makedirs(outdir, exist_ok=True)
+    print(f"▶ fine-tuning {args.base} → {outdir}")
+
+    train = load_dataset("parquet", data_files=f"{TRAIN_DIR}/*.parquet",
+                         split="train")
+    dev = load_dataset("parquet", data_files=f"{DEV_DIR}/*.parquet",
+                       split="train")
+    print(f"  train complet : {len(train)} énoncés | dev : {len(dev)}")
+
+    train = sample_hours(train, args.hours)
+
+    train = train.map(lambda b: {"text": clean_text(b["transcription"])})
+    dev = dev.map(lambda b: {"text": clean_text(b["transcription"])})
+
+    vocab_path = build_vocab(list(train["text"]), os.path.join(outdir, "vocab.json"))
+    tokenizer = Wav2Vec2CTCTokenizer(
+        vocab_path, unk_token="[UNK]", pad_token="[PAD]", word_delimiter_token="|"
+    )
+    extractor = Wav2Vec2FeatureExtractor(
+        feature_size=1, sampling_rate=16000, padding_value=0.0,
+        do_normalize=True, return_attention_mask=True,
+    )
+    processor = Wav2Vec2Processor(feature_extractor=extractor, tokenizer=tokenizer)
+    processor.save_pretrained(outdir)
+
+    train = train.cast_column("audio", Audio(sampling_rate=16000))
+    dev = dev.cast_column("audio", Audio(sampling_rate=16000))
+
+    def prepare(batch):
+        audio = batch["audio"]
+        batch["input_values"] = processor(
+            audio["array"], sampling_rate=16000
+        ).input_values[0]
+        batch["labels"] = processor.tokenizer(batch["text"]).input_ids
+        return batch
+
+    cols = train.column_names
+    train = train.map(prepare, remove_columns=cols, num_proc=4)
+    dev = dev.map(prepare, remove_columns=dev.column_names, num_proc=4)
+
+    model = AutoModelForCTC.from_pretrained(
+        args.base,
+        vocab_size=len(processor.tokenizer),
+        ctc_loss_reduction="mean",
+        pad_token_id=processor.tokenizer.pad_token_id,
+        ignore_mismatched_sizes=True,
+    )
+    if hasattr(model, "freeze_feature_encoder"):
+        model.freeze_feature_encoder()  # l'extracteur CNN reste figé
+
+    trainer = Trainer(
+        model=model,
+        args=TrainingArguments(
+            output_dir=outdir,
+            per_device_train_batch_size=args.batch,
+            gradient_accumulation_steps=args.grad_accum,
+            per_device_eval_batch_size=args.batch,
+            num_train_epochs=args.epochs,
+            learning_rate=args.lr,
+            warmup_ratio=0.1,
+            fp16=torch.cuda.is_available(),
+            gradient_checkpointing=True,
+            eval_strategy="epoch",
+            save_strategy="epoch",
+            save_total_limit=2,
+            load_best_model_at_end=True,
+            logging_steps=50,
+            report_to=[],
+        ),
+        train_dataset=train,
+        eval_dataset=dev,
+        data_collator=CTCCollator(processor),
+    )
+    trainer.train()
+    trainer.save_model(outdir)
+    processor.save_pretrained(outdir)
+    print(f"✔ modèle enregistré dans {outdir}")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
