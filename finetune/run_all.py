@@ -140,12 +140,18 @@ def train_one(base: str, batch: int, accum: int) -> str | None:
     ]
     log(f"  entraînement : {' '.join(cmd[2:])}")
     started = time.time()
-    proc = subprocess.run(cmd, cwd=ROOT, capture_output=True, text=True)
+    # Journal dédié par modèle : `capture_output` masquerait la progression
+    # jusqu'à la fin, ce qui rend une campagne de plusieurs heures aveugle.
+    train_log = os.path.join(ROOT, "runs", f"{name}.log")
+    with open(train_log, "w", encoding="utf-8") as fh:
+        proc = subprocess.run(cmd, cwd=ROOT, stdout=fh, stderr=subprocess.STDOUT,
+                              text=True)
     if proc.returncode != 0:
-        tail = (proc.stderr or proc.stdout or "")[-1500:]
-        log(f"  ✘ échec de l'entraînement ({proc.returncode})\n{tail}")
+        with open(train_log, encoding="utf-8") as fh:
+            tail = fh.read()[-1500:]
+        log(f"  ✘ échec de l'entraînement ({proc.returncode}) — {train_log}\n{tail}")
         return None
-    log(f"  ✔ entraîné en {(time.time() - started) / 60:.0f} min")
+    log(f"  ✔ entraîné en {(time.time() - started) / 60:.0f} min ({train_log})")
     return outdir
 
 
