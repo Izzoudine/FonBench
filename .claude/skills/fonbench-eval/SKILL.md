@@ -1,19 +1,57 @@
 ---
 name: fonbench-eval
-description: Piloter le pipeline d'évaluation FonBench — file d'attente, lancement d'un GPU Lightning, ajout de modèles de référence, diagnostic des échecs. À charger dès qu'il s'agit d'évaluer des modèles ou de déboguer un job.
+description: Piloter le pipeline d'évaluation FonBench — serveur GPU L4, file d'attente, ajout de modèles, frameworks (transformers/SpeechBrain/OmniASR), diagnostic des échecs. À charger dès qu'il s'agit d'évaluer des modèles ou de déboguer une évaluation.
 ---
 
 # FonBench — piloter les évaluations
 
-## Comment ça tourne tout seul
+## Moteur : serveur GPU L4 dédié (`root@51.15.247.208`)
 
-`.github/workflows/auto-eval.yml` s'exécute **toutes les 15 minutes** :
-interroge la file → si vide, s'arrête en ~15 s (aucun crédit) → sinon lance un
-job GPU Lightning qui évalue tout puis s'éteint.
+Lightning AI **n'est plus utilisé** (crédits épuisés). Le worker tourne en
+permanence sur la L4 :
 
-Garde-fous intégrés dans `scripts/launch_eval_job.py` :
-- **Jamais deux jobs à la fois** (si une soumission est `running`, on n'en lance pas d'autre).
-- **Soumission bloquée > 3 h** → remise en file automatiquement (worker mort).
+```bash
+systemctl status fonbench-worker     # état
+journalctl -u fonbench-worker -f     # logs en direct
+systemctl restart fonbench-worker    # après un git push (pull auto au démarrage)
+```
+
+- Service : `/etc/systemd/system/fonbench-worker.service`, `Restart=always`,
+  poll 60 s, `git pull` avant chaque démarrage.
+- Env principal : `/root/venv-main` (torch cu128, transformers, speechbrain).
+- Le worker **remet en file au démarrage** toute soumission `running` depuis
+  plus de 3 h (sinon l'index de déduplication la garderait verrouillée).
+- `.github/workflows/auto-eval.yml` n'est plus qu'un **filet de sécurité** :
+  il alerte si la file stagne plus de 2 h.
+
+## Trois chemins d'évaluation selon le framework
+
+| Framework | Script | Environnement |
+|---|---|---|
+| `transformers` (défaut) | `worker/worker.py` | `/root/venv-main` |
+| `speechbrain` (non streaming) | `worker/worker.py` (détection auto) | `/root/venv-main` |
+| **SpeechBrain streaming** | `worker/stream_eval.py` | **`/root/venv-stream`** |
+| **OmniASR** (fairseq2) | `worker/omniasr_eval.py` | image/venv dédié |
+
+### SpeechBrain streaming — pourquoi un venv à part
+Trois incompatibilités **internes à SpeechBrain**, cumulées :
+1. `StreamingASR` n'a pas de `transcribe_batch` → alimenter **chunk par chunk**
+   (`make_streaming_context` + `transcribe_chunk`, `DynChunkTrainConfig(24, 4)`).
+2. `transcribe_file` utilise `torchaudio.io`, **supprimé** des torchaudio récents.
+3. SpeechBrain appelle une API dépréciée de `sentencepiece` → exige
+   **`sentencepiece==0.2.0`**, d'où `/root/venv-stream` isolé.
+
+⚠️ Piège : `EncoderASR.from_hparams` **réussit** sur un modèle streaming, mais
+l'erreur (`'ModuleDict' object has no attribute 'encoder'`) n'apparaît qu'à la
+transcription. Ne pas se fier au seul chargement.
+
+### OmniASR — recette exacte (6 tentatives pour la trouver)
+Image Python nue + `pip install omnilingual-asr`, puis **en dernier** :
+`torch==2.8.0 torchaudio==2.8.0 --index-url .../cu128`.
+fairseq2n exige **exactement** PyTorch 2.8.0 build CUDA 12.8 (il le dit dans
+son message d'erreur). Prévoir aussi `apt install cmake build-essential
+libboost-all-dev` (kenlm se compile depuis les sources) et le code langue
+`fon_Latn`.
 
 Déclenchement manuel : onglet **Actions** → « Évaluations automatiques » → *Run workflow*.
 
@@ -55,6 +93,10 @@ Le script n'engage un GPU que s'il y a réellement du travail.
 | `expanded size of the tensor (3000) vs (5140)` | Whisper + audio > 30 s | `chunk_length_s=30` |
 | `CUDA out of memory` | batch trop grand / énoncés longs | géré : retry automatique 16 → 4 → 1 |
 | `Could not load libtorchcodec` | `datasets` ≥ 4.0 sans FFmpeg | épingler `datasets[audio]<4.0` |
+| `Format not recognised` (soundfile) | audio WebM/Opus (enregistrement navigateur, cas JML) | décodage via **PyAV** (`decode_audio`) |
+| `Could not load model … with any of the following classes` | poids nommé autrement que `model.safetensors` | `repair_repo_layout()` copie et renomme |
+| `no such class as … huggingface_wav2vec.HuggingFaceWav2Vec2` | dépôt publié avant SpeechBrain 1.0 | shim `_install_speechbrain_shims()` |
+| `'ModuleDict' object has no attribute 'encoder'` | modèle SpeechBrain **streaming** | passer par `worker/stream_eval.py` |
 
 **Les logs Lightning ne sont pas lisibles pendant qu'un job tourne** (limite du
 SDK). Pendant l'exécution, suivre l'avancement dans la base (statuts des
