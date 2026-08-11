@@ -59,52 +59,66 @@ def main() -> int:
     ds = load_dataset(RAW_REPO, split="train", streaming=True, token=HF_TOKEN)
     ds = ds.cast_column("audio", Audio(decode=False))
 
-    found: dict[str, dict] = {}
-    seen = 0
+    os.makedirs(OUT_DIR, exist_ok=True)
+    prefix = SPLIT_FILE.replace(".jsonl", "")
+
+    def flush(buffer: list[dict], shard: int) -> None:
+        """Écrit un lot sur disque : le train (93 h) ne tient pas en RAM."""
+        table = pa.table({
+            "id": [r["id"] for r in buffer],
+            # Struct compatible avec la feature Audio de `datasets`
+            "audio": [{"bytes": r["audio"], "path": f"{r['id']}.flac"}
+                      for r in buffer],
+            "transcription": [r["transcription"] for r in buffer],
+            "duration_sec": [r["duration_sec"] for r in buffer],
+            "recorded_by": [r["recorded_by"] for r in buffer],
+            "transcribed_by": [r["transcribed_by"] for r in buffer],
+        })
+        out = os.path.join(OUT_DIR, f"{prefix}-{shard:05d}.parquet")
+        pq.write_table(table, out)
+        log(f"  → écrit {os.path.basename(out)} "
+            f"({os.path.getsize(out) / 1e6:.0f} Mo, {len(buffer)} énoncés)")
+
+    SHARD_SIZE = 2000
+    buffer: list[dict] = []
+    found_ids: set[str] = set()
+    shard = seen = 0
     started = time.time()
+
     for row in ds:
         seen += 1
         rid = row.get("id")
-        if rid in wanted and rid not in found:
-            found[rid] = {
+        if rid in wanted and rid not in found_ids:
+            found_ids.add(rid)
+            buffer.append({
                 "id": rid,
                 "audio": row["audio"]["bytes"],
                 "transcription": row["transcription"],
                 "duration_sec": row.get("duration_sec"),
                 "recorded_by": row.get("recorded_by"),
                 "transcribed_by": row.get("transcribed_by"),
-            }
-            if len(found) % 250 == 0:
-                log(f"  {len(found)}/{len(wanted)} trouvés "
+            })
+            if len(buffer) >= SHARD_SIZE:
+                flush(buffer, shard)
+                buffer, shard = [], shard + 1
+            if len(found_ids) % 250 == 0:
+                log(f"  {len(found_ids)}/{len(wanted)} trouvés "
                     f"({seen} parcourus, {time.time() - started:.0f}s)")
-            if len(found) == len(wanted):
+            if len(found_ids) == len(wanted):
                 log("  tous les énoncés trouvés — arrêt anticipé du parcours")
                 break
         elif seen % 20000 == 0:
-            log(f"  … {seen} parcourus, {len(found)} trouvés "
+            log(f"  … {seen} parcourus, {len(found_ids)} trouvés "
                 f"({time.time() - started:.0f}s)")
 
-    log(f"extraction terminée : {len(found)}/{len(wanted)} "
+    if buffer:
+        flush(buffer, shard)
+
+    log(f"extraction terminée : {len(found_ids)}/{len(wanted)} "
         f"en {time.time() - started:.0f}s")
-    missing = set(wanted) - set(found)
+    missing = set(wanted) - found_ids
     if missing:
         log(f"⚠ {len(missing)} énoncés introuvables dans le corpus brut")
-
-    os.makedirs(OUT_DIR, exist_ok=True)
-    rows = [found[i] for i in wanted if i in found]  # ordre du manifeste
-    table = pa.table({
-        "id": [r["id"] for r in rows],
-        # Struct compatible avec la feature Audio de `datasets`
-        "audio": [{"bytes": r["audio"], "path": f"{r['id']}.flac"} for r in rows],
-        "transcription": [r["transcription"] for r in rows],
-        "duration_sec": [r["duration_sec"] for r in rows],
-        "recorded_by": [r["recorded_by"] for r in rows],
-        "transcribed_by": [r["transcribed_by"] for r in rows],
-    })
-    out = os.path.join(OUT_DIR, "test-00000.parquet")
-    pq.write_table(table, out)
-    size_mb = os.path.getsize(out) / 1e6
-    log(f"écrit : {out} ({size_mb:.0f} Mo, {len(rows)} énoncés)")
     return 0
 
 
