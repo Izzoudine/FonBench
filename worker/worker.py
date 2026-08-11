@@ -252,14 +252,107 @@ def detect_framework(model_id: str, token: str | None) -> str:
         return "transformers"
 
 
+def repair_repo_layout(model_id: str, revision: str, token: str | None) -> str | None:
+    """Répare un dépôt dont le fichier de poids porte un nom non standard.
+
+    `transformers` cherche `model.safetensors` (ou l'index shardé). Certains
+    dépôts publient par ex. `model-001.safetensors`, ce qui rend le modèle
+    inchargeable. On télécharge le dépôt et on crée le nom attendu.
+    Renvoie le chemin local, ou None si ce n'est pas le problème.
+    """
+    import glob
+    import os
+    import shutil
+
+    from huggingface_hub import snapshot_download
+
+    try:
+        local = snapshot_download(model_id, revision=revision, token=token)
+    except Exception:  # noqa: BLE001
+        return None
+
+    expected = os.path.join(local, "model.safetensors")
+    if os.path.exists(expected) or glob.glob(os.path.join(local, "*.index.json")):
+        return None  # nom déjà correct : le problème est ailleurs
+
+    candidates = sorted(glob.glob(os.path.join(local, "*.safetensors")))
+    if len(candidates) != 1:
+        return None
+
+    # Le cache HF est en lecture seule : on travaille dans une copie.
+    workdir = f"/tmp/repair_{model_id.replace('/', '_')}"
+    os.makedirs(workdir, exist_ok=True)
+    for path in glob.glob(os.path.join(local, "*")):
+        if os.path.isfile(path):
+            dest = os.path.join(workdir, os.path.basename(path))
+            if not os.path.exists(dest):
+                shutil.copy(path, dest)
+    src = os.path.join(workdir, os.path.basename(candidates[0]))
+    dest = os.path.join(workdir, "model.safetensors")
+    if os.path.exists(src) and not os.path.exists(dest):
+        os.rename(src, dest)
+    return workdir
+
+
+def _install_speechbrain_shims() -> None:
+    """Rétablit les chemins de modules SpeechBrain supprimés.
+
+    Certains dépôts publiés avant SpeechBrain 1.0 référencent
+    `speechbrain.lobes.models.huggingface_wav2vec.HuggingFaceWav2Vec2`,
+    classe déplacée depuis. On recrée l'ancien module comme alias.
+    """
+    import sys
+    import types
+
+    name = "speechbrain.lobes.models.huggingface_wav2vec"
+    if name in sys.modules:
+        return
+    try:
+        from speechbrain.lobes.models.huggingface_transformers.wav2vec2 import (
+            Wav2Vec2,
+        )
+    except Exception:  # noqa: BLE001 — shim best-effort
+        return
+    shim = types.ModuleType(name)
+    shim.HuggingFaceWav2Vec2 = Wav2Vec2  # type: ignore[attr-defined]
+    sys.modules[name] = shim
+
+
+def _transcribe_streaming(model, arrays: list) -> list[str]:
+    """StreamingASR n'expose pas transcribe_batch : on passe par des WAV."""
+    import os
+    import tempfile
+
+    import soundfile as sf
+
+    hyps: list[str] = []
+    started = time.time()
+    with tempfile.TemporaryDirectory() as tmp:
+        for i, arr in enumerate(arrays):
+            path = os.path.join(tmp, "u.wav")
+            sf.write(path, arr, 16000)
+            hyps.append(str(model.transcribe_file(path)))
+            if (i + 1) % 100 == 0:
+                log(f"  {i + 1}/{len(arrays)} transcrits "
+                    f"({time.time() - started:.0f}s)")
+    return hyps
+
+
 def transcribe_speechbrain(model_id: str, arrays: list, device: str) -> list[str]:
-    """Transcrit avec SpeechBrain (EncoderASR ou EncoderDecoderASR)."""
+    """Transcrit avec SpeechBrain (Encoder / EncoderDecoder / Streaming)."""
     import torch
-    from speechbrain.inference.ASR import EncoderASR, EncoderDecoderASR
+    from speechbrain.inference.ASR import (
+        EncoderASR,
+        EncoderDecoderASR,
+        StreamingASR,
+    )
+
+    _install_speechbrain_shims()
 
     savedir = f"/tmp/sb_{model_id.replace('/', '_')}"
     model = None
-    for cls in (EncoderASR, EncoderDecoderASR):
+    last_error = None
+    for cls in (EncoderASR, EncoderDecoderASR, StreamingASR):
         try:
             model = cls.from_hparams(
                 source=model_id, savedir=savedir,
@@ -267,10 +360,15 @@ def transcribe_speechbrain(model_id: str, arrays: list, device: str) -> list[str
             )
             log(f"  SpeechBrain chargé via {cls.__name__}")
             break
-        except Exception as e:  # noqa: BLE001 — on essaie l'autre classe
+        except Exception as e:  # noqa: BLE001 — on essaie la classe suivante
+            last_error = f"{cls.__name__}: {type(e).__name__}: {e}"
             log(f"  {cls.__name__} : {type(e).__name__} — essai suivant")
     if model is None:
-        raise RuntimeError("chargement SpeechBrain impossible (ni Encoder ni EncoderDecoder)")
+        raise RuntimeError(f"chargement SpeechBrain impossible — {last_error}")
+
+    # Les modèles streaming n'ont pas d'API par lots.
+    if isinstance(model, StreamingASR):
+        return _transcribe_streaming(model, arrays)
 
     hyps: list[str] = []
     started = time.time()
@@ -351,14 +449,27 @@ def evaluate(
 
     asr = None
     if framework == "transformers":
-        asr = pipeline(
-            "automatic-speech-recognition",
-            model=sub["model_id"],
-            revision=sub["model_revision"],
-            token=model_token or HF_TOKEN,
-            trust_remote_code=False,  # jamais de code arbitraire des dépôts soumis
-            device=device,
-        )
+        common = {
+            "token": model_token or HF_TOKEN,
+            # jamais de code arbitraire des dépôts soumis
+            "trust_remote_code": False,
+            "device": device,
+        }
+        try:
+            asr = pipeline(
+                "automatic-speech-recognition",
+                model=sub["model_id"],
+                revision=sub["model_revision"],
+                **common,
+            )
+        except Exception as exc:  # noqa: BLE001 — tentative de réparation
+            local = repair_repo_layout(
+                sub["model_id"], sub["model_revision"], model_token or HF_TOKEN
+            )
+            if local is None:
+                raise
+            log(f"  dépôt réparé localement ({type(exc).__name__}) → {local}")
+            asr = pipeline("automatic-speech-recognition", model=local, **common)
 
         # MMS multilingue : activer l'adaptateur de langue fongbe ('fon').
         # Sans ça, mms-1b-all transcrirait en anglais (langue par défaut).
