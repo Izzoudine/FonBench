@@ -27,11 +27,12 @@ import re
 import unicodedata
 from dataclasses import dataclass
 
+import numpy as np
 import torch
 from datasets import Audio, load_dataset
 from transformers import (
+    AutoFeatureExtractor,
     AutoModelForCTC,
-    AutoProcessor,
     Trainer,
     TrainingArguments,
     Wav2Vec2CTCTokenizer,
@@ -116,12 +117,21 @@ def sample_hours(ds, hours: float, seed: int = 42):
 
 @dataclass
 class CTCCollator:
+    """Assemble les lots, quelle que soit la convention d'entrée du modèle.
+
+    wav2vec2 / HuBERT consomment le signal brut (`input_values`) ; w2v-BERT
+    et Seamless consomment des mel-spectrogrammes (`input_features`).
+    """
+
     processor: object
+    input_key: str = "input_values"
 
     def __call__(self, features: list[dict]) -> dict:
-        inputs = [{"input_values": f["input_values"]} for f in features]
+        inputs = [{self.input_key: f[self.input_key]} for f in features]
         labels = [{"input_ids": f["labels"]} for f in features]
-        batch = self.processor.pad(inputs, padding=True, return_tensors="pt")
+        batch = self.processor.feature_extractor.pad(
+            inputs, padding=True, return_tensors="pt"
+        )
         # transformers 5.x : `as_target_processor()` n'existe plus,
         # on passe directement par le tokenizer.
         lab = self.processor.tokenizer.pad(
@@ -169,21 +179,29 @@ def main() -> int:
     tokenizer = Wav2Vec2CTCTokenizer(
         vocab_path, unk_token="[UNK]", pad_token="[PAD]", word_delimiter_token="|"
     )
-    extractor = Wav2Vec2FeatureExtractor(
-        feature_size=1, sampling_rate=16000, padding_value=0.0,
-        do_normalize=True, return_attention_mask=True,
-    )
+    # L'extracteur doit venir du modèle de base : w2v-BERT attend des
+    # mel-spectrogrammes, wav2vec2/HuBERT le signal brut.
+    try:
+        extractor = AutoFeatureExtractor.from_pretrained(args.base)
+    except Exception:
+        extractor = Wav2Vec2FeatureExtractor(
+            feature_size=1, sampling_rate=16000, padding_value=0.0,
+            do_normalize=True, return_attention_mask=True,
+        )
     processor = Wav2Vec2Processor(feature_extractor=extractor, tokenizer=tokenizer)
     processor.save_pretrained(outdir)
+
+    probe = extractor(np.zeros(16000, dtype="float32"), sampling_rate=16000)
+    input_key = "input_features" if "input_features" in probe else "input_values"
+    print(f"  extracteur : {type(extractor).__name__} → clé '{input_key}'")
 
     train = train.cast_column("audio", Audio(sampling_rate=16000))
     dev = dev.cast_column("audio", Audio(sampling_rate=16000))
 
     def prepare(batch):
         audio = batch["audio"]
-        batch["input_values"] = processor(
-            audio["array"], sampling_rate=16000
-        ).input_values[0]
+        feats = extractor(audio["array"], sampling_rate=16000)
+        batch[input_key] = feats[input_key][0]
         batch["labels"] = processor.tokenizer(batch["text"]).input_ids
         return batch
 
@@ -230,7 +248,7 @@ def main() -> int:
         ),
         train_dataset=train,
         eval_dataset=dev,
-        data_collator=CTCCollator(processor),
+        data_collator=CTCCollator(processor, input_key),
     )
     trainer.train()
     trainer.save_model(outdir)
