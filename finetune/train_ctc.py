@@ -122,8 +122,11 @@ class CTCCollator:
         inputs = [{"input_values": f["input_values"]} for f in features]
         labels = [{"input_ids": f["labels"]} for f in features]
         batch = self.processor.pad(inputs, padding=True, return_tensors="pt")
-        with self.processor.as_target_processor():
-            lab = self.processor.pad(labels, padding=True, return_tensors="pt")
+        # transformers 5.x : `as_target_processor()` n'existe plus,
+        # on passe directement par le tokenizer.
+        lab = self.processor.tokenizer.pad(
+            labels, padding=True, return_tensors="pt"
+        )
         # -100 = position ignorée par la perte CTC
         batch["labels"] = lab["input_ids"].masked_fill(
             lab.attention_mask.ne(1), -100
@@ -188,6 +191,13 @@ def main() -> int:
     train = train.map(prepare, remove_columns=cols, num_proc=4)
     dev = dev.map(prepare, remove_columns=dev.column_names, num_proc=4)
 
+    # ~10 % de warmup, calculé explicitement (warmup_ratio n'existe plus)
+    steps_per_epoch = max(1, len(train) // (args.batch * args.grad_accum))
+    total_steps = int(steps_per_epoch * args.epochs)
+    warmup_steps = max(50, int(0.1 * total_steps))
+    print(f"  {steps_per_epoch} steps/epoch × {args.epochs} epochs "
+          f"= {total_steps} steps (warmup {warmup_steps})")
+
     model = AutoModelForCTC.from_pretrained(
         args.base,
         vocab_size=len(processor.tokenizer),
@@ -207,7 +217,8 @@ def main() -> int:
             per_device_eval_batch_size=args.batch,
             num_train_epochs=args.epochs,
             learning_rate=args.lr,
-            warmup_ratio=0.1,
+            # transformers 5.x n'a plus `warmup_ratio` : on calcule les steps.
+            warmup_steps=warmup_steps,
             fp16=torch.cuda.is_available(),
             gradient_checkpointing=True,
             eval_strategy="epoch",
