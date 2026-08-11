@@ -83,6 +83,32 @@ def log(msg: str) -> None:
 
 # --- accès Supabase ----------------------------------------------------
 
+def requeue_stale(hours: int = 3) -> None:
+    """Remet en file les évaluations bloquées en `running` (worker mort).
+
+    Sans ça, l'index de déduplication garderait la paire (modèle, benchmark)
+    verrouillée indéfiniment. Le seuil doit rester supérieur à la plus longue
+    évaluation réelle pour ne jamais voler le travail d'un worker actif.
+    """
+    cutoff = (
+        datetime.datetime.now(datetime.timezone.utc)
+        - datetime.timedelta(hours=hours)
+    ).isoformat()
+    try:
+        r = requests.patch(
+            f"{REST}/submissions",
+            headers={**HEADERS, "Prefer": "return=representation"},
+            params={"status": "eq.running", "started_at": f"lt.{cutoff}"},
+            json={"status": "queued", "started_at": None},
+            timeout=30,
+        )
+        r.raise_for_status()
+        for row in r.json():
+            log(f"↻ remise en file (bloquée > {hours} h) : {row['model_id']}")
+    except Exception as exc:  # noqa: BLE001 — ne doit jamais tuer le worker
+        log(f"⚠ requeue_stale : {type(exc).__name__}")
+
+
 def claim_next_submission() -> dict | None:
     """Prend la plus ancienne soumission queued (passage atomique en running)."""
     r = requests.get(
@@ -493,6 +519,7 @@ def process_one() -> bool:
 
 def main() -> None:
     log(f"FonBench worker {WORKER_VERSION} — file: {SUPABASE_URL}")
+    requeue_stale()  # auto-réparation au démarrage (worker précédent mort)
     while True:
         try:
             busy = process_one()
