@@ -244,8 +244,10 @@ def main() -> int:
         pad_token_id=processor.tokenizer.pad_token_id,
         ignore_mismatched_sizes=True,
     )
-    if hasattr(model, "freeze_feature_encoder"):
-        model.freeze_feature_encoder()  # l'extracteur CNN reste figé
+    # Geler l'extracteur CNN n'a de sens que pour les modèles qui consomment
+    # le signal brut ; w2v-BERT part de mel-spectrogrammes (pas de CNN).
+    if input_key == "input_values" and hasattr(model, "freeze_feature_encoder"):
+        model.freeze_feature_encoder()
 
     trainer = Trainer(
         model=model,

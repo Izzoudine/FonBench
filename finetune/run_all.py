@@ -49,11 +49,15 @@ BENCH_ID = "jml-test-v1"
 # Modèles de base à fine-tuner, du plus prometteur au plus coûteux.
 # Ce sont ceux qui n'ont PAS de tête ASR : inutilisables en zero-shot,
 # ils ne prennent leur sens qu'une fois fine-tunés.
+# (modèle, batch, accumulation, learning rate)
+# Le LR n'est PAS universel : 3e-4 convient à wav2vec2/MMS mais fait diverger
+# HuBERT et w2v-BERT — leur perte reste bloquée à sa valeur initiale (constaté :
+# 6,4 et 11,9 contre 1,1 pour xlsr-53 qui converge). Ces deux-là veulent 10× moins.
 BASES = [
-    ("facebook/mms-300m", 8, 2),          # base des MMS, qui dominent le classement
-    ("facebook/w2v-bert-2.0", 4, 4),      # base de Zelyanoth (4e du classement)
-    ("ajesujoba/AfriHuBERT", 8, 2),       # spécialisé langues africaines
-    ("facebook/wav2vec2-large-xlsr-53", 8, 2),  # base historique de fonxlsr
+    ("facebook/mms-300m", 8, 2, 3e-4),          # base des MMS
+    ("facebook/wav2vec2-large-xlsr-53", 8, 2, 3e-4),  # base de fonxlsr
+    ("facebook/w2v-bert-2.0", 4, 4, 3e-5),      # base de Zelyanoth
+    ("ajesujoba/AfriHuBERT", 8, 2, 3e-5),       # spécialisé langues africaines
 ]
 
 
@@ -125,7 +129,7 @@ def ensure_benchmark() -> dict:
     return r.json()[0]
 
 
-def train_one(base: str, batch: int, accum: int) -> str | None:
+def train_one(base: str, batch: int, accum: int, lr: float) -> str | None:
     """Lance le fine-tuning ; renvoie le dossier du modèle ou None."""
     name = f"{base.split('/')[-1]}-fon-{int(HOURS)}h"
     outdir = os.path.join(ROOT, "runs", name)
@@ -136,7 +140,8 @@ def train_one(base: str, batch: int, accum: int) -> str | None:
     cmd = [
         sys.executable, os.path.join(HERE, "train_ctc.py"),
         "--base", base, "--hours", str(HOURS), "--epochs", str(EPOCHS),
-        "--batch", str(batch), "--grad-accum", str(accum), "--name", name,
+        "--batch", str(batch), "--grad-accum", str(accum),
+        "--lr", str(lr), "--name", name,
     ]
     log(f"  entraînement : {' '.join(cmd[2:])}")
     started = time.time()
@@ -195,15 +200,15 @@ def main() -> int:
     from eval_local import evaluate_local, publish  # après l'attente
 
     summary = []
-    for base, batch, accum in BASES:
-        log(f"▶ {base}  (disque libre : {free_disk_gb():.0f} Go)")
+    for base, batch, accum, lr in BASES:
+        log(f"▶ {base}  (lr={lr}, disque libre : {free_disk_gb():.0f} Go)")
         cleanup_dataset_cache()  # avant chaque modèle : le cache est jetable
         if free_disk_gb() < 25:
             log("  ✘ espace disque insuffisant (< 25 Go) — modèle ignoré")
             summary.append((base, "disque insuffisant", None))
             continue
         try:
-            outdir = train_one(base, batch, accum)
+            outdir = train_one(base, batch, accum, lr)
             if outdir is None:
                 summary.append((base, "échec entraînement", None))
                 continue
