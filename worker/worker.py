@@ -564,12 +564,60 @@ def evaluate(
     return metrics, eval_seconds, extra
 
 
+def free_disk_gb(path: str = "/root") -> float:
+    st = os.statvfs(path)
+    return st.f_bavail * st.f_frsize / 1e9
+
+
+def free_space_if_needed(min_gb: float = 15.0) -> None:
+    """Purge le cache Hugging Face quand le disque devient critique.
+
+    Chaque modèle évalué laisse 1 à 4 Go dans le cache ; sur une file de
+    plusieurs dizaines de modèles le disque sature (constaté 3 fois, avec
+    des échecs « No space left on device »). Les modèles sont
+    re-téléchargeables : leur cache est jetable, contrairement aux
+    benchmarks locaux et aux modèles entraînés.
+    """
+    import shutil
+
+    if free_disk_gb() >= min_gb:
+        return
+
+    hub = os.path.expanduser("~/.cache/huggingface/hub")
+    datasets_cache = os.path.expanduser("~/.cache/huggingface/datasets")
+    log(f"⚠ disque bas ({free_disk_gb():.0f} Go) — purge du cache HF")
+
+    shutil.rmtree(datasets_cache, ignore_errors=True)
+    if os.path.isdir(hub):
+        entries = []
+        for name in os.listdir(hub):
+            path = os.path.join(hub, name)
+            if not name.startswith("models--"):
+                continue  # on ne touche pas aux datasets épinglés
+            try:
+                size = sum(
+                    os.path.getsize(os.path.join(dp, f))
+                    for dp, _, fs in os.walk(path) for f in fs
+                )
+                entries.append((os.path.getatime(path), size, path))
+            except OSError:
+                continue
+        # Les moins récemment utilisés d'abord.
+        for _, size, path in sorted(entries):
+            if free_disk_gb() >= min_gb * 2:
+                break
+            shutil.rmtree(path, ignore_errors=True)
+            log(f"   purgé {os.path.basename(path)} ({size / 1e9:.1f} Go)")
+    log(f"   disque libre : {free_disk_gb():.0f} Go")
+
+
 def process_one() -> bool:
     """Traite une soumission. Renvoie False si la file est vide."""
     sub = claim_next_submission()
     if sub is None:
         return False
 
+    free_space_if_needed()
     log(f"▶ éval {sub['model_id']} sur {sub['benchmark_id']} (id={sub['id'][:8]})")
     model_token = get_secret_token(sub["id"])
     try:
