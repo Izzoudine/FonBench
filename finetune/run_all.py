@@ -161,6 +161,28 @@ def cleanup_checkpoints(outdir: str) -> None:
         shutil.rmtree(ckpt, ignore_errors=True)
 
 
+def cleanup_dataset_cache() -> None:
+    """Purge le cache Arrow de `datasets` entre deux modèles.
+
+    Le prétraitement matérialise 30 h d'audio en features float32 : ~25-30 Go
+    par modèle. Sans purge, le disque sature au 2e ou 3e entraînement (déjà
+    constaté : campagne interrompue, disque à 100 %).
+    """
+    for path in ("/root/.cache/huggingface/datasets", "/tmp/hf_datasets"):
+        if os.path.isdir(path):
+            size_gb = sum(
+                os.path.getsize(os.path.join(dp, f))
+                for dp, _, fs in os.walk(path) for f in fs
+            ) / 1e9
+            shutil.rmtree(path, ignore_errors=True)
+            log(f"  cache datasets purgé ({size_gb:.1f} Go)")
+
+
+def free_disk_gb() -> float:
+    st = os.statvfs("/root")
+    return st.f_bavail * st.f_frsize / 1e9
+
+
 def main() -> int:
     log("=== campagne de fine-tuning FonBench ===")
     log(f"    {HOURS} h de données, {EPOCHS} epochs, {len(BASES)} modèles")
@@ -174,7 +196,12 @@ def main() -> int:
 
     summary = []
     for base, batch, accum in BASES:
-        log(f"▶ {base}")
+        log(f"▶ {base}  (disque libre : {free_disk_gb():.0f} Go)")
+        cleanup_dataset_cache()  # avant chaque modèle : le cache est jetable
+        if free_disk_gb() < 25:
+            log("  ✘ espace disque insuffisant (< 25 Go) — modèle ignoré")
+            summary.append((base, "disque insuffisant", None))
+            continue
         try:
             outdir = train_one(base, batch, accum)
             if outdir is None:

@@ -262,7 +262,9 @@ def main() -> int:
             gradient_checkpointing=True,
             eval_strategy="epoch",
             save_strategy="epoch",
-            save_total_limit=2,
+            # 1 seul checkpoint conservé : un modèle 600M en pèse ~2,5 Go et
+            # la campagne enchaîne plusieurs entraînements sur le même disque.
+            save_total_limit=1,
             load_best_model_at_end=True,
             logging_steps=50,
             report_to=[],
