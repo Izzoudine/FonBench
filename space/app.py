@@ -92,6 +92,22 @@ def train_txt(r: dict) -> str:
     return f"{data} · {float(heures):g} h" if heures else data
 
 
+def categorie(r: dict) -> str:
+    """Section d'un modèle, tolérante aux schémas intermédiaires.
+
+    La colonne `model_kind` a d'abord valu 'fongbe' ou 'base' avant de
+    passer à trois valeurs. Entre les deux migrations, un classement lu au
+    pied de la lettre ferait disparaître tous les modèles fongbe : on
+    retombe alors sur le préfixe du dépôt, qui dit la même chose.
+    """
+    k = r.get("model_kind")
+    if k in ("base", "maison", "tiers"):
+        return k
+    if k == "fongbe":
+        return "maison" if r["model_id"].startswith("fonbench/") else "tiers"
+    return "base"
+
+
 def build_table(benchmark_id: str, archs: list[str], decoders: list[str],
                 hide_contaminated: bool, sort_by: str):
     try:
@@ -153,15 +169,14 @@ def build_table(benchmark_id: str, archs: list[str], decoders: list[str],
             })
         return pd.DataFrame(data)
 
-    # Tant que la migration `model_kind` n'a pas été jouée, la colonne est
-    # absente : mieux vaut un classement unique que trois sections dont deux
-    # vides, qui donneraient l'impression que le site est cassé.
     classe = any("model_kind" in r for r in rows)
     if classe:
-        base = [r for r in sel if r.get("model_kind") == "base"]
-        maison = [r for r in sel if r.get("model_kind") == "maison"]
-        tiers = [r for r in sel if r.get("model_kind") == "tiers"]
+        base = [r for r in sel if categorie(r) == "base"]
+        maison = [r for r in sel if categorie(r) == "maison"]
+        tiers = [r for r in sel if categorie(r) == "tiers"]
     else:
+        # Colonne absente : un classement unique vaut mieux que trois
+        # sections dont deux vides, qui feraient croire à une panne.
         base, maison, tiers = sel, [], []
 
     bench = next((b for b in get_benchmarks() if b["id"] == benchmark_id), {})
