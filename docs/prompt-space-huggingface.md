@@ -14,6 +14,55 @@ l'inférence tourne sur le CPU du Space, en tâche de fond.
 
 ---
 
+## 0. Crée le Space toi-même
+
+Tu pilotes le navigateur : ne te contente pas de produire les fichiers,
+crée le Space et mets-le en ligne. Lis d'abord tout le document, puis :
+
+**a. Créer le Space** — https://huggingface.co/new-space
+
+| Champ | Valeur |
+|---|---|
+| Owner | `JMLdata` (à défaut `Kimyayd`) |
+| Space name | `FonBench` |
+| Short description | Classement public des modèles de reconnaissance vocale pour le fongbe, évalués sur un corpus de test privé. |
+| License | `apache-2.0` |
+| SDK | **Gradio**, template *Blank* |
+| Hardware | **CPU basic** (gratuit) |
+| Visibility | **Public** |
+
+**b. Poser les secrets AVANT d'envoyer le code** — onglet *Settings* du
+Space, section *Variables and secrets* :
+
+| Nom | Bouton | Valeur |
+|---|---|---|
+| `SPACE_TOKEN` | New secret | `IpvHz7cdbixCEDc6Mlw8mdqdrQBBKpBXEcU1YMXwHm0` |
+| `HF_DATA_TOKEN` | New secret | **demande-la à l'utilisateur** — c'est un token Hugging Face personnel, il n'a pas sa place dans ce document |
+| `SUPABASE_URL` | New variable | `https://cqdimvcnmhrsdcoobkmd.supabase.co` |
+| `SUPABASE_ANON_KEY` | New variable | `sb_publishable_MapYll-_Y0hNoLYOfaDR3w_tsTEHyiz` |
+
+Si le code part avant les secrets, le premier démarrage échoue — sans
+gravité, mais autant l'éviter.
+
+**c. Envoyer les cinq fichiers** — onglet *Files* → *Add file* →
+*Create a new file*, un par un : `app.py`, `fonbench_eval.py`,
+`evaluator.py`, `requirements.txt`, `README.md`.
+
+**d. Vérifier que ça tourne vraiment.** Ouvre l'onglet *Logs*, attends la
+fin du build, et corrige jusqu'à ce que le Space démarre sans erreur.
+Contrôle ensuite trois choses dans l'interface :
+
+1. Le classement affiche bien une trentaine de modèles sur `jml-test-v1`,
+   le premier autour de 38,6 % de WER_seg.
+2. Les filtres par architecture et par décodeur recalculent les rangs.
+3. Les logs montrent le thread de fond qui interroge la file (« aucune
+   tâche » tant que personne n'a soumis) — et **pas** une exception.
+
+Ne déclare le travail terminé qu'une fois ces trois points vérifiés dans
+le Space en ligne, pas seulement dans le code.
+
+---
+
 ## 1. Architecture d'ensemble
 
 ```
@@ -39,18 +88,22 @@ d'exemples, ni message d'erreur contenant du texte du corpus.
 
 ## 2. Secrets et variables du Space
 
-À déclarer dans les *Settings → Variables and secrets* du Space :
+Posés à l'étape 0.b. Le code les lit via `os.environ` :
 
 | Nom | Type | Rôle |
 |---|---|---|
-| `SUPABASE_URL` | variable | `https://cqdimvcnmhrsdcoobkmd.supabase.co` |
-| `SUPABASE_ANON_KEY` | variable | `sb_publishable_MapYll-_Y0hNoLYOfaDR3w_tsTEHyiz` |
-| `SPACE_TOKEN` | **secret** | jeton d'écriture vers la file (fourni séparément) |
-| `HF_DATA_TOKEN` | **secret** | token HF *fine-grained*, lecture seule sur le seul dataset de test |
+| `SUPABASE_URL` | variable | adresse du projet Supabase |
+| `SUPABASE_ANON_KEY` | variable | clé de lecture publique |
+| `SPACE_TOKEN` | **secret** | droit d'écrire dans la file d'évaluation |
+| `HF_DATA_TOKEN` | **secret** | lecture du corpus de test privé |
 
 `SUPABASE_ANON_KEY` est publique par conception (protégée par Row Level
-Security) : tu peux l'écrire en clair. Les deux autres sont des secrets et
-ne doivent jamais apparaître dans le code, les logs, ni une sortie Gradio.
+Security) : tu peux l'écrire en clair dans le code, avec l'URL, comme
+valeurs de repli si la variable d'environnement manque. Les deux **secrets**
+en revanche ne doivent jamais apparaître dans le code, dans un log, ni dans
+une sortie Gradio — lis-les uniquement depuis `os.environ`, et si l'un
+manque, arrête le thread d'évaluation avec un message explicite plutôt que
+de continuer à vide.
 
 ---
 
@@ -488,6 +541,9 @@ Deux avertissements à faire figurer :
 - `README.md` avec le front-matter YAML d'un Space (`title`, `emoji`,
   `colorFrom`, `colorTo`, `sdk: gradio`, `app_file: app.py`, `pinned`).
 
-Livre les fichiers complets et prêts à copier : `app.py`,
-`fonbench_eval.py`, `evaluator.py` (le thread de fond), `requirements.txt`,
-`README.md`.
+Cinq fichiers : `app.py`, `fonbench_eval.py`, `evaluator.py` (le thread de
+fond), `requirements.txt`, `README.md`.
+
+Puis reprends l'étape **0.d** : le Space doit être en ligne, sans erreur au
+build, classement affiché et thread de fond actif. Si un point coince,
+corrige et renvoie le fichier concerné plutôt que de le signaler et t'arrêter.
