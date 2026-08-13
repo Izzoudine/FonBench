@@ -653,6 +653,7 @@ def process_one() -> bool:
 def main() -> None:
     log(f"FonBench worker {WORKER_VERSION} — file: {SUPABASE_URL}")
     requeue_stale()  # auto-réparation au démarrage (worker précédent mort)
+    last_sweep = time.time()
     while True:
         try:
             busy = process_one()
@@ -663,6 +664,12 @@ def main() -> None:
             if RUN_ONCE:
                 log("file vide — arrêt (RUN_ONCE)")
                 return
+            # Balayage périodique : une évaluation interrompue APRÈS le
+            # démarrage (worker redémarré en plein travail) resterait sinon
+            # bloquée en `running` indéfiniment — cas déjà rencontré.
+            if time.time() - last_sweep > 3600:
+                requeue_stale()
+                last_sweep = time.time()
             time.sleep(POLL_SECONDS)
 
 
