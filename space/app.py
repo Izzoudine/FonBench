@@ -163,6 +163,9 @@ def build_table(benchmark_id: str, archs: list[str], decoders: list[str],
                 "WIL": pct(r.get("wil")),
                 "RTFx": "—" if not r.get("rtfx") else f"{float(r['rtfx']):.1f}×",
                 "Taille": params_txt(r.get("model_params")),
+                "Base": (f"[{r['base_model']}]"
+                         f"(https://huggingface.co/{r['base_model']})"
+                         if r.get("base_model") else "—"),
                 "Entraîné sur": train_txt(r),
                 "Architecture": r.get("architecture") or "—",
                 "Décodage": r.get("decoder_type") or "—",
@@ -197,8 +200,11 @@ def build_table(benchmark_id: str, archs: list[str], decoders: list[str],
     ) if classe else "### Classement"
     t_maison = (
         f"### 🔧 2. Affinés par FonBench — {len(maison)}\n"
-        "Mêmes bases, affinées sur 30 h du corpus JML. La comparaison avec la "
-        "section précédente mesure directement l'apport du fine-tuning."
+        "Mêmes bases, affinées sur 30 h du corpus JML dans des conditions "
+        "identiques — 3 époques, locuteurs disjoints du test. La comparaison "
+        "avec la section précédente mesure l'apport du fine-tuning ; "
+        "l'onglet **Fine-tuning** détaille le protocole et les deux "
+        "entraînements qui ont échoué."
     ) if classe else ""
     t_tiers = (
         f"### 👥 3. Affinés par la communauté — {len(tiers)}\n"
@@ -327,6 +333,64 @@ def submit(model_id: str, hf_username: str, contact: str, note: str,
     )
 
 
+FINE_TUNING = """
+## Le fine-tuning FonBench
+
+Quatre modèles pré-entraînés ont été affinés sur du fongbe dans des
+conditions strictement identiques, pour que l'écart entre eux ne tienne
+qu'au modèle de départ.
+
+### Les données
+
+Le corpus d'entraînement compte **44 225 énoncés**, dont **13 716 ont été
+retenus — 30,00 h, 471 locuteurs**. L'échantillon n'est pas tiré au hasard :
+il est constitué par tour de rôle entre locuteurs, chacun contribuant un peu
+avant qu'aucun ne domine. Pour la généralisation, la diversité des voix pèse
+plus lourd que le volume brut.
+
+Les locuteurs du jeu de test sont **disjoints** de ceux de l'entraînement, et
+une coupure temporelle sépare les textes. Un modèle ne peut donc pas obtenir
+un bon score en ayant mémorisé une voix ou une phrase.
+
+### Le protocole
+
+Identique pour les quatre : **3 époques**, soit 2 574 pas, dont 257 de
+montée en charge. Décodage CTC, vocabulaire de caractères construit sur le
+corpus d'entraînement, extracteur de traits repris du modèle de base. Une
+seule L4 24 Go, `fp16`, points de contrôle de gradient.
+
+| Modèle produit | Base | Taux d'apprentissage | Lot | Durée | Perte finale (dev) | WER_seg |
+|---|---|---|---|---|---|---|
+| `wav2vec2-large-xlsr-53-fon-30h` | facebook/wav2vec2-large-xlsr-53 | 3·10⁻⁴ | 8×2 | 54 min | **0,468** | **38,6 %** |
+| `mms-300m-fon-30h` | facebook/mms-300m | 3·10⁻⁴ | 8×2 | ~50 min | non conservée | **42,8 %** |
+| `w2v-bert-2.0-fon-30h` | facebook/w2v-bert-2.0 | 3·10⁻⁵ | 4×4 | 116 min | 3,102 | 96,9 % |
+| `AfriHuBERT-fon-30h` | ajesujoba/AfriHuBERT | 3·10⁻⁵ | 8×2 | 24 min | 3,078 | 100,0 % |
+
+### Ce que ça montre
+
+**Le fine-tuning fait la différence, pas la base.** `chrisjay/fonxlsr` part
+exactement du même modèle que notre premier — `facebook/wav2vec2-large-xlsr-53`,
+vérifié dans sa configuration — et obtient 69,3 % là où nous obtenons 38,6 %.
+L'erreur est divisée par 1,8 avec 30 h de données bien choisies.
+
+**Deux entraînements sur quatre ont échoué**, et il faut le dire. `w2v-bert-2.0`
+et `AfriHuBERT` apprennent : leur perte chute nettement pendant
+l'entraînement. Mais elle plafonne autour de 3,1 contre 0,47 pour le modèle
+qui réussit — le signe qu'ils se sont installés dans la solution triviale du
+CTC, prédire le symbole vide partout. Ce n'est pas un problème de taux
+d'apprentissage : le réessai à 3·10⁻⁵ a donné exactement le même résultat.
+Il leur faudrait beaucoup plus d'époques, ou plus de données.
+
+Ces deux échecs restent au classement. Les retirer donnerait une image
+flatteuse et fausse de ce que le fine-tuning garantit.
+
+### Reproduire
+
+Le code d'entraînement est dans le dépôt du projet (`finetune/train_ctc.py`),
+et le calcul des scores dans `fonbench_eval.py`, publié dans ce Space.
+"""
+
+
 A_PROPOS = """
 ## FonBench
 
@@ -408,7 +472,10 @@ def build_ui() -> gr.Blocks:
                                          scale=2)
                     rafraichir = gr.Button("Rafraîchir", scale=1)
 
-                DTYPES = ["str", "markdown"] + ["str"] * 12
+                # 15 colonnes ; seules « Modèle » (indice 1) et « Base »
+                # (indice 11) contiennent des liens.
+                DTYPES = (["str", "markdown"] + ["str"] * 9
+                          + ["markdown"] + ["str"] * 3)
                 entete = gr.Markdown()
 
                 # Trois sections dans l'ordre du récit : d'où l'on part, ce
@@ -484,6 +551,9 @@ def build_ui() -> gr.Blocks:
                     [s_model, s_user, s_contact, s_note, s_bench, s_fon,
                      s_train, s_hours],
                     s_out)
+
+            with gr.Tab("Fine-tuning"):
+                gr.Markdown(FINE_TUNING, elem_classes="fb-note")
 
             with gr.Tab("À propos"):
                 gr.Markdown(A_PROPOS, elem_classes="fb-note")

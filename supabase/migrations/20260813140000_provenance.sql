@@ -22,10 +22,12 @@
 
 alter table public.results
   add column if not exists train_data text,
-  add column if not exists train_hours numeric;
+  add column if not exists train_hours numeric,
+  add column if not exists base_model text;
 alter table public.public_requests
   add column if not exists train_data text,
-  add column if not exists train_hours numeric;
+  add column if not exists train_hours numeric,
+  add column if not exists base_model text;
 
 -- ---------- 1. Trois catégories au lieu de deux ----------
 
@@ -76,11 +78,36 @@ update public.results set train_data = 'alaleye/aloresb'
 update public.results set train_data = 'aucun fongbe'
  where model_kind = 'base' and train_data is null;
 
+-- ---------- 3. Modèle de base ----------
+-- Source : champ `base_model` de la carte du modèle, ou `_name_or_path` de
+-- son config.json quand la carte est muette. Rien n'est déduit du nom.
+-- C'est ce qui rend la comparaison lisible : chrisjay/fonxlsr et notre
+-- wav2vec2-large-xlsr-53-fon-30h partent du même modèle, 69,3 % contre
+-- 38,6 % — l'écart tient aux données et à l'entraînement, pas à la base.
+
+update public.results set base_model = 'facebook/wav2vec2-large-xlsr-53'
+ where model_id in ('fonbench/wav2vec2-large-xlsr-53-fon-30h',
+                    'chrisjay/fonxlsr');
+update public.results set base_model = 'facebook/mms-300m'
+ where model_id in ('fonbench/mms-300m-fon-30h', 'Professor/mms-300m-fongbe');
+update public.results set base_model = 'facebook/w2v-bert-2.0'
+ where model_id in ('fonbench/w2v-bert-2.0-fon-30h',
+                    'Zelyanoth/wav2vec2-bert-fon',
+                    'OctaSpace/wav2vec2-bert-fongbe');
+update public.results set base_model = 'ajesujoba/AfriHuBERT'
+ where model_id = 'fonbench/AfriHuBERT-fon-30h';
+update public.results set base_model = 'facebook/mms-1b-all'
+ where model_id = 'inesassia/fonbench-mms-1b-fon-ft';
+update public.results set base_model = 'openai/whisper-small'
+ where model_id = 'misterkissi/whisper-small-fongbe';
+update public.results set base_model = 'facebook/wav2vec2-xls-r-300m'
+ where model_id = 'billfass/fongbe_asr_model';
+
 create index if not exists results_kind_idx2
   on public.results (benchmark_id, model_kind)
   where not is_hidden;
 
--- ---------- 3. space_finish transporte la provenance ----------
+-- ---------- 4. space_finish transporte la provenance ----------
 
 create or replace function public.space_finish(
   p_token text, p_id uuid, p_status text,
@@ -133,7 +160,8 @@ begin
     (submission_id, model_id, model_revision, benchmark_id, benchmark_version,
      wer, cer, mer, wil, wer_notone, cer_notone, wer_ton, twer,
      rtf, rtfx, eval_seconds, architecture, decoder_type, model_params,
-     gpu_name, worker_version, model_kind, train_data, train_hours)
+     gpu_name, worker_version, model_kind, train_data, train_hours,
+     base_model)
   values
     (v_sub, v_req.model_id, v_req.model_revision, v_req.benchmark_id,
      coalesce(v_ver, 1),
@@ -150,7 +178,8 @@ begin
      coalesce(p_meta ->> 'hardware', 'HF Space'),
      coalesce(p_meta ->> 'worker_version', 'space'),
      coalesce(v_req.model_kind, 'tiers'),
-     nullif(trim(coalesce(v_req.train_data, '')), ''), v_req.train_hours);
+     nullif(trim(coalesce(v_req.train_data, '')), ''), v_req.train_hours,
+     nullif(trim(coalesce(v_req.base_model, '')), ''));
 
   update public.public_requests
      set status = 'done', finished_at = now(), progress_done = progress_total
