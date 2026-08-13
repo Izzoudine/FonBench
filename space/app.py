@@ -61,6 +61,11 @@ CSS = """
 
 .fb-legend { font-size:.82rem; color:var(--fb-muted); margin:.15rem 0 .9rem; }
 
+/* Sélecteur de vue : des onglets, pas une liste de cases à cocher. */
+.fb-views .wrap { gap:.4rem; }
+.fb-views label { border-radius:999px !important; padding:.3rem .85rem !important;
+                  font-weight:600; font-size:.88rem; }
+
 /* Le tableau est large : on le laisse défiler plutôt que compresser. */
 .fb-table table { font-size:.86rem; }
 .fb-table td, .fb-table th { padding:.42rem .55rem !important; }
@@ -101,10 +106,14 @@ TYPES = {
     "maison": "🔧 FonBench",
     "tiers": "👥 Community",
 }
-TYPE_FILTRE = {
-    "🌍 Base models": "base",
-    "🔧 Fine-tuned by FonBench": "maison",
-    "👥 Fine-tuned by the community": "tiers",
+# Vues du classement. « Fine-tuned » réunit les deux origines : c'est la
+# question qu'on se pose le plus souvent — quels modèles ont vu du fongbe.
+VUES: dict[str, set[str] | None] = {
+    "All models": None,
+    "🎯 Fine-tuned on Fon": {"maison", "tiers"},
+    "🔧 By FonBench": {"maison"},
+    "👥 By the community": {"tiers"},
+    "🌍 Base models": {"base"},
 }
 
 
@@ -158,7 +167,7 @@ COLONNES = ["#", "Model", "Type", "T-WER", "WER_seg", "WER_ton", "WER", "CER",
 DTYPES = (["str", "markdown"] + ["str"] * 10 + ["markdown"] + ["str"] * 3)
 
 
-def build_table(benchmark_id: str, types: list[str], archs: list[str],
+def build_table(benchmark_id: str, vue: str, archs: list[str],
                 decoders: list[str], hide_contaminated: bool, sort_by: str):
     try:
         rows = get_results(benchmark_id)
@@ -170,8 +179,8 @@ def build_table(benchmark_id: str, types: list[str], archs: list[str],
     all_decs = sorted({r["decoder_type"] for r in rows if r.get("decoder_type")})
 
     sel = rows
-    if types:
-        vises = {TYPE_FILTRE[t] for t in types if t in TYPE_FILTRE}
+    vises = VUES.get(vue)
+    if vises:
         sel = [r for r in sel if categorie(r) in vises]
     if archs:
         sel = [r for r in sel if r.get("architecture") in archs]
@@ -488,16 +497,17 @@ def build_ui() -> gr.Blocks:
                          "Model size"],
                         value="Quality (ranking metric)",
                         label="Sort by", scale=2)
+                # Le filtre le plus utilisé mérite d'être visible et à un
+                # seul clic, pas caché dans un menu à choix multiple.
+                f_type = gr.Radio(list(VUES), value="All models",
+                                  label="Show", elem_classes="fb-views")
                 with gr.Row():
-                    f_type = gr.Dropdown(list(TYPE_FILTRE), multiselect=True,
-                                         label="Model type", scale=3)
                     f_arch = gr.Dropdown([], multiselect=True,
-                                         label="Architecture", scale=2)
+                                         label="Architecture", scale=3)
                     f_dec = gr.Dropdown([], multiselect=True,
-                                        label="Decoder", scale=2)
-                with gr.Row():
+                                        label="Decoder", scale=3)
                     f_cont = gr.Checkbox(label="Hide contaminated models",
-                                         scale=3)
+                                         scale=2)
                     rafraichir = gr.Button("Refresh", scale=1)
 
                 meta = gr.HTML()
