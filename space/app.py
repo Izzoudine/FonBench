@@ -102,7 +102,7 @@ def get_results(benchmark_id: str) -> list[dict]:
 # --- mise en forme ------------------------------------------------------
 
 TYPES = {
-    "base": "🌍 Base",
+    "base": "🌍 General",
     "maison": "🔧 FonBench",
     "tiers": "👥 Community",
 }
@@ -113,7 +113,7 @@ VUES: dict[str, set[str] | None] = {
     "🎯 Fine-tuned on Fon": {"maison", "tiers"},
     "🔧 By FonBench": {"maison"},
     "👥 By the community": {"tiers"},
-    "🌍 Base models": {"base"},
+    "🌍 General-purpose": {"base"},
 }
 
 
@@ -241,7 +241,7 @@ def build_table(benchmark_id: str, vue: str, archs: list[str],
         + f"<span><b>{len(sel)}</b> of {len(rows)} models</span>"
         + f"<span>🔧 <b>{compte['maison']}</b> FonBench · "
           f"👥 <b>{compte['tiers']}</b> community · "
-          f"🌍 <b>{compte['base']}</b> base</span>"
+          f"🌍 <b>{compte['base']}</b> general-purpose</span>"
         "</div>"
     )
     legende = (
@@ -270,11 +270,21 @@ from one corpus to the next. Hence three families of measures.
 | MER, WIL | *Match error rate* and *word information lost* — more robust when a model produces many insertions. |
 | RTFx | Seconds of audio processed per second of compute. **Higher is faster.** |
 
-**Model types.** 🌍 *Base* models are generic or multilingual systems
-evaluated as-is; a high error rate there measures an absence, not a
-weakness — they have simply never seen Fon. 🔧 *FonBench* and 👥 *Community*
-models were fine-tuned on Fon. Comparing a base model with a fine-tune of
-the same base is what actually measures the value of fine-tuning.
+**Model types.** 🌍 *General-purpose* models were not built for Fon: some
+are multilingual systems that do cover it among a thousand other languages
+(the MMS family ships a Fon adapter), others are multilingual without Fon,
+and others again are monolingual systems for English or French. They are not
+*base* models in the pretrained sense — `wav2vec2-large-960h-lv60-self` is a
+finished English recogniser, not a starting point. The **Trained on** column
+says exactly what each one saw. 🔧 *FonBench* and 👥 *Community* models were
+fine-tuned on Fon; comparing them against a general-purpose model that shares
+their base is what actually measures the value of fine-tuning.
+
+Truly *base* models — raw pretrained checkpoints such as
+`facebook/wav2vec2-large-xlsr-53` — cannot appear here at all: without a CTC
+head or a vocabulary they transcribe nothing. They show up only in the
+**Base model** column, as the starting point of the models that were
+fine-tuned from them.
 
 **Speed.** RTFx depends on the hardware, which is recorded with each score.
 Models measured on the Space's shared GPU are not directly comparable to
