@@ -4,6 +4,9 @@ Vitrine publique du classement, formulaire de soumission, et lancement de
 l'évaluateur de fond (voir evaluator.py). Cette interface ne lit que des
 scores agrégés : ni l'audio ni les transcriptions du corpus de test n'y
 transitent jamais.
+
+Interface en anglais (public international) ; commentaires en français,
+comme le reste du dépôt.
 """
 
 from __future__ import annotations
@@ -28,15 +31,40 @@ _cache: dict = {}
 
 # Indigo profond et ocre — les couleurs des tentures appliquées d'Abomey.
 CSS = """
-:root { --fb-indigo:#2a2a5e; --fb-ocre:#c8873b; }
-.fb-title { font-size:2.1rem; font-weight:700; color:var(--fb-indigo);
-            margin-bottom:.15rem; letter-spacing:-.02em; }
-.dark .fb-title { color:#b9b9ee; }
-.fb-sub { color:#6b6b7b; margin-bottom:1rem; }
-.fb-note { font-size:.9rem; line-height:1.55; }
-.fb-badge { display:inline-block; padding:.1rem .5rem; border-radius:999px;
-            font-size:.75rem; font-weight:600; background:var(--fb-ocre);
-            color:#fff; }
+:root {
+  --fb-indigo:#3b3b7a; --fb-ocre:#c8873b; --fb-ink:#1b1b2e;
+  --fb-muted:#6b6b7b; --fb-line:rgba(120,120,160,.22);
+}
+.dark { --fb-indigo:#a9a9f0; --fb-ink:#ececf6; --fb-muted:#9a9ab0; }
+
+.fb-head { padding:1.6rem 0 .5rem; border-bottom:1px solid var(--fb-line);
+           margin-bottom:1rem; }
+.fb-title { font-size:2.4rem; font-weight:800; letter-spacing:-.03em;
+            color:var(--fb-indigo); line-height:1.05; margin:0; }
+.fb-title span { color:var(--fb-ocre); }
+.fb-sub { color:var(--fb-muted); margin:.35rem 0 0; font-size:1.02rem; }
+
+.fb-note { font-size:.9rem; line-height:1.6; color:var(--fb-ink); }
+.fb-note h3 { margin-top:1.4rem; font-size:1.05rem; letter-spacing:-.01em; }
+.fb-note table { font-size:.86rem; }
+
+.fb-badge { display:inline-block; padding:.12rem .55rem; border-radius:999px;
+            font-size:.72rem; font-weight:700; letter-spacing:.02em;
+            background:var(--fb-ocre); color:#fff; vertical-align:middle; }
+
+/* Bandeau de tête du classement : chiffres clés, pas un paragraphe. */
+.fb-meta { display:flex; flex-wrap:wrap; gap:.45rem 1.4rem; align-items:center;
+           padding:.7rem .9rem; margin:.2rem 0 .7rem;
+           border:1px solid var(--fb-line); border-radius:12px;
+           font-size:.88rem; color:var(--fb-muted); }
+.fb-meta b { color:var(--fb-ink); font-weight:650; }
+
+.fb-legend { font-size:.82rem; color:var(--fb-muted); margin:.15rem 0 .9rem; }
+
+/* Le tableau est large : on le laisse défiler plutôt que compresser. */
+.fb-table table { font-size:.86rem; }
+.fb-table td, .fb-table th { padding:.42rem .55rem !important; }
+
 footer { display:none !important; }
 """
 
@@ -68,37 +96,25 @@ def get_results(benchmark_id: str) -> list[dict]:
 
 # --- mise en forme ------------------------------------------------------
 
-def pct(x) -> str:
-    return "—" if x is None else f"{float(x) * 100:.1f} %"
-
-
-def params_txt(n) -> str:
-    if not n:
-        return "—"
-    n = int(n)
-    return f"{n / 1e9:.1f} Md".replace(".", ",") if n >= 1e9 else f"{n / 1e6:.0f} M"
-
-
-def train_txt(r: dict) -> str:
-    """Corpus d'entraînement déclaré, avec le volume quand il est connu.
-
-    Seuls nos propres modèles ont un volume : les auteurs tiers déclarent
-    leur corpus sur le Hub, presque jamais le nombre d'heures.
-    """
-    data = r.get("train_data")
-    if not data:
-        return "non déclaré"
-    heures = r.get("train_hours")
-    return f"{data} · {float(heures):g} h" if heures else data
+TYPES = {
+    "base": "🌍 Base",
+    "maison": "🔧 FonBench",
+    "tiers": "👥 Community",
+}
+TYPE_FILTRE = {
+    "🌍 Base models": "base",
+    "🔧 Fine-tuned by FonBench": "maison",
+    "👥 Fine-tuned by the community": "tiers",
+}
 
 
 def categorie(r: dict) -> str:
-    """Section d'un modèle, tolérante aux schémas intermédiaires.
+    """Catégorie d'un modèle, tolérante aux schémas intermédiaires.
 
-    La colonne `model_kind` a d'abord valu 'fongbe' ou 'base' avant de
-    passer à trois valeurs. Entre les deux migrations, un classement lu au
-    pied de la lettre ferait disparaître tous les modèles fongbe : on
-    retombe alors sur le préfixe du dépôt, qui dit la même chose.
+    `model_kind` a d'abord valu 'fongbe' ou 'base' avant de passer à trois
+    valeurs. Entre les deux migrations, une lecture au pied de la lettre
+    ferait disparaître tous les modèles fongbe : on retombe alors sur le
+    préfixe du dépôt, qui dit la même chose.
     """
     k = r.get("model_kind")
     if k in ("base", "maison", "tiers"):
@@ -108,19 +124,55 @@ def categorie(r: dict) -> str:
     return "base"
 
 
-def build_table(benchmark_id: str, archs: list[str], decoders: list[str],
-                hide_contaminated: bool, sort_by: str):
+def pct(x) -> str:
+    return "—" if x is None else f"{float(x) * 100:.1f}"
+
+
+def params_txt(n) -> str:
+    if not n:
+        return "—"
+    n = int(n)
+    return f"{n / 1e9:.1f}B" if n >= 1e9 else f"{n / 1e6:.0f}M"
+
+
+def train_txt(r: dict) -> str:
+    data = r.get("train_data")
+    if not data:
+        return "not declared"
+    if data == "aucun fongbe":
+        return "no Fon data"
+    h = r.get("train_hours")
+    return f"{data} · {float(h):g}h" if h else data
+
+
+def lien(model_id: str | None) -> str:
+    if not model_id:
+        return "—"
+    return f"[{model_id}](https://huggingface.co/{model_id})"
+
+
+COLONNES = ["#", "Model", "Type", "T-WER", "WER_seg", "WER_ton", "WER", "CER",
+            "MER", "WIL", "RTFx", "Size", "Base model", "Trained on",
+            "Architecture", "Decoder"]
+# Seules « Model » (1) et « Base model » (12) portent des liens.
+DTYPES = (["str", "markdown"] + ["str"] * 10 + ["markdown"] + ["str"] * 3)
+
+
+def build_table(benchmark_id: str, types: list[str], archs: list[str],
+                decoders: list[str], hide_contaminated: bool, sort_by: str):
     try:
         rows = get_results(benchmark_id)
     except Exception as exc:  # noqa: BLE001
-        return (pd.DataFrame({"Erreur": [f"Base injoignable : {exc}"]}),
-                pd.DataFrame(), pd.DataFrame(), "", "", "", "",
-                gr.update(), gr.update())
+        return (pd.DataFrame({"Error": [f"Database unreachable: {exc}"]}),
+                "", "", gr.update(), gr.update())
 
     all_archs = sorted({r["architecture"] for r in rows if r.get("architecture")})
     all_decs = sorted({r["decoder_type"] for r in rows if r.get("decoder_type")})
 
     sel = rows
+    if types:
+        vises = {TYPE_FILTRE[t] for t in types if t in TYPE_FILTRE}
+        sel = [r for r in sel if categorie(r) in vises]
     if archs:
         sel = [r for r in sel if r.get("architecture") in archs]
     if decoders:
@@ -133,117 +185,91 @@ def build_table(benchmark_id: str, archs: list[str], decoders: list[str],
     # conventions tonales diffèrent n'aurait aucun sens.
     tonal = any(r.get("twer") is not None for r in rows)
     metric = "twer" if tonal else "wer_notone"
-
-    def trier(lignes: list[dict]) -> list[dict]:
-        if sort_by == "Vitesse (RTFx)":
-            return sorted(lignes, key=lambda r: -(r.get("rtfx") or 0))
-        if sort_by == "Taille du modèle":
-            return sorted(lignes, key=lambda r: (r.get("model_params") or 0))
-        return sorted(lignes,
-                      key=lambda r: (r.get(metric) is None, r.get(metric) or 9e9))
-
-    def tableau(lignes: list[dict]) -> pd.DataFrame:
-        # Chaque section a son propre classement : le rang 1 d'une section
-        # est le meilleur de cette section, pas du tableau entier.
-        data = []
-        for i, r in enumerate(trier(lignes), 1):
-            medaille = {1: "🥇", 2: "🥈", 3: "🥉"}.get(i, "")
-            nom = f"[{r['model_id']}](https://huggingface.co/{r['model_id']})"
-            if r.get("contamination_flag"):
-                nom += " ⚠️"
-            data.append({
-                "#": f"{i} {medaille}".strip(),
-                "Modèle": nom,
-                "T-WER": pct(r.get("twer")),
-                "WER_seg": pct(r.get("wer_notone")),
-                "WER_ton": pct(r.get("wer_ton")),
-                "WER": pct(r.get("wer")),
-                "CER": pct(r.get("cer")),
-                "MER": pct(r.get("mer")),
-                "WIL": pct(r.get("wil")),
-                "RTFx": "—" if not r.get("rtfx") else f"{float(r['rtfx']):.1f}×",
-                "Taille": params_txt(r.get("model_params")),
-                "Base": (f"[{r['base_model']}]"
-                         f"(https://huggingface.co/{r['base_model']})"
-                         if r.get("base_model") else "—"),
-                "Entraîné sur": train_txt(r),
-                "Architecture": r.get("architecture") or "—",
-                "Décodage": r.get("decoder_type") or "—",
-            })
-        return pd.DataFrame(data)
-
-    classe = any("model_kind" in r for r in rows)
-    if classe:
-        base = [r for r in sel if categorie(r) == "base"]
-        maison = [r for r in sel if categorie(r) == "maison"]
-        tiers = [r for r in sel if categorie(r) == "tiers"]
+    if sort_by == "Speed (RTFx)":
+        sel = sorted(sel, key=lambda r: -(r.get("rtfx") or 0))
+    elif sort_by == "Model size":
+        sel = sorted(sel, key=lambda r: (r.get("model_params") or 0))
     else:
-        # Colonne absente : un classement unique vaut mieux que trois
-        # sections dont deux vides, qui feraient croire à une panne.
-        base, maison, tiers = sel, [], []
+        sel = sorted(sel,
+                     key=lambda r: (r.get(metric) is None, r.get(metric) or 9e9))
+
+    data = []
+    for i, r in enumerate(sel, 1):
+        medaille = {1: "🥇", 2: "🥈", 3: "🥉"}.get(i, "")
+        nom = lien(r["model_id"])
+        if r.get("contamination_flag"):
+            nom += " ⚠️"
+        data.append({
+            "#": f"{i} {medaille}".strip(),
+            "Model": nom,
+            "Type": TYPES[categorie(r)],
+            "T-WER": pct(r.get("twer")),
+            "WER_seg": pct(r.get("wer_notone")),
+            "WER_ton": pct(r.get("wer_ton")),
+            "WER": pct(r.get("wer")),
+            "CER": pct(r.get("cer")),
+            "MER": pct(r.get("mer")),
+            "WIL": pct(r.get("wil")),
+            "RTFx": "—" if not r.get("rtfx") else f"{float(r['rtfx']):.1f}×",
+            "Size": params_txt(r.get("model_params")),
+            "Base model": lien(r.get("base_model")),
+            "Trained on": train_txt(r),
+            "Architecture": r.get("architecture") or "—",
+            "Decoder": r.get("decoder_type") or "—",
+        })
 
     bench = next((b for b in get_benchmarks() if b["id"] == benchmark_id), {})
-    entete = (
-        f"**{bench.get('name', benchmark_id)}** — "
-        f"{bench.get('num_utterances', '?')} énoncés · "
-        f"{bench.get('duration_hours', '?')} h"
-        + ("  ·  <span class='fb-badge'>corpus privé</span>"
+    compte = {c: sum(1 for r in sel if categorie(r) == c)
+              for c in ("maison", "tiers", "base")}
+    meta = (
+        "<div class='fb-meta'>"
+        f"<span><b>{bench.get('name', benchmark_id)}</b></span>"
+        f"<span><b>{bench.get('num_utterances', '?')}</b> utterances</span>"
+        f"<span><b>{bench.get('duration_hours', '?')}</b> hours</span>"
+        + ("<span class='fb-badge'>private test set</span>"
            if bench.get("is_private") else "")
-        + f"  ·  classement par **{'T-WER' if tonal else 'WER_seg'}**"
-        + f"  ·  {len(sel)} modèle(s) affiché(s) sur {len(rows)}"
+        + f"<span>ranked by <b>{'T-WER' if tonal else 'WER_seg'}</b></span>"
+        + f"<span><b>{len(sel)}</b> of {len(rows)} models</span>"
+        + f"<span>🔧 <b>{compte['maison']}</b> FonBench · "
+          f"👥 <b>{compte['tiers']}</b> community · "
+          f"🌍 <b>{compte['base']}</b> base</span>"
+        "</div>"
     )
-    t_base = (
-        f"### 🌍 1. Modèles de base — {len(base)}\n"
-        "Modèles génériques ou multilingues, évalués tels quels. Leurs scores "
-        "élevés ne traduisent pas une faiblesse mais une absence : ils n'ont "
-        "jamais vu de fongbe. C'est le point de départ."
-    ) if classe else "### Classement"
-    t_maison = (
-        f"### 🔧 2. Affinés par FonBench — {len(maison)}\n"
-        "Mêmes bases, affinées sur 30 h du corpus JML dans des conditions "
-        "identiques — 3 époques, locuteurs disjoints du test. La comparaison "
-        "avec la section précédente mesure l'apport du fine-tuning ; "
-        "l'onglet **Fine-tuning** détaille le protocole et les deux "
-        "entraînements qui ont échoué."
-    ) if classe else ""
-    t_tiers = (
-        f"### 👥 3. Affinés par la communauté — {len(tiers)}\n"
-        "Modèles fongbe publiés par d'autres équipes, sur **des données "
-        "différentes** — voir la colonne *Entraîné sur*. Ils sont comparables "
-        "parce qu'ils passent le même test, pas parce qu'ils ont appris la "
-        "même chose."
-    ) if classe else ""
-    return (tableau(base), tableau(maison), tableau(tiers), entete,
-            t_base, t_maison, t_tiers,
+    legende = (
+        "All error rates in **%**, lower is better — except **RTFx**, where "
+        "higher means faster. **⚠️** marks a model likely trained on this "
+        "test set: its score is not comparable."
+    )
+    return (pd.DataFrame(data, columns=COLONNES), meta, legende,
             gr.update(choices=all_archs), gr.update(choices=all_decs))
 
 
 NOTE_METRIQUES = """
-### Lire ce tableau
+### Reading the table
 
-Le fongbe est une langue **tonale** : les tons s'écrivent avec des accents
-(á, ɔ́, ě…) et changent le sens des mots. Or les corpus fongbe ne suivent pas
-la même convention — certains ne notent aucun ton. Comparer un WER brut d'un
-corpus à l'autre n'aurait donc pas de sens. D'où trois familles de mesures.
+Fon is a **tonal** language: tones are written with diacritics (á, ɔ́, ě…)
+and change the meaning of words. But Fon corpora don't follow the same
+convention — some mark no tone at all. A raw WER therefore isn't comparable
+from one corpus to the next. Hence three families of measures.
 
-| Mesure | Ce qu'elle dit |
+| Metric | What it tells you |
 |---|---|
-| **WER_seg** | erreurs sur les mots, **tons retirés**. Mesure la justesse phonétique et reste comparable entre tous les corpus. |
-| **WER_ton** | erreurs portant sur les seules marques tonales. Vaut « — » quand le corpus n'annote pas les tons, pour ne pas fausser la mesure. |
-| **T-WER** | `WER_seg + 2 × WER_ton`. Métrique phare : elle pénalise doublement les fautes de ton. |
-| WER, CER | erreurs de mots et de caractères, tons compris. Repères classiques. |
-| MER, WIL | *match error rate* et *word information lost* : plus robustes quand un modèle produit beaucoup d'insertions. |
-| RTFx | durée d'audio traitée par seconde de calcul. **Plus haut = plus rapide.** |
+| **WER_seg** | Word errors with **tones stripped**. Measures phonetic accuracy and stays comparable across every corpus. |
+| **WER_ton** | Errors on tone marks alone. Shown as “—” when the corpus doesn't annotate tones, so the figure is never misleading. |
+| **T-WER** | `WER_seg + 2 × WER_ton`. The headline metric: it penalises tone mistakes twice over. |
+| WER, CER | Word and character errors, tones included. The classic reference points. |
+| MER, WIL | *Match error rate* and *word information lost* — more robust when a model produces many insertions. |
+| RTFx | Seconds of audio processed per second of compute. **Higher is faster.** |
 
-Pour toutes ces mesures sauf le RTFx, **plus bas vaut mieux**.
+**Model types.** 🌍 *Base* models are generic or multilingual systems
+evaluated as-is; a high error rate there measures an absence, not a
+weakness — they have simply never seen Fon. 🔧 *FonBench* and 👥 *Community*
+models were fine-tuned on Fon. Comparing a base model with a fine-tune of
+the same base is what actually measures the value of fine-tuning.
 
-⚠️ **Contamination.** Un modèle marqué ⚠️ a probablement été entraîné sur ce
-jeu de test : son score paraît excellent sans rien prouver. Il reste affiché
-par transparence, mais n'est pas comparable aux autres.
-
-⏱️ **Vitesse.** Le RTFx dépend du matériel, indiqué pour chaque score. Un
-modèle mesuré sur le GPU partagé du Space n'est pas directement comparable à
-un modèle mesuré sur L4 dédiée : ne comparez les vitesses qu'à matériel égal.
+**Speed.** RTFx depends on the hardware, which is recorded with each score.
+Models measured on the Space's shared GPU are not directly comparable to
+models measured on a dedicated L4 — only compare speeds at equal hardware.
 """
 
 
@@ -254,28 +280,28 @@ def build_queue():
         rows = fetch("public_queue", {"select": "*", "order": "created_at.desc",
                                       "limit": "50"}, ttl=15)
     except Exception as exc:  # noqa: BLE001
-        return pd.DataFrame({"Erreur": [f"Base injoignable : {exc}"]}), ""
+        return pd.DataFrame({"Error": [f"Database unreachable: {exc}"]}), ""
 
-    etats = {"pending": "⏳ en attente", "running": "⚙️ en cours",
-             "done": "✅ terminé", "failed": "❌ échec",
-             "rejected": "🚫 refusé"}
+    etats = {"pending": "⏳ pending", "running": "⚙️ running",
+             "done": "✅ done", "failed": "❌ failed",
+             "rejected": "🚫 rejected"}
     data = []
     for r in rows:
         total = r.get("progress_total") or 0
         done = r.get("progress_done") or 0
         avance = f"{done}/{total}" if total else "—"
         if total and r["status"] == "running":
-            avance += f"  ({done * 100 // total} %)"
+            avance += f"  ({done * 100 // total}%)"
         data.append({
-            "Modèle": r["model_id"],
-            "État": etats.get(r["status"], r["status"]),
-            "Avancement": avance,
-            "Détail": (r.get("error_message") or "")[:120],
-            "Déposé le": (r.get("created_at") or "")[:10],
+            "Model": r["model_id"],
+            "Status": etats.get(r["status"], r["status"]),
+            "Progress": avance,
+            "Details": (r.get("error_message") or "")[:120],
+            "Submitted": (r.get("created_at") or "")[:10],
         })
 
     etat = evaluator.status()
-    ligne = f"**Évaluateur :** {etat['message']}"
+    ligne = f"**Evaluator:** {etat['message']}"
     if etat.get("model"):
         ligne += f" — {etat['model']} ({etat['done']}/{etat['total']})"
     return pd.DataFrame(data), ligne
@@ -284,21 +310,18 @@ def build_queue():
 # --- soumission ---------------------------------------------------------
 
 def submit(model_id: str, hf_username: str, contact: str, note: str,
-           benchmark_id: str, fongbe: bool, train_data: str = "",
-           train_hours=None):
+           benchmark_id: str, train_data: str, train_hours, base_model: str):
     model_id = (model_id or "").strip()
     if "/" not in model_id or len(model_id.split("/")) != 2 or \
             not all(model_id.split("/")):
-        return ("### ❌ Format invalide\n"
-                "L'identifiant doit être de la forme `organisation/nom`, "
-                "tel qu'il apparaît dans l'URL du modèle sur Hugging Face.")
+        return ("### ❌ Invalid format\n"
+                "The identifier must look like `organisation/name`, exactly as "
+                "it appears in the model's URL on Hugging Face.")
 
-    # Une soumission publique vient forcément d'un tiers : la section
-    # « affinés par FonBench » n'est renseignée que par nous.
-    payload = {"model_id": model_id, "benchmark_id": benchmark_id,
-               "model_kind": "tiers" if fongbe else "base"}
+    payload = {"model_id": model_id, "benchmark_id": benchmark_id}
     for champ, valeur in (("hf_username", hf_username), ("contact", contact),
-                          ("note", note), ("train_data", train_data)):
+                          ("note", note), ("train_data", train_data),
+                          ("base_model", base_model)):
         if (valeur or "").strip():
             payload[champ] = valeur.strip()
     if train_hours:
@@ -312,126 +335,124 @@ def submit(model_id: str, hf_username: str, contact: str, note: str,
             json=payload, timeout=30,
         )
     except Exception as exc:  # noqa: BLE001
-        return f"### ❌ Envoi impossible\nBase injoignable : {exc}"
+        return f"### ❌ Could not submit\nDatabase unreachable: {exc}"
 
     if r.status_code >= 400:
         # La base applique elle-même les garde-fous (doublon, débit, file
-        # pleine) et renvoie un message déjà rédigé en français.
+        # pleine) et renvoie un message déjà rédigé.
         try:
             detail = r.json().get("message") or r.text
         except Exception:  # noqa: BLE001
             detail = r.text
-        return f"### ❌ Demande refusée\n{detail}"
+        return f"### ❌ Submission rejected\n{detail}"
 
     _cache.clear()
     return (
-        f"### ✅ `{model_id}` est en file d'attente\n\n"
-        "L'évaluation tourne par tranches sur le GPU partagé du Space. Selon "
-        "le quota disponible, comptez de quelques minutes à quelques heures. "
-        "Le score apparaîtra au classement une fois calculé — suivez "
-        "l'avancement dans l'onglet **File d'attente**."
+        f"### ✅ `{model_id}` is queued\n\n"
+        "Evaluation runs in slices on the Space's shared GPU. Depending on the "
+        "available quota, expect anywhere from a few minutes to a few hours. "
+        "The score will appear in the leaderboard once computed — follow "
+        "progress in the **Queue** tab."
     )
 
 
 FINE_TUNING = """
-## Le fine-tuning FonBench
+## The FonBench fine-tuning runs
 
-Quatre modèles pré-entraînés ont été affinés sur du fongbe dans des
-conditions strictement identiques, pour que l'écart entre eux ne tienne
-qu'au modèle de départ.
+Four pretrained models were fine-tuned on Fon under strictly identical
+conditions, so that any gap between them comes from the starting model
+alone.
 
-### Les données
+### The data
 
-Le corpus d'entraînement compte **44 225 énoncés**, dont **13 716 ont été
-retenus — 30,00 h, 471 locuteurs**. L'échantillon n'est pas tiré au hasard :
-il est constitué par tour de rôle entre locuteurs, chacun contribuant un peu
-avant qu'aucun ne domine. Pour la généralisation, la diversité des voix pèse
-plus lourd que le volume brut.
+The training corpus holds **44,225 utterances**, of which **13,716 were
+kept — 30.00 hours from 471 speakers**. The sample is not drawn at random:
+it is built by taking turns across speakers, each contributing a little
+before any one of them dominates. For generalisation, the diversity of
+voices matters more than raw volume.
 
-Les locuteurs du jeu de test sont **disjoints** de ceux de l'entraînement, et
-une coupure temporelle sépare les textes. Un modèle ne peut donc pas obtenir
-un bon score en ayant mémorisé une voix ou une phrase.
+Test-set speakers are **disjoint** from training speakers, and a temporal
+cutoff separates the transcripts. A model therefore cannot score well by
+having memorised a voice or a sentence.
 
-### Le protocole
+### The protocol
 
-Identique pour les quatre : **3 époques**, soit 2 574 pas, dont 257 de
-montée en charge. Décodage CTC, vocabulaire de caractères construit sur le
-corpus d'entraînement, extracteur de traits repris du modèle de base. Une
-seule L4 24 Go, `fp16`, points de contrôle de gradient.
+Identical across all four: **3 epochs**, i.e. 2,574 steps with 257 of
+warmup. CTC decoding, character vocabulary built from the training corpus,
+feature extractor taken from the base model. A single 24 GB L4, `fp16`,
+gradient checkpointing.
 
-| Modèle produit | Base | Taux d'apprentissage | Lot | Durée | Perte finale (dev) | WER_seg |
+| Resulting model | Base | Learning rate | Batch | Wall time | Final dev loss | WER_seg |
 |---|---|---|---|---|---|---|
-| `wav2vec2-large-xlsr-53-fon-30h` | facebook/wav2vec2-large-xlsr-53 | 3·10⁻⁴ | 8×2 | 54 min | **0,468** | **38,6 %** |
-| `mms-300m-fon-30h` | facebook/mms-300m | 3·10⁻⁴ | 8×2 | ~50 min | non conservée | **42,8 %** |
-| `w2v-bert-2.0-fon-30h` | facebook/w2v-bert-2.0 | 3·10⁻⁵ | 4×4 | 116 min | 3,102 | 96,9 % |
-| `AfriHuBERT-fon-30h` | ajesujoba/AfriHuBERT | 3·10⁻⁵ | 8×2 | 24 min | 3,078 | 100,0 % |
+| `wav2vec2-large-xlsr-53-fon-30h` | facebook/wav2vec2-large-xlsr-53 | 3·10⁻⁴ | 8×2 | 54 min | **0.468** | **38.6%** |
+| `mms-300m-fon-30h` | facebook/mms-300m | 3·10⁻⁴ | 8×2 | ~50 min | not retained | **42.8%** |
+| `w2v-bert-2.0-fon-30h` | facebook/w2v-bert-2.0 | 3·10⁻⁵ | 4×4 | 116 min | 3.102 | 96.9% |
+| `AfriHuBERT-fon-30h` | ajesujoba/AfriHuBERT | 3·10⁻⁵ | 8×2 | 24 min | 3.078 | 100.0% |
 
-### Ce que ça montre
+### What this shows
 
-**Le fine-tuning fait la différence, pas la base.** `chrisjay/fonxlsr` part
-exactement du même modèle que notre premier — `facebook/wav2vec2-large-xlsr-53`,
-vérifié dans sa configuration — et obtient 69,3 % là où nous obtenons 38,6 %.
-L'erreur est divisée par 1,8 avec 30 h de données bien choisies.
+**Fine-tuning makes the difference, not the base.** `chrisjay/fonxlsr`
+starts from exactly the same model as our best run —
+`facebook/wav2vec2-large-xlsr-53`, confirmed in its configuration — and
+reaches 69.3% where we reach 38.6%. The error is cut by a factor of 1.8
+with 30 hours of well-chosen data.
 
-**Deux entraînements sur quatre ont échoué**, et il faut le dire. `w2v-bert-2.0`
-et `AfriHuBERT` apprennent : leur perte chute nettement pendant
-l'entraînement. Mais elle plafonne autour de 3,1 contre 0,47 pour le modèle
-qui réussit — le signe qu'ils se sont installés dans la solution triviale du
-CTC, prédire le symbole vide partout. Ce n'est pas un problème de taux
-d'apprentissage : le réessai à 3·10⁻⁵ a donné exactement le même résultat.
-Il leur faudrait beaucoup plus d'époques, ou plus de données.
+**Two runs out of four failed**, and that deserves saying plainly.
+`w2v-bert-2.0` and `AfriHuBERT` do learn: their loss drops clearly during
+training. But it plateaus around 3.1 against 0.47 for the run that
+succeeds — the signature of settling into CTC's trivial solution, emitting
+the blank symbol everywhere. This is not a learning-rate problem: retrying
+at 3·10⁻⁵ produced exactly the same outcome. They would need far more
+epochs, or more data.
 
-Ces deux échecs restent au classement. Les retirer donnerait une image
-flatteuse et fausse de ce que le fine-tuning garantit.
+Both failures stay in the leaderboard. Removing them would paint a
+flattering and false picture of what fine-tuning guarantees.
 
-### Reproduire
+### Reproducing
 
-Le code d'entraînement est dans le dépôt du projet (`finetune/train_ctc.py`),
-et le calcul des scores dans `fonbench_eval.py`, publié dans ce Space.
+The training code lives in the project repository (`finetune/train_ctc.py`),
+and the scoring code is `fonbench_eval.py`, published in this Space.
 """
 
 
 A_PROPOS = """
 ## FonBench
 
-Premier classement public de reconnaissance vocale pour le **fongbe**, langue
-tonale parlée par environ 2,3 millions de personnes au Bénin. Le projet
-répond à une difficulté concrète : jusqu'ici, les scores publiés sur le
-fongbe n'étaient pas comparables entre eux, faute d'un protocole et d'un jeu
-de test communs.
+The first public speech-recognition leaderboard for **Fon**, a tonal
+language spoken by roughly 2.3 million people in Benin. The project answers
+a concrete difficulty: until now, published Fon results were not comparable
+with one another, for lack of a shared protocol and a shared test set.
 
-### Pourquoi le corpus de test n'est pas publié
+### Why the test set is not published
 
-Les corpus fongbe publics circulent depuis 2016, et plusieurs modèles
-diffusés se sont entraînés dessus. Leur WER sur ces données paraît alors
-remarquable — sans rien dire de leur capacité réelle à transcrire une voix
-nouvelle. Nous l'avons mesuré : l'un des jeux de test que nous utilisions
-partageait **83 % de ses énoncés** avec les données d'entraînement d'un split
-public.
+Public Fon corpora have been circulating since 2016, and several released
+models were trained on them. Their WER on that data then looks remarkable —
+while saying nothing about their real ability to transcribe an unseen
+voice. We measured it: one of the test sets we were using shared **83% of
+its utterances** with the training split of a public dataset.
 
-Le jeu de test principal (**2 555 énoncés, 4,98 h, 45 locuteurs**) n'est donc
-pas diffusé. Ses locuteurs sont disjoints de ceux de l'entraînement, et une
-coupure temporelle sépare les textes. Seuls les scores agrégés sont rendus
-publics : personne — pas même via ce Space — ne peut en télécharger l'audio
-ou les transcriptions.
+The main test set (**2,555 utterances, 4.98 hours, 45 speakers**) is
+therefore not distributed. Its speakers are disjoint from training
+speakers, and a temporal cutoff separates the transcripts. Only aggregate
+scores are made public: nobody — not even through this Space — can download
+its audio or its transcriptions.
 
-### Le protocole
+### The protocol
 
-- **Révision figée.** Chaque score est rattaché au hash exact du dépôt évalué.
-  Republier un modèle sous le même nom ne change pas le score déjà obtenu.
-- **Normalisation commune.** Même code de normalisation et de calcul pour
-  tous les modèles, tons compris. Il est ouvert : `fonbench_eval.py`.
-- **Aucun code arbitraire.** Les modèles sont chargés avec
-  `trust_remote_code=False` : le code personnalisé éventuellement présent
-  dans un dépôt n'est jamais exécuté. Les poids `.bin`, encore majoritaires
-  sur les modèles fongbe, sont lus en mode `weights_only`.
-- **Pas de calcul en double.** Un couple (modèle, révision, corpus) n'est
-  jamais réévalué : le score existant est réutilisé.
+- **Pinned revision.** Every score is tied to the exact commit hash of the
+  repository evaluated. Republishing a model under the same name does not
+  change a score already obtained.
+- **Shared normalisation.** The same normalisation and scoring code for
+  every model, tones included. It is open: `fonbench_eval.py`.
+- **No arbitrary code.** Models are loaded with `trust_remote_code=False`,
+  so custom code shipped in a repository is never executed.
+- **No duplicate work.** A (model, revision, corpus) triple is never
+  re-evaluated: the existing score is reused.
 
-### Soumettre un modèle
+### Submitting a model
 
-Le dépôt doit être **public** sur le Hub. Architectures reconnues :
-wav2vec2, wav2vec2-BERT, HuBERT, MMS, Whisper. Aucun compte n'est requis.
+The repository must be **public** on the Hub. Recognised architectures:
+wav2vec2, wav2vec2-BERT, HuBERT, MMS, Whisper. No account required.
 """
 
 
@@ -442,120 +463,106 @@ def build_ui() -> gr.Blocks:
         benchs = get_benchmarks()
     except Exception:  # noqa: BLE001 — l'interface doit s'afficher malgré tout
         benchs = []
-    choix = [(f"{b['name']} ({b.get('num_utterances', '?')} énoncés)", b["id"])
-             for b in benchs]
+    choix = [(f"{b['name']} ({b.get('num_utterances', '?')} utterances)",
+              b["id"]) for b in benchs]
     defaut = "jml-test-v1" if any(b["id"] == "jml-test-v1" for b in benchs) \
         else (benchs[0]["id"] if benchs else "")
 
     # Gradio 6 : `theme` et `css` se passent à launch(), plus au constructeur.
-    with gr.Blocks(title="FonBench — leaderboard ASR fongbe") as demo:
-        gr.HTML("<div class='fb-title'>FonBench</div>"
-                "<div class='fb-sub'>Classement public des modèles de "
-                "reconnaissance vocale pour le fongbe</div>")
+    with gr.Blocks(title="FonBench — Fon ASR leaderboard") as demo:
+        gr.HTML(
+            "<div class='fb-head'>"
+            "<p class='fb-title'>Fon<span>Bench</span></p>"
+            "<p class='fb-sub'>The public speech-recognition leaderboard for "
+            "Fon, a tonal language of Benin</p>"
+            "</div>"
+        )
 
         with gr.Tabs():
-            with gr.Tab("Classement"):
+            with gr.Tab("Leaderboard"):
                 with gr.Row():
-                    b_sel = gr.Dropdown(choix, value=defaut, label="Corpus",
+                    b_sel = gr.Dropdown(choix, value=defaut, label="Test set",
                                         scale=3)
                     tri = gr.Dropdown(
-                        ["Qualité (métrique de classement)", "Vitesse (RTFx)",
-                         "Taille du modèle"],
-                        value="Qualité (métrique de classement)",
-                        label="Trier par", scale=2)
+                        ["Quality (ranking metric)", "Speed (RTFx)",
+                         "Model size"],
+                        value="Quality (ranking metric)",
+                        label="Sort by", scale=2)
                 with gr.Row():
+                    f_type = gr.Dropdown(list(TYPE_FILTRE), multiselect=True,
+                                         label="Model type", scale=3)
                     f_arch = gr.Dropdown([], multiselect=True,
                                          label="Architecture", scale=2)
                     f_dec = gr.Dropdown([], multiselect=True,
-                                        label="Décodage", scale=2)
-                    f_cont = gr.Checkbox(label="Masquer les modèles contaminés",
-                                         scale=2)
-                    rafraichir = gr.Button("Rafraîchir", scale=1)
+                                        label="Decoder", scale=2)
+                with gr.Row():
+                    f_cont = gr.Checkbox(label="Hide contaminated models",
+                                         scale=3)
+                    rafraichir = gr.Button("Refresh", scale=1)
 
-                # 15 colonnes ; seules « Modèle » (indice 1) et « Base »
-                # (indice 11) contiennent des liens.
-                DTYPES = (["str", "markdown"] + ["str"] * 9
-                          + ["markdown"] + ["str"] * 3)
-                entete = gr.Markdown()
-
-                # Trois sections dans l'ordre du récit : d'où l'on part, ce
-                # que le fine-tuning apporte, ce que fait la communauté. Un
-                # classement unique laissait croire à une compétition entre
-                # choses de natures différentes.
-                titre_base = gr.Markdown()
-                table_base = gr.Dataframe(interactive=False, wrap=True,
-                                          datatype=DTYPES)
-                titre_maison = gr.Markdown()
-                table_maison = gr.Dataframe(interactive=False, wrap=True,
-                                            datatype=DTYPES)
-                titre_tiers = gr.Markdown()
-                table_tiers = gr.Dataframe(interactive=False, wrap=True,
-                                           datatype=DTYPES)
+                meta = gr.HTML()
+                legende = gr.Markdown(elem_classes="fb-legend")
+                table = gr.Dataframe(interactive=False, wrap=False,
+                                     datatype=DTYPES, elem_classes="fb-table")
                 gr.Markdown(NOTE_METRIQUES, elem_classes="fb-note")
 
-                entrees = [b_sel, f_arch, f_dec, f_cont, tri]
-                sorties = [table_base, table_maison, table_tiers, entete,
-                           titre_base, titre_maison, titre_tiers,
-                           f_arch, f_dec]
-                for widget in (b_sel, tri, f_arch, f_dec, f_cont):
+                entrees = [b_sel, f_type, f_arch, f_dec, f_cont, tri]
+                sorties = [table, meta, legende, f_arch, f_dec]
+                for widget in (b_sel, tri, f_type, f_arch, f_dec, f_cont):
                     widget.change(build_table, entrees, sorties)
                 rafraichir.click(lambda: _cache.clear(), None, None).then(
                     build_table, entrees, sorties)
                 demo.load(build_table, entrees, sorties)
 
-            with gr.Tab("File d'attente"):
+            with gr.Tab("Queue"):
                 etat_line = gr.Markdown()
-                q_table = gr.Dataframe(interactive=False, wrap=True)
-                gr.Button("Rafraîchir").click(build_queue, None,
-                                              [q_table, etat_line])
+                q_table = gr.Dataframe(interactive=False, wrap=True,
+                                       elem_classes="fb-table")
+                gr.Button("Refresh").click(build_queue, None,
+                                           [q_table, etat_line])
                 gr.Markdown(
-                    "L'évaluation tourne par tranches sur le GPU partagé du "
-                    "Space (ZeroGPU). Le calcul lui-même est rapide — quelques "
-                    "minutes pour un modèle CTC — mais le quota GPU quotidien "
-                    "est limité : une évaluation peut s'étaler sur plusieurs "
-                    "heures, en pause entre deux tranches. Une évaluation "
-                    "interrompue reprend exactement là où elle s'était arrêtée.",
+                    "Evaluation runs in slices on the Space's shared GPU. The "
+                    "compute itself is fast — a few minutes for a CTC model — "
+                    "but the daily GPU quota is limited, so a run may spread "
+                    "over several hours, pausing between slices. An "
+                    "interrupted run resumes exactly where it stopped.",
                     elem_classes="fb-note")
                 demo.load(build_queue, None, [q_table, etat_line])
 
-            with gr.Tab("Soumettre un modèle"):
+            with gr.Tab("Submit a model"):
                 gr.Markdown(
-                    "Le dépôt doit être **public** et ne pas dépendre de code "
-                    "personnalisé : `trust_remote_code` est désactivé. Les "
-                    "poids `safetensors` comme `.bin` sont acceptés. "
-                    "Aucun compte requis.")
-                s_model = gr.Textbox(label="Identifiant Hugging Face",
-                                     placeholder="organisation/nom-du-modele")
+                    "The repository must be **public** and must not rely on "
+                    "custom code: `trust_remote_code` is disabled. Both "
+                    "`safetensors` and `.bin` weights are accepted. No account "
+                    "required.", elem_classes="fb-note")
+                s_model = gr.Textbox(label="Hugging Face model ID",
+                                     placeholder="organisation/model-name")
                 with gr.Row():
-                    s_user = gr.Textbox(label="Votre pseudo HF (facultatif)")
-                    s_contact = gr.Textbox(label="Contact (facultatif)")
-                s_note = gr.Textbox(label="Note (facultatif)", lines=2,
-                                    placeholder="Base, données d'entraînement…")
-                s_bench = gr.Dropdown(choix, value=defaut, label="Corpus")
+                    s_user = gr.Textbox(label="Your HF username (optional)")
+                    s_contact = gr.Textbox(label="Contact (optional)")
                 with gr.Row():
-                    s_train = gr.Textbox(
-                        label="Corpus d'entraînement (facultatif)",
-                        placeholder="ALFFA, Zenodo, corpus privé…",
-                        info="Affiché au classement : c'est ce qui permet de "
-                             "comparer honnêtement deux modèles.")
-                    s_hours = gr.Number(label="Heures d'entraînement "
-                                              "(facultatif)", value=None)
-                s_fon = gr.Checkbox(
-                    label="Ce modèle a été entraîné ou affiné sur du fongbe",
-                    info="Décochez pour un modèle générique ou multilingue : "
-                         "il ira dans la section « Modèles de base ».",
-                    value=True)
+                    s_base = gr.Textbox(
+                        label="Base model (optional)",
+                        placeholder="facebook/wav2vec2-large-xlsr-53")
+                    s_data = gr.Textbox(
+                        label="Training data (optional)",
+                        placeholder="ALFFA, Zenodo, private corpus…",
+                        info="Leave empty for a model never fine-tuned on Fon.")
+                    s_hours = gr.Number(label="Hours of Fon audio (optional)",
+                                        precision=1, minimum=0)
+                s_note = gr.Textbox(label="Note (optional)", lines=2)
+                s_bench = gr.Dropdown(choix, value=defaut, label="Test set")
                 s_out = gr.Markdown()
-                gr.Button("Soumettre", variant="primary").click(
+                gr.Button("Submit", variant="primary").click(
                     submit,
-                    [s_model, s_user, s_contact, s_note, s_bench, s_fon,
-                     s_train, s_hours],
+                    [s_model, s_user, s_contact, s_note, s_bench,
+                     s_data, s_hours, s_base],
                     s_out)
 
             with gr.Tab("Fine-tuning"):
                 gr.Markdown(FINE_TUNING, elem_classes="fb-note")
 
-            with gr.Tab("À propos"):
+            with gr.Tab("About"):
                 gr.Markdown(A_PROPOS, elem_classes="fb-note")
 
     return demo
