@@ -11,10 +11,10 @@ license: apache-2.0
 short_description: The public speech-recognition leaderboard for Fon
 ---
 
-# FonBench
+# FonBench 🇧🇯
 
 The public speech-recognition leaderboard for **Fon**, a tonal language
-spoken by roughly 2.3 million people in Benin.
+spoken by over two million people in Benin.
 
 Anyone can submit a model from the Hub: it is evaluated automatically on
 this Space's shared GPU (ZeroGPU) and added to the leaderboard. No account
@@ -55,8 +55,8 @@ Scoring is open and reproducible: see `fonbench_eval.py`.
 The main test set (2,555 utterances, 4.98 hours, 45 speakers) is **not
 published**. Public Fon corpora have been circulating since 2016 and
 several models were trained on them, which inflates their scores
-artificially. Its speakers are disjoint from training speakers. Only
-aggregate scores are made public — neither the audio nor the transcriptions
+artificially. Its 45 speakers are strictly disjoint from the 471 training
+speakers — verified, zero in common. Only aggregate scores are made public — neither the audio nor the transcriptions
 are reachable from this Space.
 
 ## Protocol

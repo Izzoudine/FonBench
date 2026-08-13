@@ -42,6 +42,7 @@ CSS = """
 .fb-title { font-size:2.4rem; font-weight:800; letter-spacing:-.03em;
             color:var(--fb-indigo); line-height:1.05; margin:0; }
 .fb-title span { color:var(--fb-ocre); }
+.fb-title .fb-flag { font-size:1.7rem; vertical-align:.18em; }
 .fb-sub { color:var(--fb-muted); margin:.35rem 0 0; font-size:1.02rem; }
 
 .fb-note { font-size:.9rem; line-height:1.6; color:var(--fb-ink); }
@@ -232,7 +233,7 @@ def build_table(benchmark_id: str, vue: str, archs: list[str],
               for c in ("maison", "tiers", "base")}
     meta = (
         "<div class='fb-meta'>"
-        f"<span><b>{bench.get('name', benchmark_id)}</b></span>"
+        f"<span>🇧🇯 <b>{bench.get('name', benchmark_id)}</b></span>"
         f"<span><b>{bench.get('num_utterances', '?')}</b> utterances</span>"
         f"<span><b>{bench.get('duration_hours', '?')}</b> hours</span>"
         + ("<span class='fb-badge'>private test set</span>"
@@ -390,9 +391,10 @@ it is built by taking turns across speakers, each contributing a little
 before any one of them dominates. For generalisation, the diversity of
 voices matters more than raw volume.
 
-Test-set speakers are **disjoint** from training speakers, and a temporal
-cutoff separates the transcripts. A model therefore cannot score well by
-having memorised a voice or a sentence.
+The 471 training speakers and the 45 test speakers are **strictly
+disjoint** — verified, zero in common. A temporal cutoff separates the
+transcripts; 20 sentences out of 2,555 (0.8%) do appear in both, too few to
+move a score but worth stating rather than claiming a perfect separation.
 
 ### The protocol
 
@@ -404,7 +406,7 @@ gradient checkpointing.
 | Resulting model | Base | Learning rate | Batch | Wall time | Final dev loss | WER_seg |
 |---|---|---|---|---|---|---|
 | `wav2vec2-large-xlsr-53-fon-30h` | facebook/wav2vec2-large-xlsr-53 | 3·10⁻⁴ | 8×2 | 54 min | **0.468** | **38.6%** |
-| `mms-300m-fon-30h` | facebook/mms-300m | 3·10⁻⁴ | 8×2 | ~50 min | not retained | **42.8%** |
+| `mms-300m-fon-30h` | facebook/mms-300m | 3·10⁻⁴ | 8×2 | not retained | not retained | **42.8%** |
 | `w2v-bert-2.0-fon-30h` | facebook/w2v-bert-2.0 | 3·10⁻⁵ | 4×4 | 116 min | 3.102 | 96.9% |
 | `AfriHuBERT-fon-30h` | ajesujoba/AfriHuBERT | 3·10⁻⁵ | 8×2 | 24 min | 3.078 | 100.0% |
 
@@ -420,9 +422,13 @@ with 30 hours of well-chosen data.
 `w2v-bert-2.0` and `AfriHuBERT` do learn: their loss drops clearly during
 training. But it plateaus around 3.1 against 0.47 for the run that
 succeeds — the signature of settling into CTC's trivial solution, emitting
-the blank symbol everywhere. This is not a learning-rate problem: retrying
-at 3·10⁻⁵ produced exactly the same outcome. They would need far more
-epochs, or more data.
+the blank symbol everywhere. This is not a learning-rate problem: both were
+first run at 3·10⁻⁴, then rerun at 3·10⁻⁵ — the figures in the table — for
+exactly the same outcome. They would need far more epochs, or more data.
+
+The `mms-300m` run predates per-model logging, so its wall time and final
+loss are genuinely lost. They are shown as *not retained* rather than
+reconstructed from memory.
 
 Both failures stay in the leaderboard. Removing them would paint a
 flattering and false picture of what fine-tuning guarantees.
@@ -438,7 +444,7 @@ A_PROPOS = """
 ## FonBench
 
 The first public speech-recognition leaderboard for **Fon**, a tonal
-language spoken by roughly 2.3 million people in Benin. The project answers
+language spoken by over two million people in Benin. The project answers
 a concrete difficulty: until now, published Fon results were not comparable
 with one another, for lack of a shared protocol and a shared test set.
 
@@ -491,7 +497,8 @@ def build_ui() -> gr.Blocks:
     with gr.Blocks(title="FonBench — Fon ASR leaderboard") as demo:
         gr.HTML(
             "<div class='fb-head'>"
-            "<p class='fb-title'>Fon<span>Bench</span></p>"
+            "<p class='fb-title'>Fon<span>Bench</span> "
+            "<span class='fb-flag'>🇧🇯</span></p>"
             "<p class='fb-sub'>The public speech-recognition leaderboard for "
             "Fon, a tonal language of Benin</p>"
             "</div>"
