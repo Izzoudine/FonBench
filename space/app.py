@@ -39,10 +39,11 @@ CSS = """
 
 .fb-head { padding:1.6rem 0 .5rem; border-bottom:1px solid var(--fb-line);
            margin-bottom:1rem; }
-.fb-title { font-size:2.4rem; font-weight:800; letter-spacing:-.03em;
+.fb-title { display:flex; align-items:center; gap:.55rem;
+            font-size:2.4rem; font-weight:800; letter-spacing:-.03em;
             color:var(--fb-indigo); line-height:1.05; margin:0; }
 .fb-title span { color:var(--fb-ocre); }
-.fb-title .fb-flag { font-size:1.7rem; vertical-align:.18em; }
+.fb-title svg { flex:0 0 auto; box-shadow:0 0 0 1px rgba(0,0,0,.12); }
 .fb-sub { color:var(--fb-muted); margin:.35rem 0 0; font-size:1.02rem; }
 
 .fb-note { font-size:.9rem; line-height:1.6; color:var(--fb-ink); }
@@ -62,10 +63,20 @@ CSS = """
 
 .fb-legend { font-size:.82rem; color:var(--fb-muted); margin:.15rem 0 .9rem; }
 
-/* Filtres : compacts, sans panneaux ni pastilles d'étiquette. */
-.fb-filters { gap:.5rem !important; margin-bottom:.5rem; }
+/* Filtres : chaque menu est un champ à part, avec son étiquette au-dessus.
+   Sans ça, Gradio fusionne les champs voisins d'une rangée en un seul bloc
+   gris où l'on ne distingue plus où commence quoi. */
+.fb-filters { gap:.7rem !important; margin-bottom:.6rem; }
 .fb-filters .block { padding:0 !important; }
-.fb-row2 { align-items:center; gap:.6rem !important; }
+.fb-filters label > span:first-child,
+.fb-filters span[data-testid='block-info'] {
+  display:block; margin-bottom:.28rem;
+  font-size:.7rem !important; font-weight:700 !important;
+  letter-spacing:.07em; text-transform:uppercase;
+  color:var(--fb-muted) !important; }
+.fb-filters input, .fb-filters .wrap-inner, .fb-filters .secondary-wrap {
+  border-radius:9px !important; }
+.fb-row2 { align-items:center; gap:.6rem !important; margin-bottom:.4rem; }
 
 /* Sélecteur de vue : des pastilles cliquables, pas des boutons radio. */
 .fb-views .wrap { gap:.35rem !important; }
@@ -536,18 +547,22 @@ def build_ui() -> gr.Blocks:
                 # les vues en pastilles. Le filtre le plus utilisé reste
                 # visible et à un seul clic.
                 with gr.Column(elem_classes="fb-filters"):
-                    with gr.Row():
-                        b_sel = gr.Dropdown(choix, value=defaut,
-                                            label="Test set", scale=5)
-                        tri = gr.Dropdown(
-                            ["Quality (ranking metric)", "Speed (RTFx)",
-                             "Model size"],
-                            value="Quality (ranking metric)",
-                            label="Sort by", scale=3)
-                        f_arch = gr.Dropdown([], multiselect=True,
-                                             label="Architecture", scale=3)
-                        f_dec = gr.Dropdown([], multiselect=True,
-                                            label="Decoder", scale=3)
+                    with gr.Row(equal_height=True):
+                        with gr.Column(scale=5, min_width=190):
+                            b_sel = gr.Dropdown(choix, value=defaut,
+                                                label="Test set")
+                        with gr.Column(scale=3, min_width=160):
+                            tri = gr.Dropdown(
+                                ["Quality (ranking metric)", "Speed (RTFx)",
+                                 "Model size"],
+                                value="Quality (ranking metric)",
+                                label="Sort by")
+                        with gr.Column(scale=3, min_width=160):
+                            f_arch = gr.Dropdown([], multiselect=True,
+                                                 label="Architecture")
+                        with gr.Column(scale=3, min_width=160):
+                            f_dec = gr.Dropdown([], multiselect=True,
+                                                label="Decoder")
                     with gr.Row(elem_classes="fb-row2"):
                         f_type = gr.Radio(list(VUES), value="All models",
                                           show_label=False, container=False,
@@ -643,6 +658,11 @@ THEME = gr.themes.Soft(primary_hue="indigo", secondary_hue="amber").set(
     panel_background_fill_dark="transparent",
     panel_border_width="0px",
     form_gap_width="0px",
+    input_background_fill="*neutral_50",
+    input_background_fill_dark="*neutral_800",
+    input_border_width="1px",
+    input_border_color="*neutral_200",
+    input_border_color_dark="*neutral_700",
 )
 
 # Au niveau du module, pas sous `__main__` : le lanceur de Hugging Face
