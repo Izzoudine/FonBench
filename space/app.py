@@ -85,7 +85,7 @@ def build_table(benchmark_id: str, archs: list[str], decoders: list[str],
         rows = get_results(benchmark_id)
     except Exception as exc:  # noqa: BLE001
         return (pd.DataFrame({"Erreur": [f"Base injoignable : {exc}"]}),
-                "", gr.update(), gr.update())
+                pd.DataFrame(), "", "", "", gr.update(), gr.update())
 
     all_archs = sorted({r["architecture"] for r in rows if r.get("architecture")})
     all_decs = sorted({r["decoder_type"] for r in rows if r.get("decoder_type")})
@@ -103,34 +103,50 @@ def build_table(benchmark_id: str, archs: list[str], decoders: list[str],
     # conventions tonales diffèrent n'aurait aucun sens.
     tonal = any(r.get("twer") is not None for r in rows)
     metric = "twer" if tonal else "wer_notone"
-    if sort_by == "Vitesse (RTFx)":
-        sel.sort(key=lambda r: -(r.get("rtfx") or 0))
-    elif sort_by == "Taille du modèle":
-        sel.sort(key=lambda r: (r.get("model_params") or 0))
-    else:
-        sel.sort(key=lambda r: (r.get(metric) is None, r.get(metric) or 9e9))
 
-    data = []
-    for i, r in enumerate(sel, 1):
-        medaille = {1: "🥇", 2: "🥈", 3: "🥉"}.get(i, "")
-        nom = f"[{r['model_id']}](https://huggingface.co/{r['model_id']})"
-        if r.get("contamination_flag"):
-            nom += " ⚠️"
-        data.append({
-            "#": f"{i} {medaille}".strip(),
-            "Modèle": nom,
-            "T-WER": pct(r.get("twer")),
-            "WER_seg": pct(r.get("wer_notone")),
-            "WER_ton": pct(r.get("wer_ton")),
-            "WER": pct(r.get("wer")),
-            "CER": pct(r.get("cer")),
-            "MER": pct(r.get("mer")),
-            "WIL": pct(r.get("wil")),
-            "RTFx": "—" if not r.get("rtfx") else f"{float(r['rtfx']):.1f}×",
-            "Taille": params_txt(r.get("model_params")),
-            "Architecture": r.get("architecture") or "—",
-            "Décodage": r.get("decoder_type") or "—",
-        })
+    def trier(lignes: list[dict]) -> list[dict]:
+        if sort_by == "Vitesse (RTFx)":
+            return sorted(lignes, key=lambda r: -(r.get("rtfx") or 0))
+        if sort_by == "Taille du modèle":
+            return sorted(lignes, key=lambda r: (r.get("model_params") or 0))
+        return sorted(lignes,
+                      key=lambda r: (r.get(metric) is None, r.get(metric) or 9e9))
+
+    def tableau(lignes: list[dict]) -> pd.DataFrame:
+        # Chaque section a son propre classement : le rang 1 d'une section
+        # est le meilleur de cette section, pas du tableau entier.
+        data = []
+        for i, r in enumerate(trier(lignes), 1):
+            medaille = {1: "🥇", 2: "🥈", 3: "🥉"}.get(i, "")
+            nom = f"[{r['model_id']}](https://huggingface.co/{r['model_id']})"
+            if r.get("contamination_flag"):
+                nom += " ⚠️"
+            data.append({
+                "#": f"{i} {medaille}".strip(),
+                "Modèle": nom,
+                "T-WER": pct(r.get("twer")),
+                "WER_seg": pct(r.get("wer_notone")),
+                "WER_ton": pct(r.get("wer_ton")),
+                "WER": pct(r.get("wer")),
+                "CER": pct(r.get("cer")),
+                "MER": pct(r.get("mer")),
+                "WIL": pct(r.get("wil")),
+                "RTFx": "—" if not r.get("rtfx") else f"{float(r['rtfx']):.1f}×",
+                "Taille": params_txt(r.get("model_params")),
+                "Architecture": r.get("architecture") or "—",
+                "Décodage": r.get("decoder_type") or "—",
+            })
+        return pd.DataFrame(data)
+
+    # Tant que la migration `model_kind` n'a pas été jouée, la colonne est
+    # absente : mieux vaut un classement unique qu'une section « fongbe »
+    # vide donnant l'impression que le site est cassé.
+    classe = any("model_kind" in r for r in rows)
+    if classe:
+        fongbe = [r for r in sel if r.get("model_kind") == "fongbe"]
+        base = [r for r in sel if r.get("model_kind") != "fongbe"]
+    else:
+        fongbe, base = sel, []
 
     bench = next((b for b in get_benchmarks() if b["id"] == benchmark_id), {})
     entete = (
@@ -142,7 +158,18 @@ def build_table(benchmark_id: str, archs: list[str], decoders: list[str],
         + f"  ·  classement par **{'T-WER' if tonal else 'WER_seg'}**"
         + f"  ·  {len(sel)} modèle(s) affiché(s) sur {len(rows)}"
     )
-    return (pd.DataFrame(data), entete,
+    t_fon = (
+        f"### 🎯 Modèles fongbe — {len(fongbe)}\n"
+        "Entraînés ou affinés sur du fongbe. C'est le classement de référence."
+    ) if classe else "### Classement"
+    t_base = (
+        f"### 🌍 Modèles de base — {len(base)}\n"
+        "Modèles génériques, multilingues ou d'une autre langue, évalués tels "
+        "quels. Leurs scores élevés ne mesurent pas une faiblesse mais une "
+        "absence : ils n'ont jamais vu de fongbe. Ils servent de point de "
+        "départ, pour mesurer ce que le fine-tuning apporte."
+    ) if classe else ""
+    return (tableau(fongbe), tableau(base), entete, t_fon, t_base,
             gr.update(choices=all_archs), gr.update(choices=all_decs))
 
 
@@ -212,7 +239,7 @@ def build_queue():
 # --- soumission ---------------------------------------------------------
 
 def submit(model_id: str, hf_username: str, contact: str, note: str,
-           benchmark_id: str):
+           benchmark_id: str, fongbe: bool):
     model_id = (model_id or "").strip()
     if "/" not in model_id or len(model_id.split("/")) != 2 or \
             not all(model_id.split("/")):
@@ -220,7 +247,8 @@ def submit(model_id: str, hf_username: str, contact: str, note: str,
                 "L'identifiant doit être de la forme `organisation/nom`, "
                 "tel qu'il apparaît dans l'URL du modèle sur Hugging Face.")
 
-    payload = {"model_id": model_id, "benchmark_id": benchmark_id}
+    payload = {"model_id": model_id, "benchmark_id": benchmark_id,
+               "model_kind": "fongbe" if fongbe else "base"}
     for champ, valeur in (("hf_username", hf_username), ("contact", contact),
                           ("note", note)):
         if (valeur or "").strip():
@@ -336,13 +364,23 @@ def build_ui() -> gr.Blocks:
                                          scale=2)
                     rafraichir = gr.Button("Rafraîchir", scale=1)
 
+                DTYPES = ["str", "markdown"] + ["str"] * 11
                 entete = gr.Markdown()
-                table = gr.Dataframe(interactive=False, wrap=True,
-                                     datatype=["str", "markdown"] + ["str"] * 11)
+
+                # Deux sections séparées plutôt qu'un classement unique :
+                # un modèle multilingue jamais exposé au fongbe et un modèle
+                # affiné dessus ne répondent pas à la même question.
+                titre_fon = gr.Markdown()
+                table_fon = gr.Dataframe(interactive=False, wrap=True,
+                                         datatype=DTYPES)
+                titre_base = gr.Markdown()
+                table_base = gr.Dataframe(interactive=False, wrap=True,
+                                          datatype=DTYPES)
                 gr.Markdown(NOTE_METRIQUES, elem_classes="fb-note")
 
                 entrees = [b_sel, f_arch, f_dec, f_cont, tri]
-                sorties = [table, entete, f_arch, f_dec]
+                sorties = [table_fon, table_base, entete, titre_fon,
+                           titre_base, f_arch, f_dec]
                 for widget in (b_sel, tri, f_arch, f_dec, f_cont):
                     widget.change(build_table, entrees, sorties)
                 rafraichir.click(lambda: _cache.clear(), None, None).then(
@@ -378,9 +416,16 @@ def build_ui() -> gr.Blocks:
                 s_note = gr.Textbox(label="Note (facultatif)", lines=2,
                                     placeholder="Base, données d'entraînement…")
                 s_bench = gr.Dropdown(choix, value=defaut, label="Corpus")
+                s_fon = gr.Checkbox(
+                    label="Ce modèle a été entraîné ou affiné sur du fongbe",
+                    info="Décochez pour un modèle générique ou multilingue : "
+                         "il ira dans la section « Modèles de base ».",
+                    value=True)
                 s_out = gr.Markdown()
                 gr.Button("Soumettre", variant="primary").click(
-                    submit, [s_model, s_user, s_contact, s_note, s_bench], s_out)
+                    submit,
+                    [s_model, s_user, s_contact, s_note, s_bench, s_fon],
+                    s_out)
 
             with gr.Tab("À propos"):
                 gr.Markdown(A_PROPOS, elem_classes="fb-note")
