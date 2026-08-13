@@ -482,8 +482,70 @@ flattering and false picture of what fine-tuning guarantees.
 
 ### Reproducing
 
-The training code lives in the project repository (`finetune/train_ctc.py`),
-and the scoring code is `fonbench_eval.py`, published in this Space.
+`train_ctc.py` is published in the **Files** tab of this Space, under
+`repro/`, together with the evaluation script and the scoring code. See the
+**Reproduce** tab.
+"""
+
+
+REPRODUIRE = """
+## Reproduce every number
+
+A leaderboard nobody can check is just a poster. Everything needed to
+recompute any row is published in the **Files** tab of this Space, under
+`repro/` — no server of ours involved, no key, no hidden step.
+
+| File | What it is |
+|---|---|
+| `repro/fonbench_eval.py` | The scoring code: normalisation, WER/CER/MER/WIL, tone stripping, WER_ton, T-WER. The whole definition of every metric. Runs its own self-tests. |
+| `repro/evaluate.py` | Standalone evaluation. Loads a model from the Hub, transcribes a corpus, prints the metrics as JSON. |
+| `repro/train_ctc.py` | The fine-tuning script that produced the `fonbench/*` models. |
+| `repro/README.md` | Full instructions and reference values. |
+
+```
+pip install torch transformers "datasets>=3" av jiwer huggingface_hub
+python evaluate.py --model chrisjay/fonxlsr --dataset alaleye/fon --split test
+```
+
+### Checking a row of this leaderboard
+
+The main test set is private — a test set that circulates stops being a
+test set. It is not secret: request access to `JMLdata/fon-test-v1` and you
+can recompute any row yourself.
+
+```
+export HF_TOKEN=hf_...
+python evaluate.py --model chrisjay/fonxlsr \
+  --dataset JMLdata/fon-test-v1 --split test \
+  --revision b1c2db22604e76763cd850c2b473e80bd84b4059 --batch 16
+```
+
+On an L4 this returns, for `chrisjay/fonxlsr`:
+
+| Metric | Leaderboard | `evaluate.py` |
+|---|---|---|
+| WER_seg | 0.6932 | **0.6932** |
+| WER_ton | 0.4568 | **0.4568** |
+| T-WER | 1.6068 | **1.6068** |
+| WER | 0.8730 | 0.8729 |
+| CER | 0.4214 | 0.4215 |
+
+### Why some figures differ in the fourth decimal
+
+CTC inference pads every utterance in a batch to the longest one, and that
+padding shifts a handful of output tokens. Measured on `chrisjay/fonxlsr`,
+same corpus revision: WER_seg is 0.6930 at `--batch 4`, 0.6932 at `--batch
+16` and 0.6932 at `--batch 32`. **Expect agreement within ±0.0002, not
+bit-identity.** A larger gap means something real
+differs — check the corpus revision, the model revision and the batch size
+first. We would rather document this than quietly round the published
+figures to three decimals.
+
+RTFx is a hardware measurement and only reproduces on the same GPU; the
+hardware is recorded with every score.
+
+If you get a materially different number, tell us. That is the point of
+publishing this.
 """
 
 
@@ -642,6 +704,9 @@ def build_ui() -> gr.Blocks:
 
             with gr.Tab("Fine-tuning"):
                 gr.Markdown(FINE_TUNING, elem_classes="fb-note")
+
+            with gr.Tab("Reproduce"):
+                gr.Markdown(REPRODUIRE, elem_classes="fb-note")
 
             with gr.Tab("About"):
                 gr.Markdown(A_PROPOS, elem_classes="fb-note")
