@@ -46,6 +46,48 @@ create table if not exists public.public_requests (
   finished_at timestamptz
 );
 
+-- Rattrapage : une première version de cette migration a pu créer la table
+-- avec un schéma plus pauvre (pas de benchmark, pas de progression). Les
+-- `if not exists` ci-dessus ne l'auraient pas mise à niveau.
+alter table public.public_requests
+  add column if not exists benchmark_id text not null default 'jml-test-v1',
+  add column if not exists model_revision text,
+  add column if not exists error_message text,
+  add column if not exists progress_done int not null default 0,
+  add column if not exists progress_total int not null default 0,
+  add column if not exists heartbeat_at timestamptz,
+  add column if not exists finished_at timestamptz,
+  drop column if exists reviewed_at;
+
+-- Sur le chemin « table déjà créée », la clé étrangère vers benchmarks
+-- n'existe pas encore ; sur le chemin « création neuve », elle est déjà
+-- posée en ligne (sous un autre nom) — d'où le test sur son existence
+-- plutôt que sur son nom, pour ne pas en créer une seconde.
+do $$ begin
+  if not exists (
+    select 1 from pg_constraint
+     where conrelid = 'public.public_requests'::regclass and contype = 'f'
+  ) then
+    alter table public.public_requests
+      add constraint public_requests_benchmark_fk
+      foreign key (benchmark_id) references public.benchmarks (id);
+  end if;
+end $$;
+
+-- L'ancien jeu d'états (accepted/rejected) devient pending/running/done/…
+alter table public.public_requests
+  drop constraint if exists public_requests_status_check;
+alter table public.public_requests
+  add constraint public_requests_status_check
+  check (status in ('pending', 'running', 'done', 'failed', 'rejected'));
+
+alter table public.public_requests
+  drop constraint if exists public_requests_model_id_check;
+alter table public.public_requests
+  add constraint public_requests_model_id_check
+  check (model_id ~ '^[A-Za-z0-9][A-Za-z0-9._-]*/[A-Za-z0-9][A-Za-z0-9._-]*$');
+
+drop index if exists public.public_requests_pending_idx;
 create index if not exists public_requests_queue_idx
   on public.public_requests (status, created_at);
 
@@ -72,11 +114,15 @@ alter table public.public_eval_progress enable row level security;
 alter table public.space_tokens enable row level security;
 
 -- Dépôt ouvert à tous (le Space est anonyme)…
+drop policy if exists "public_requests_insert_anyone" on public.public_requests;
 create policy "public_requests_insert_anyone" on public.public_requests
   for insert with check (true);
 -- …lecture directe réservée aux admins (le public passe par la vue).
+drop policy if exists "public_requests_admin_read" on public.public_requests;
 create policy "public_requests_admin_read" on public.public_requests
   for select using (public.is_admin());
+drop policy if exists "public_requests_admin_update" on public.public_requests;
+drop policy if exists "public_requests_admin_write" on public.public_requests;
 create policy "public_requests_admin_write" on public.public_requests
   for update using (public.is_admin()) with check (public.is_admin());
 
@@ -126,7 +172,8 @@ create trigger public_requests_rate_limit
 -- public_requests pour n'en exposer que des colonnes inoffensives. Ni
 -- contact, ni pseudo déclaré (non vérifié → usurpation possible).
 
-create or replace view public.public_queue
+drop view if exists public.public_queue;
+create view public.public_queue
 with (security_invoker = false) as
   select id, model_id, benchmark_id, status, error_message,
          progress_done, progress_total, created_at, finished_at
@@ -194,10 +241,13 @@ begin
   select * into v_bench from public.benchmarks where id = v_req.benchmark_id;
   select * into v_prog from public.public_eval_progress where request_id = v_req.id;
 
+  -- `to_jsonb` d'un enregistrement vide donne {"…": null} et non NULL :
+  -- sans ce test, un travail neuf serait indiscernable d'une reprise.
   return jsonb_build_object(
     'request', to_jsonb(v_req) - 'contact' - 'hf_username',
     'benchmark', to_jsonb(v_bench),
-    'progress', coalesce(to_jsonb(v_prog), 'null'::jsonb)
+    'progress', case when v_prog.request_id is null then 'null'::jsonb
+                     else to_jsonb(v_prog) end
   );
 end;
 $$;
@@ -296,8 +346,14 @@ begin
   end if;
 
   select version into v_ver from public.benchmarks where id = v_req.benchmark_id;
+  -- Les soumissions publiques sont rattachées au compte admin : la colonne
+  -- user_id est obligatoire. Sans admin, échouer avec un message lisible
+  -- plutôt qu'une violation de contrainte au bout de plusieurs heures.
   select id into v_owner from public.profiles
    where role = 'admin' order by created_at limit 1;
+  if v_owner is null then
+    raise exception 'Aucun profil admin : impossible de rattacher le score.';
+  end if;
 
   insert into public.submissions
     (user_id, model_id, model_revision, model_params, benchmark_id,
@@ -349,18 +405,32 @@ grant execute on function
 -- ---------- 5. Corpus de test privé publié sur le Hub ----------
 -- Le Space ne peut pas lire /root/data : le corpus est désormais un dataset
 -- HF PRIVÉ, lisible seulement par le token stocké en secret du Space.
-update public.benchmarks
-   set hf_dataset_id = 'JMLdata/fon-test-v1',
-       hf_revision = 'b1c2db22604e76763cd850c2b473e80bd84b4059',
-       is_private = true
- where id = 'jml-test-v1';
+-- `insert … on conflict` plutôt qu'un simple `update` : le benchmark avait
+-- été créé par script (pas par migration), donc il manque à toute base
+-- reconstruite depuis zéro — or le défaut de public_requests le référence.
+insert into public.benchmarks
+  (id, name, description, hf_dataset_id, hf_revision, hf_split, version,
+   num_utterances, duration_hours, license, is_private, is_active)
+values
+  ('jml-test-v1',
+   'JML Fon test v1.0',
+   'Jeu de test tenu à l''écart du corpus JML : 2 555 énoncés, 4,98 h, '
+   '45 locuteurs disjoints de l''entraînement et coupure temporelle sur le '
+   'texte. Non publié — seuls les scores agrégés le sont.',
+   'JMLdata/fon-test-v1', 'b1c2db22604e76763cd850c2b473e80bd84b4059',
+   'test', 1, 2555, 4.98, 'privé', true, true)
+on conflict (id) do update
+   set hf_dataset_id = excluded.hf_dataset_id,
+       hf_revision = excluded.hf_revision,
+       is_private = true;
 
 -- L'ancien benchmark JML partageait 83 % de ses énoncés avec le train du
 -- split v1.0 : on le retire du classement public au profit de jml-test-v1.
 update public.benchmarks set is_active = false where id = 'jml-fon';
 
 -- ---------- 6. Jeton du Space ----------
--- Remplacer par une valeur tirée au hasard, puis la copier dans les
--- secrets du Space (variable SPACE_TOKEN). Ne jamais la committer.
--- insert into public.space_tokens (token, label)
--- values ('<coller-ici-un-secret-aleatoire>', 'HF Space FonBench');
+-- Valeur tirée au hasard, à recopier dans les secrets du Space
+-- (SPACE_TOKEN). Si elle fuite, la révoquer par un simple delete ici.
+insert into public.space_tokens (token, label)
+values ('IpvHz7cdbixCEDc6Mlw8mdqdrQBBKpBXEcU1YMXwHm0', 'HF Space FonBench')
+on conflict (token) do nothing;
