@@ -79,13 +79,27 @@ def params_txt(n) -> str:
     return f"{n / 1e9:.1f} Md".replace(".", ",") if n >= 1e9 else f"{n / 1e6:.0f} M"
 
 
+def train_txt(r: dict) -> str:
+    """Corpus d'entraînement déclaré, avec le volume quand il est connu.
+
+    Seuls nos propres modèles ont un volume : les auteurs tiers déclarent
+    leur corpus sur le Hub, presque jamais le nombre d'heures.
+    """
+    data = r.get("train_data")
+    if not data:
+        return "non déclaré"
+    heures = r.get("train_hours")
+    return f"{data} · {float(heures):g} h" if heures else data
+
+
 def build_table(benchmark_id: str, archs: list[str], decoders: list[str],
                 hide_contaminated: bool, sort_by: str):
     try:
         rows = get_results(benchmark_id)
     except Exception as exc:  # noqa: BLE001
         return (pd.DataFrame({"Erreur": [f"Base injoignable : {exc}"]}),
-                pd.DataFrame(), "", "", "", gr.update(), gr.update())
+                pd.DataFrame(), pd.DataFrame(), "", "", "", "",
+                gr.update(), gr.update())
 
     all_archs = sorted({r["architecture"] for r in rows if r.get("architecture")})
     all_decs = sorted({r["decoder_type"] for r in rows if r.get("decoder_type")})
@@ -133,20 +147,22 @@ def build_table(benchmark_id: str, archs: list[str], decoders: list[str],
                 "WIL": pct(r.get("wil")),
                 "RTFx": "—" if not r.get("rtfx") else f"{float(r['rtfx']):.1f}×",
                 "Taille": params_txt(r.get("model_params")),
+                "Entraîné sur": train_txt(r),
                 "Architecture": r.get("architecture") or "—",
                 "Décodage": r.get("decoder_type") or "—",
             })
         return pd.DataFrame(data)
 
     # Tant que la migration `model_kind` n'a pas été jouée, la colonne est
-    # absente : mieux vaut un classement unique qu'une section « fongbe »
-    # vide donnant l'impression que le site est cassé.
+    # absente : mieux vaut un classement unique que trois sections dont deux
+    # vides, qui donneraient l'impression que le site est cassé.
     classe = any("model_kind" in r for r in rows)
     if classe:
-        fongbe = [r for r in sel if r.get("model_kind") == "fongbe"]
-        base = [r for r in sel if r.get("model_kind") != "fongbe"]
+        base = [r for r in sel if r.get("model_kind") == "base"]
+        maison = [r for r in sel if r.get("model_kind") == "maison"]
+        tiers = [r for r in sel if r.get("model_kind") == "tiers"]
     else:
-        fongbe, base = sel, []
+        base, maison, tiers = sel, [], []
 
     bench = next((b for b in get_benchmarks() if b["id"] == benchmark_id), {})
     entete = (
@@ -158,18 +174,26 @@ def build_table(benchmark_id: str, archs: list[str], decoders: list[str],
         + f"  ·  classement par **{'T-WER' if tonal else 'WER_seg'}**"
         + f"  ·  {len(sel)} modèle(s) affiché(s) sur {len(rows)}"
     )
-    t_fon = (
-        f"### 🎯 Modèles fongbe — {len(fongbe)}\n"
-        "Entraînés ou affinés sur du fongbe. C'est le classement de référence."
-    ) if classe else "### Classement"
     t_base = (
-        f"### 🌍 Modèles de base — {len(base)}\n"
-        "Modèles génériques, multilingues ou d'une autre langue, évalués tels "
-        "quels. Leurs scores élevés ne mesurent pas une faiblesse mais une "
-        "absence : ils n'ont jamais vu de fongbe. Ils servent de point de "
-        "départ, pour mesurer ce que le fine-tuning apporte."
+        f"### 🌍 1. Modèles de base — {len(base)}\n"
+        "Modèles génériques ou multilingues, évalués tels quels. Leurs scores "
+        "élevés ne traduisent pas une faiblesse mais une absence : ils n'ont "
+        "jamais vu de fongbe. C'est le point de départ."
+    ) if classe else "### Classement"
+    t_maison = (
+        f"### 🔧 2. Affinés par FonBench — {len(maison)}\n"
+        "Mêmes bases, affinées sur 30 h du corpus JML. La comparaison avec la "
+        "section précédente mesure directement l'apport du fine-tuning."
     ) if classe else ""
-    return (tableau(fongbe), tableau(base), entete, t_fon, t_base,
+    t_tiers = (
+        f"### 👥 3. Affinés par la communauté — {len(tiers)}\n"
+        "Modèles fongbe publiés par d'autres équipes, sur **des données "
+        "différentes** — voir la colonne *Entraîné sur*. Ils sont comparables "
+        "parce qu'ils passent le même test, pas parce qu'ils ont appris la "
+        "même chose."
+    ) if classe else ""
+    return (tableau(base), tableau(maison), tableau(tiers), entete,
+            t_base, t_maison, t_tiers,
             gr.update(choices=all_archs), gr.update(choices=all_decs))
 
 
@@ -239,7 +263,8 @@ def build_queue():
 # --- soumission ---------------------------------------------------------
 
 def submit(model_id: str, hf_username: str, contact: str, note: str,
-           benchmark_id: str, fongbe: bool):
+           benchmark_id: str, fongbe: bool, train_data: str = "",
+           train_hours=None):
     model_id = (model_id or "").strip()
     if "/" not in model_id or len(model_id.split("/")) != 2 or \
             not all(model_id.split("/")):
@@ -247,12 +272,16 @@ def submit(model_id: str, hf_username: str, contact: str, note: str,
                 "L'identifiant doit être de la forme `organisation/nom`, "
                 "tel qu'il apparaît dans l'URL du modèle sur Hugging Face.")
 
+    # Une soumission publique vient forcément d'un tiers : la section
+    # « affinés par FonBench » n'est renseignée que par nous.
     payload = {"model_id": model_id, "benchmark_id": benchmark_id,
-               "model_kind": "fongbe" if fongbe else "base"}
+               "model_kind": "tiers" if fongbe else "base"}
     for champ, valeur in (("hf_username", hf_username), ("contact", contact),
-                          ("note", note)):
+                          ("note", note), ("train_data", train_data)):
         if (valeur or "").strip():
             payload[champ] = valeur.strip()
+    if train_hours:
+        payload["train_hours"] = float(train_hours)
 
     try:
         r = requests.post(
@@ -364,23 +393,28 @@ def build_ui() -> gr.Blocks:
                                          scale=2)
                     rafraichir = gr.Button("Rafraîchir", scale=1)
 
-                DTYPES = ["str", "markdown"] + ["str"] * 11
+                DTYPES = ["str", "markdown"] + ["str"] * 12
                 entete = gr.Markdown()
 
-                # Deux sections séparées plutôt qu'un classement unique :
-                # un modèle multilingue jamais exposé au fongbe et un modèle
-                # affiné dessus ne répondent pas à la même question.
-                titre_fon = gr.Markdown()
-                table_fon = gr.Dataframe(interactive=False, wrap=True,
-                                         datatype=DTYPES)
+                # Trois sections dans l'ordre du récit : d'où l'on part, ce
+                # que le fine-tuning apporte, ce que fait la communauté. Un
+                # classement unique laissait croire à une compétition entre
+                # choses de natures différentes.
                 titre_base = gr.Markdown()
                 table_base = gr.Dataframe(interactive=False, wrap=True,
                                           datatype=DTYPES)
+                titre_maison = gr.Markdown()
+                table_maison = gr.Dataframe(interactive=False, wrap=True,
+                                            datatype=DTYPES)
+                titre_tiers = gr.Markdown()
+                table_tiers = gr.Dataframe(interactive=False, wrap=True,
+                                           datatype=DTYPES)
                 gr.Markdown(NOTE_METRIQUES, elem_classes="fb-note")
 
                 entrees = [b_sel, f_arch, f_dec, f_cont, tri]
-                sorties = [table_fon, table_base, entete, titre_fon,
-                           titre_base, f_arch, f_dec]
+                sorties = [table_base, table_maison, table_tiers, entete,
+                           titre_base, titre_maison, titre_tiers,
+                           f_arch, f_dec]
                 for widget in (b_sel, tri, f_arch, f_dec, f_cont):
                     widget.change(build_table, entrees, sorties)
                 rafraichir.click(lambda: _cache.clear(), None, None).then(
@@ -416,6 +450,14 @@ def build_ui() -> gr.Blocks:
                 s_note = gr.Textbox(label="Note (facultatif)", lines=2,
                                     placeholder="Base, données d'entraînement…")
                 s_bench = gr.Dropdown(choix, value=defaut, label="Corpus")
+                with gr.Row():
+                    s_train = gr.Textbox(
+                        label="Corpus d'entraînement (facultatif)",
+                        placeholder="ALFFA, Zenodo, corpus privé…",
+                        info="Affiché au classement : c'est ce qui permet de "
+                             "comparer honnêtement deux modèles.")
+                    s_hours = gr.Number(label="Heures d'entraînement "
+                                              "(facultatif)", value=None)
                 s_fon = gr.Checkbox(
                     label="Ce modèle a été entraîné ou affiné sur du fongbe",
                     info="Décochez pour un modèle générique ou multilingue : "
@@ -424,7 +466,8 @@ def build_ui() -> gr.Blocks:
                 s_out = gr.Markdown()
                 gr.Button("Soumettre", variant="primary").click(
                     submit,
-                    [s_model, s_user, s_contact, s_note, s_bench, s_fon],
+                    [s_model, s_user, s_contact, s_note, s_bench, s_fon,
+                     s_train, s_hours],
                     s_out)
 
             with gr.Tab("À propos"):
