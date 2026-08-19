@@ -38,7 +38,8 @@ update public.results set train_data = 'FLEURS-102, no Fon'
 update public.results set train_data = 'Omnilingual ASR corpus'
  where model_id = 'facebook/omniASR-CTC-1B';
 update public.results set train_data = '99 languages, no Fon'
- where model_id in ('openai/whisper-large-v3', 'openai/whisper-large-v3-turbo');
+ where model_id in ('openai/whisper-large-v3', 'openai/whisper-large-v3-turbo',
+                    'openai/whisper-small');
 update public.results set train_data = 'Granary, 25 European languages'
  where model_id = 'nvidia/parakeet-tdt-0.6b-v3';
 
