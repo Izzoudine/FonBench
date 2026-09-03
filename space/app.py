@@ -202,7 +202,7 @@ def lien(model_id: str | None) -> str:
     return f"[{model_id}](https://huggingface.co/{model_id})"
 
 
-COLONNES = ["#", "Model", "Type", "T-WER", "WER_seg", "WER_ton", "WER", "CER",
+COLONNES = ["#", "Model", "Type", "WER", "CER", "WER_seg", "WER_ton", "T-WER",
             "MER", "WIL", "RTFx", "Size", "Base model", "Trained on",
             "Architecture", "Decoder"]
 # Seules « Model » (1) et « Base model » (12) portent des liens.
@@ -254,11 +254,11 @@ def build_table(benchmark_id: str, vue: str, archs: list[str],
             "#": f"{i} {medaille}".strip(),
             "Model": nom,
             "Type": TYPES[categorie(r)],
-            "T-WER": pct(r.get("twer")),
-            "WER_seg": pct(r.get("wer_notone")),
-            "WER_ton": pct(r.get("wer_ton")),
             "WER": pct(r.get("wer")),
             "CER": pct(r.get("cer")),
+            "WER_seg": pct(r.get("wer_notone")),
+            "WER_ton": pct(r.get("wer_ton")),
+            "T-WER": pct(r.get("twer")),
             "MER": pct(r.get("mer")),
             "WIL": pct(r.get("wil")),
             "RTFx": "—" if not r.get("rtfx") else f"{float(r['rtfx']):.1f}×",

@@ -74,8 +74,8 @@ const esc = (s) =>
 
 const COLONNES = [
   ["#", null], ["Model", null], ["Type", null],
-  ["T-WER", "twer"], ["WER_seg", "wer_notone"], ["WER_ton", "wer_ton"],
-  ["WER", "wer"], ["CER", "cer"], ["MER", "mer"], ["WIL", "wil"],
+  ["WER", "wer"], ["CER", "cer"], ["WER_seg", "wer_notone"],
+  ["WER_ton", "wer_ton"], ["T-WER", "twer"], ["MER", "mer"], ["WIL", "wil"],
   ["RTFx", "rtfx"], ["Size", "model_params"],
   ["Base model", null], ["Trained on", null],
   ["Architecture", null], ["Decoder", null],
@@ -134,9 +134,9 @@ function dessinerClassement() {
     return `<tr>
       <td class="num">${i + 1} ${medaille[i + 1] || ""}</td>
       <td>${nom}</td><td>${TYPES[categorie(r)]}</td>
-      <td class="num">${pct(r.twer)}</td><td class="num">${pct(r.wer_notone)}</td>
-      <td class="num">${pct(r.wer_ton)}</td><td class="num">${pct(r.wer)}</td>
-      <td class="num">${pct(r.cer)}</td><td class="num">${pct(r.mer)}</td>
+      <td class="num">${pct(r.wer)}</td><td class="num">${pct(r.cer)}</td>
+      <td class="num">${pct(r.wer_notone)}</td><td class="num">${pct(r.wer_ton)}</td>
+      <td class="num">${pct(r.twer)}</td><td class="num">${pct(r.mer)}</td>
       <td class="num">${pct(r.wil)}</td>
       <td class="num">${r.rtfx ? (+r.rtfx).toFixed(1) + "×" : "—"}</td>
       <td class="num">${taille(r.model_params)}</td>
