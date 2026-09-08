@@ -209,8 +209,22 @@ COLONNES = ["#", "Model", "Type", "WER", "CER", "WER_seg", "WER_ton", "T-WER",
 DTYPES = (["str", "markdown"] + ["str"] * 10 + ["markdown"] + ["str"] * 3)
 
 
+def avec_kenlm(r: dict) -> bool:
+    """Cette ligne a-t-elle été produite avec fusion d'un n-gram kenlm ?
+
+    La variante est marquée dans la révision (« <sha>:kenlm-a0.6-b100 »)
+    plutôt que par une colonne dédiée : c'est déjà l'identité exacte de la
+    configuration évaluée, et ça évite une migration de schéma.
+    """
+    return ":kenlm" in (r.get("model_revision") or "")
+
+
+LM_VUES = {"All decoding": None, "kenlm LM": True, "No LM": False}
+
+
 def build_table(benchmark_id: str, vue: str, archs: list[str],
-                decoders: list[str], hide_contaminated: bool, sort_by: str):
+                decoders: list[str], hide_contaminated: bool, sort_by: str,
+                lm: str = "All decoding"):
     try:
         rows = get_results(benchmark_id)
     except Exception as exc:  # noqa: BLE001
@@ -228,6 +242,9 @@ def build_table(benchmark_id: str, vue: str, archs: list[str],
         sel = [r for r in sel if r.get("architecture") in archs]
     if decoders:
         sel = [r for r in sel if r.get("decoder_type") in decoders]
+    vise_lm = LM_VUES.get(lm)
+    if vise_lm is not None:
+        sel = [r for r in sel if avec_kenlm(r) is vise_lm]
     if hide_contaminated:
         sel = [r for r in sel if not r.get("contamination_flag")]
 
@@ -266,7 +283,10 @@ def build_table(benchmark_id: str, vue: str, archs: list[str],
             "Base model": lien(r.get("base_model")),
             "Trained on": train_txt(r),
             "Architecture": r.get("architecture") or "—",
-            "Decoder": r.get("decoder_type") or "—",
+            # Le décodeur seul ne dirait pas qu'un LM externe est branché :
+            # deux lignes « ctc » peuvent être deux systèmes différents.
+            "Decoder": ((r.get("decoder_type") or "—")
+                        + (" + kenlm" if avec_kenlm(r) else "")),
         })
 
     bench = next((b for b in get_benchmarks() if b["id"] == benchmark_id), {})
@@ -638,7 +658,10 @@ def build_ui() -> gr.Blocks:
                     with gr.Row(elem_classes="fb-row2"):
                         f_type = gr.Radio(list(VUES), value="All models",
                                           show_label=False, container=False,
-                                          elem_classes="fb-views", scale=8)
+                                          elem_classes="fb-views", scale=6)
+                        f_lm = gr.Radio(list(LM_VUES), value="All decoding",
+                                        show_label=False, container=False,
+                                        elem_classes="fb-views", scale=3)
                         f_cont = gr.Checkbox(label="Hide contaminated",
                                              container=False, scale=2)
                         rafraichir = gr.Button("Refresh", size="sm", scale=1)
@@ -649,9 +672,9 @@ def build_ui() -> gr.Blocks:
                                      datatype=DTYPES, elem_classes="fb-table")
                 gr.Markdown(NOTE_METRIQUES, elem_classes="fb-note")
 
-                entrees = [b_sel, f_type, f_arch, f_dec, f_cont, tri]
+                entrees = [b_sel, f_type, f_arch, f_dec, f_cont, tri, f_lm]
                 sorties = [table, meta, legende, f_arch, f_dec]
-                for widget in (b_sel, tri, f_type, f_arch, f_dec, f_cont):
+                for widget in (b_sel, tri, f_type, f_arch, f_dec, f_cont, f_lm):
                     widget.change(build_table, entrees, sorties)
                 rafraichir.click(lambda: _cache.clear(), None, None).then(
                     build_table, entrees, sorties)

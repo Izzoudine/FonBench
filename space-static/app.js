@@ -25,12 +25,23 @@ const VUES = [
   ["🌍 General-purpose", ["base"]],
 ];
 
+// Décodage avec ou sans n-gram externe. La variante est marquée dans la
+// révision (« <sha>:kenlm-a0.6-b100 ») : c'est déjà l'identité exacte de la
+// configuration évaluée, pas besoin d'une colonne dédiée.
+const LM_VUES = [
+  ["All decoding", null],
+  ["kenlm LM", true],
+  ["No LM", false],
+];
+
+const avecKenlm = (r) => (r.model_revision || "").includes(":kenlm");
+
 const ONGLETS = [
   ["leaderboard", "Leaderboard"], ["queue", "Queue"],
   ["submit", "Submit a model"], ["finetuning", "Fine-tuning"], ["about", "About"],
 ];
 
-let etat = { vue: 0, benchmarks: [], resultats: [], tri: null, sens: 1 };
+let etat = { vue: 0, lm: 0, benchmarks: [], resultats: [], tri: null, sens: 1 };
 
 /* --- accès aux données ------------------------------------------------ */
 
@@ -107,6 +118,8 @@ function dessinerClassement() {
   const d = document.getElementById("dec").value;
   if (a) sel = sel.filter((r) => r.architecture === a);
   if (d) sel = sel.filter((r) => r.decoder_type === d);
+  const viseLm = LM_VUES[etat.lm][1];
+  if (viseLm !== null) sel = sel.filter((r) => avecKenlm(r) === viseLm);
   if (document.getElementById("contam").checked)
     sel = sel.filter((r) => !r.contamination_flag);
 
@@ -142,7 +155,8 @@ function dessinerClassement() {
       <td class="num">${taille(r.model_params)}</td>
       <td>${lienModele(r.base_model, null)}</td>
       <td>${esc(entraineSur(r))}</td>
-      <td>${esc(r.architecture || "—")}</td><td>${esc(r.decoder_type || "—")}</td>
+      <td>${esc(r.architecture || "—")}</td><td>${esc((r.decoder_type || "—") +
+        (avecKenlm(r) ? " + kenlm" : ""))}</td>
     </tr>`;
   }).join("");
 
@@ -429,6 +443,17 @@ async function demarrer() {
     b.onclick = () => {
       etat.vue = +b.dataset.vue;
       document.querySelectorAll("#views button").forEach((x) =>
+        x.setAttribute("aria-pressed", x === b));
+      dessinerClassement();
+    };
+  });
+
+  document.getElementById("lmviews").innerHTML = LM_VUES.map(([t], i) =>
+    `<button data-lm="${i}" aria-pressed="${i === 0}">${t}</button>`).join("");
+  document.querySelectorAll("#lmviews button").forEach((b) => {
+    b.onclick = () => {
+      etat.lm = +b.dataset.lm;
+      document.querySelectorAll("#lmviews button").forEach((x) =>
         x.setAttribute("aria-pressed", x === b));
       dessinerClassement();
     };

@@ -59,9 +59,14 @@ def main():
         print(f"= déjà publié : {mid} @ {rev}")
         return
 
+    # On hérite aussi d'architecture/decoder_type/model_params : sans eux la
+    # ligne kenlm échapperait aux filtres Architecture et Decoder du
+    # classement, et sa colonne Decoder afficherait « — + kenlm ».
     origine = req(f"results?model_id=eq.{urllib.parse.quote(mid)}"
-                 f"&benchmark_id=eq.jml-test-v1&select=base_model,train_data,"
-                 f"train_hours,model_kind&limit=1")
+                 f"&benchmark_id=eq.jml-test-v1&model_revision=eq."
+                 f"{urllib.parse.quote(d['model_revision'])}"
+                 f"&select=base_model,train_data,train_hours,model_kind,"
+                 f"architecture,decoder_type,model_params&limit=1")
     heritage = origine[0] if origine else {}
 
     admin = req("profiles?role=eq.admin&select=id&order=created_at&limit=1")[0]["id"]
@@ -93,6 +98,9 @@ def main():
         "base_model": heritage.get("base_model"),
         "train_data": heritage.get("train_data"),
         "train_hours": heritage.get("train_hours"),
+        "architecture": heritage.get("architecture"),
+        "decoder_type": heritage.get("decoder_type"),
+        "model_params": heritage.get("model_params"),
         "gpu_name": "NVIDIA L4",
     }, "POST")
     ok = not (isinstance(res, dict) and "_err" in res)
