@@ -78,7 +78,8 @@ def main() -> None:
            f"-- Test v2.1 : {T['enonces']} énoncés, 60 locuteurs, manifeste SHA-256 {sha}. Agrégats seulement.",
            "-- À exécuter dans : Supabase Dashboard → SQL Editor → Run (rejouable).",
            "-- ============================================================", "",
-           "alter table public.benchmarks add column if not exists accepts_submissions boolean not null default true;", ""]
+           "alter table public.benchmarks add column if not exists accepts_submissions boolean not null default true;",
+           "alter table public.benchmarks add column if not exists ranking_metric text;   -- 'wer' = classement sur le WER AVEC tons", ""]
     B = {"A": ("jml-v2-1", "JML Fon v2.1 — systèmes disponibles",
                "Test privé JML v2.1 : 6 382 énoncés, 60 locuteurs jamais vus à l'entraînement, transcriptions validées par "
                "les linguistes. Systèmes JML et tous les modèles publiés couvrant le fon, évalués tels que publiés (révision "
@@ -90,11 +91,11 @@ def main() -> None:
                "(50 323 énoncés validés) : compare les architectures à budget égal, pas des modèles publiés. Soumissions fermées.")}
     for tab, (bid, nom, desc) in B.items():
         out.append("insert into public.benchmarks (id, name, description, hf_dataset_id, hf_revision, hf_split, version, "
-                   "num_utterances, duration_hours, is_private, is_active, accepts_submissions) values "
+                   "num_utterances, duration_hours, is_private, is_active, accepts_submissions, ranking_metric) values "
                    f"({q(bid)}, {q(nom)}, {q(desc)}, 'JMLdata/fon-dataset-raw', {q('split-v2.1:' + sha[:16])}, 'test', 1, "
-                   f"{T['enonces']}, 13.97, true, true, false)\n  on conflict (id) do update set name = excluded.name, "
+                   f"{T['enonces']}, 13.97, true, true, false, 'wer')\n  on conflict (id) do update set name = excluded.name, "
                    "description = excluded.description, num_utterances = excluded.num_utterances, "
-                   "accepts_submissions = false;")
+                   "accepts_submissions = false, ranking_metric = 'wer';")
     out += ["", "-- les résultats sont rattachés au premier compte administrateur du site",
             "do $$", "declare adm uuid := (select id from public.profiles where role = 'admin' order by created_at limit 1);",
             "begin", "  if adm is null then raise exception 'aucun profil administrateur : se connecter une fois au site d''abord'; end if;"]

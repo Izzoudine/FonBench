@@ -29,6 +29,7 @@ export type Benchmark = {
   is_active: boolean;
   is_private: boolean;
   accepts_submissions?: boolean;   // false : résultats importés (benchmarks JML v2.1), soumissions fermées
+  ranking_metric?: string | null;  // 'wer' : classement sur le WER avec tons (benchmarks JML v2.1) ; sinon T-WER/WER_seg
   sample_size: number | null;
   sample_seed: number | null;
 };

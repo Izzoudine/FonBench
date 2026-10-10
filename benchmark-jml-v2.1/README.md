@@ -13,11 +13,12 @@ Ce dossier ajoute au site FonBench **deux nouveaux benchmarks, avec tous leurs r
 1. **Base de données** — Supabase → *SQL Editor* → coller et exécuter
    `supabase/migrations/20261010200000_jml_v2_1.sql`. Prérequis : être déjà connecté une fois au site avec le compte
    administrateur (les résultats sont rattachés au premier profil `admin`). La migration est **rejouable** (identifiants
-   déterministes, `on conflict`). Elle ajoute la colonne `benchmarks.accepts_submissions` et crée les deux benchmarks
-   avec `accepts_submissions = false`.
+   déterministes, `on conflict`). Elle ajoute les colonnes `benchmarks.accepts_submissions` et `benchmarks.ranking_metric`, et crée les deux
+   benchmarks avec `accepts_submissions = false` et `ranking_metric = 'wer'`.
 2. **Site** — redéployer `web/` comme d'habitude (Vercel). Deux petites modifications de code dans cette branche :
    - `web/app/submit/page.tsx` : le formulaire ne propose que les benchmarks avec `accepts_submissions = true` ;
-   - `web/lib/types.ts` : champ `accepts_submissions` ajouté au type `Benchmark`.
+   - `web/lib/types.ts` : champs `accepts_submissions` et `ranking_metric` ajoutés au type `Benchmark` ;
+   - `web/app/page.tsx` : classement sur le WER avec tons pour les benchmarks dont `ranking_metric = 'wer'`.
 3. **Worker** — `worker/worker.py` refuse une soumission sur un benchmark fermé (garde-fou ; rien à redéployer si le worker
    n'est lancé qu'à la demande).
 4. Vérifier : la page d'accueil propose les deux benchmarks JML ; le formulaire de soumission ne les propose pas.
@@ -62,10 +63,9 @@ brutes (qui contiennent les références) restent sur Hugging Face, dépôt priv
 | `contamination_flag` | `true` pour les systèmes JML à encodeur « CPT » : leur pré-entraînement continu a utilisé de l'audio JML brut qui a pu contenir des audios du test (réserve écrite dans le rapport) |
 | `model_id`, `model_revision` | dépôt HF et révision évalués ; systèmes JML : dépôt privé `JaimeMaLangue/fon-meilleur-asr` (la révision indique le système) ; pilotes non publiés : `JML/pilote-…` |
 
-**Classement** : le site classe par `twer`, à défaut `wer_notone`, à défaut `wer`. Comme `twer` est vide ici, ces deux
-benchmarks sont classés **sans tons** ; le rapport JML classe **avec tons**. Pour aligner, on peut classer sur `wer`
-quand `twer` est vide pour ces benchmarks (une ligne dans `web/app/page.tsx`, fonction `scoreOf`) — non fait ici,
-à décider.
+**Classement** : ces deux benchmarks sont classés sur le **WER avec tons** (décision JML : `benchmarks.ranking_metric = 'wer'`,
+posé par la migration). `web/app/page.tsx` (`scoreOf`) l'applique pour ces benchmarks seulement : colonne de classement
+« WER tonal », colonne voisine « WER_seg » (sans tons). Les autres benchmarks gardent leur classement (T-WER, sinon WER_seg).
 
 **Liens** : la page d'un modèle pointe vers `https://huggingface.co/<model_id>`. Les modèles externes y sont publics (sauf 3 dépôts privés de l'organisation JML `asrDIL`, visibles des seuls membres) ; les
 systèmes JML pointent vers un dépôt privé (404 pour un visiteur sans accès) ; les pilotes n'ont pas de dépôt public.
