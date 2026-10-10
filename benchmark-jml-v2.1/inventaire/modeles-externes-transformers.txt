@@ -1,0 +1,48 @@
+# D-BENCH-2 — modèles externes chargeables par `transformers` (inventaire du 09/10) ; les autres formats (SpeechBrain,
+# NeMo/Conformer, ONNX, GGUF, omniASR, code GitHub) sont traités par des chemins dédiés ou consignés.
+# Multilingues annonçant le fon
+facebook/mms-1b-all
+facebook/mms-1b-l1107
+UBC-NLP/Simba-M
+UBC-NLP/Simba-H
+UBC-NLP/Simba-X
+UBC-NLP/Simba-S
+UBC-NLP/Simba-W
+# Spécialisés fon
+Professor/mms-300m-fongbe
+bivariant/Griot-ASR-W-0.8-ALL
+Qlerqly/griot-nano-1
+Qlerqly/griot-edge
+arnauld-a/griot-lora-ewe-turbo
+arnauld-a/griot-lora-ewe-turbo-dual
+arnauld-a/griot-full-ewe-turbo
+Ben50000/whisper-small-fon
+chrisjay/fonxlsr
+misterkissi/whisper-small-fongbe
+inesassia/fonbench-mms-1b-fon-ft
+inesassia/fonbench-mms-1b-fon-lora
+asrDIL/mms-fongbe-finetuned-v4
+asrDIL/fongbe-asr-v1.1.0
+asrDIL/fonglab-asr
+asrDIL/fonglab-asr-w2vbert
+asrDIL/fon-asr-lab-xlsr300m-ctc-v1
+asrDIL/fon-asr-lab-xlsr300m-ctc-v2
+Zelyanoth/wav2vec2-bert-fon
+Zelyanoth/wav2vec2-bert-fon-colab
+OctaSpace/wav2vec2-bert-fongbe
+FarmerlineML/w2v-bert-2.0_fongbe
+ghananlpcommunity/w2v-bert-2.0_fongbe_farmerline
+Kazeo57/w2v-bert-2.0_fon_colab
+billfass/fongbe_asr_model
+amaniopia/whisper-small-fon-v1
+jemima1999/whisper_fongbe_model
+jemima1999/whisper_fongbe_mode
+Paulalex/WhisperSmallFontranscript
+GbBerenger/whisper-fon
+GbBerenger/whisper-fon-fr
+JunxWinx/fon-asr-fongbe-v2
+kaith/fon_awr_asr
+johnaoga/fongbe-asr
+whettenr/asr-fon-with-diacritics
+whettenr/asr-fon-without-diacritics
+whettenr/asr-fon-with-diacritics-bpe-256

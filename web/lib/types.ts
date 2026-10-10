@@ -28,6 +28,7 @@ export type Benchmark = {
   license: string | null;
   is_active: boolean;
   is_private: boolean;
+  accepts_submissions?: boolean;   // false : résultats importés (benchmarks JML v2.1), soumissions fermées
   sample_size: number | null;
   sample_seed: number | null;
 };

@@ -1,0 +1,81 @@
+# Benchmark JML Fon v2.1 — à déployer sur le site FonBench (10/10/2026)
+
+Ce dossier ajoute au site FonBench **deux nouveaux benchmarks, avec tous leurs résultats déjà calculés**. Il n'y a
+**rien à réévaluer** : il suffit d'exécuter une migration SQL et de redéployer le site.
+
+| Benchmark (id) | Contenu | Lignes |
+|---|---|---|
+| `jml-v2-1` — *JML Fon v2.1, systèmes disponibles* | Systèmes JML + **tous les modèles publiés couvrant le fon** évalués tels que publiés, en acoustique seule et avec KenLM | voir `resultats/tableaux.md`, tableau A |
+| `jml-v2-1-architectures` — *architectures à données égales* | ~40 architectures affinées 5 000 pas sur le même train v2.1 | tableau B |
+
+## 1. Déployer (≈ 5 minutes, aucune évaluation)
+
+1. **Base de données** — Supabase → *SQL Editor* → coller et exécuter
+   `supabase/migrations/20261010200000_jml_v2_1.sql`. Prérequis : être déjà connecté une fois au site avec le compte
+   administrateur (les résultats sont rattachés au premier profil `admin`). La migration est **rejouable** (identifiants
+   déterministes, `on conflict`). Elle ajoute la colonne `benchmarks.accepts_submissions` et crée les deux benchmarks
+   avec `accepts_submissions = false`.
+2. **Site** — redéployer `web/` comme d'habitude (Vercel). Deux petites modifications de code dans cette branche :
+   - `web/app/submit/page.tsx` : le formulaire ne propose que les benchmarks avec `accepts_submissions = true` ;
+   - `web/lib/types.ts` : champ `accepts_submissions` ajouté au type `Benchmark`.
+3. **Worker** — `worker/worker.py` refuse une soumission sur un benchmark fermé (garde-fou ; rien à redéployer si le worker
+   n'est lancé qu'à la demande).
+4. Vérifier : la page d'accueil propose les deux benchmarks JML ; le formulaire de soumission ne les propose pas.
+
+**Pourquoi les soumissions sont fermées** : ces scores suivent le protocole JML (section 3), différent de
+`eval/fonbench_eval.py`. Un modèle évalué par le worker actuel ne serait pas comparable. Les nouveaux modèles fon sont
+évalués par JML et ajoutés en régénérant la migration (section 5).
+
+## 2. Ce que contient ce dossier
+
+| Chemin | Contenu |
+|---|---|
+| `rapport.md` | Rapport complet : question, données, protocole, systèmes, **réserves à lire avec les résultats**, tableaux en annexe |
+| `resultats/tableaux.md` | Tableaux A et B (pistes 1 et 2) : WER, WER tonal, CER, CER tonal, **IC95 par locuteur**, nom du modèle **lié à son dépôt** à la révision évaluée |
+| `resultats/tableaux.json` | Mêmes chiffres en JSON (+ SHA-256 du manifeste de test et de chaque fichier d'hypothèses) |
+| `resultats/systemes.json`, `resultats/journal-test.jsonl` | Liste des systèmes ; révision figée et notes de chargement de chaque modèle externe |
+| `inventaire/` | Inventaire des modèles couvrant le fon (Hugging Face, GitHub, littérature) avec le statut de chacun |
+| `code/` | Normalisation (`texte.py`), métriques (`metriques.py` + test), scripts d'évaluation, `bench_tableau.py`, `bench_export_fonbench.py` (génère la migration) |
+
+**Aucune donnée privée** : ni audio, ni transcription de référence, ni hypothèse ; seulement des agrégats. Les hypothèses
+brutes (qui contiennent les références) restent sur Hugging Face, dépôt privé `JaimeMaLangue/fon-meilleur-asr`, dossier
+`benchmark-v2.1/hypotheses/`.
+
+## 3. Protocole (résumé — détail dans `rapport.md`)
+
+- **Test v2.1** : 6 382 énoncés, 13,97 h, **60 locuteurs jamais vus à l'entraînement**, transcriptions validées par les
+  linguistes (statut COMPLETED). Données privées JML (non publiées).
+- Normalisation identique référence/hypothèse (`code/texte.py`) ; WER et CER **sur le corpus entier**, **avec tons** et
+  **sans tons** ; IC95 par bootstrap des locuteurs (10 000 tirages).
+- Modèles externes : **tels que publiés**, révision figée, `trust_remote_code=False`, code du dépôt jamais exécuté ;
+  décodés **une seule fois** sur le test. Un dépôt qu'on ne peut pas exécuter est listé « non évaluable » avec son motif.
+- Piste 1 = acoustique seule ; piste 2 = système complet avec KenLM appris sur le seul texte du train.
+
+## 4. Correspondance avec les colonnes du site
+
+| Colonne `results` | Valeur importée |
+|---|---|
+| `wer`, `cer` | WER / CER **avec tons** (fraction : 0,0969 = 9,69 %) |
+| `wer_notone`, `cer_notone` | WER / CER **sans tons** |
+| `wer_ton`, `twer`, `mer`, `wil`, `rtfx` | **vides** : métriques FonBench non calculées par ce protocole (rien n'est inventé) |
+| `architecture`, `decoder_type` | famille du modèle ; `ctc` / `encoder-decoder` |
+| `contamination_flag` | `true` pour les systèmes JML à encodeur « CPT » : leur pré-entraînement continu a utilisé de l'audio JML brut qui a pu contenir des audios du test (réserve écrite dans le rapport) |
+| `model_id`, `model_revision` | dépôt HF et révision évalués ; systèmes JML : dépôt privé `JaimeMaLangue/fon-meilleur-asr` (la révision indique le système) ; pilotes non publiés : `JML/pilote-…` |
+
+**Classement** : le site classe par `twer`, à défaut `wer_notone`, à défaut `wer`. Comme `twer` est vide ici, ces deux
+benchmarks sont classés **sans tons** ; le rapport JML classe **avec tons**. Pour aligner, on peut classer sur `wer`
+quand `twer` est vide pour ces benchmarks (une ligne dans `web/app/page.tsx`, fonction `scoreOf`) — non fait ici,
+à décider.
+
+**Liens** : la page d'un modèle pointe vers `https://huggingface.co/<model_id>`. Les modèles externes y sont publics (sauf 3 dépôts privés de l'organisation JML `asrDIL`, visibles des seuls membres) ; les
+systèmes JML pointent vers un dépôt privé (404 pour un visiteur sans accès) ; les pilotes n'ont pas de dépôt public.
+
+## 5. Mettre à jour les résultats (JML)
+
+Après une nouvelle évaluation (nouveau modèle fon, etc.) côté JML :
+```bash
+python code/bench_tableau.py --systemes systemes.json --manifeste split-v2.1/test.jsonl --sortie tableaux/
+python code/bench_export_fonbench.py --tableaux tableaux/tableaux.json --journal journal-test.jsonl \
+    --manifeste split-v2.1/test.jsonl --sortie supabase/migrations/20261010200000_jml_v2_1.sql
+```
+puis réexécuter la migration (rejouable : les lignes existantes sont mises à jour).
