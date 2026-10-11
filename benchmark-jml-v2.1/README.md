@@ -1,4 +1,5 @@
 # Benchmark JML Fon v2.1 — à déployer sur le site FonBench (10/10/2026, complété le 11/10/2026)
+n> **Pour déployer : suivre [`DEPLOIEMENT.md`](DEPLOIEMENT.md)** (guide pas à pas, ~15 min).
 
 Ce dossier ajoute au site FonBench **deux nouveaux benchmarks, avec tous leurs résultats déjà calculés**. Il n'y a
 **rien à réévaluer** : il suffit d'exécuter une migration SQL et de redéployer le site.
