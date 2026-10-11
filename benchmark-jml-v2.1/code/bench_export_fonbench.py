@@ -47,6 +47,8 @@ def wer_tonal(hyp_path, man):
 
 def famille(l, arch_ext):
     s = l["systeme"]
+    if s.startswith("omniASR/"):                           # cartes fairseq2 de Meta
+        return ("omniasr-llm", "encoder-decoder") if "_LLM_" in s else ("omniasr-ctc", "ctc")
     if l.get("depot") and l["depot"] in arch_ext:
         a = arch_ext[l["depot"]] or ""
         return a, ("encoder-decoder" if "whisper" in a.lower() else "ctc")
@@ -68,9 +70,9 @@ def main() -> None:
     a = ap.parse_args()
     T = json.loads(a.tableaux.read_text(encoding="utf-8"))
     man = {x["id"]: x for x in map(json.loads, a.manifeste.open(encoding="utf-8"))}
-    arch_ext = {}
+    arch_ext, rev_ext = {}, {}
     for l in a.journal.open(encoding="utf-8"):
-        r = json.loads(l); arch_ext[r["modele"]] = r.get("architecture")
+        r = json.loads(l); arch_ext[r["modele"]] = r.get("architecture"); rev_ext[r["modele"]] = r.get("revision")
     sha = T["sha256_manifeste"]
     out = ["-- ============================================================",
            "-- FonBench — benchmark JML v2.1 (protocole du chantier « meilleur ASR fon », 10/10/2026)",
@@ -104,7 +106,9 @@ def main() -> None:
         if l.get("statut") != "OK":
             continue
         bid = B[l["tableau"]][0]
-        if l.get("depot"):
+        if l.get("url") and not l.get("depot"):            # externe hors Hugging Face (cartes omniASR) : révision du journal
+            mid, rev = l["systeme"], rev_ext.get(l["systeme"]) or "main"
+        elif l.get("depot"):
             mid, rev = l["depot"], l.get("revision") or "main"
             if mid.startswith("JaimeMaLangue/"):          # plusieurs systèmes JML dans un même dépôt
                 rev = f"{l.get('chemin', '')}#{l['systeme']}"

@@ -26,3 +26,8 @@ JunxWinx/fon-asr-fongbe-v2
 whettenr/asr-fon-with-diacritics
 whettenr/asr-fon-without-diacritics
 whettenr/asr-fon-with-diacritics-bpe-256
+speechbrain/asr-wav2vec2-dvoice-fongbe
+aioxlabs/dvoice-fongbe
+fortunedavis/afrihubert_fongbe_asr
+whettenr/asr-fon-streaming-conformer-without-diacritics
+whettenr/asr-fon-french-streaming-conformer-without-diacritics

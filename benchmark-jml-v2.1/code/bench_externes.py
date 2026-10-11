@@ -45,16 +45,22 @@ def transcrire_speechbrain(mid: str, rev: str, ondes: list, cache: pathlib.Path,
     import torch
     from speechbrain.inference.ASR import EncoderASR, EncoderDecoderASR, StreamingASR
     _shims_speechbrain()
+    cache = pathlib.Path(cache).resolve()          # absolu : on change de dossier courant plus bas
+    cache.mkdir(parents=True, exist_ok=True)
     dev = "cuda" if torch.cuda.is_available() else "cpu"
     from huggingface_hub import snapshot_download
     src = snapshot_download(mid, revision=rev, cache_dir=str(cache))   # révision figée, puis chargement local
     modele, erreur = None, None
-    for cls in (EncoderASR, EncoderDecoderASR, StreamingASR):
-        try:
-            modele = cls.from_hparams(source=src, savedir=str(cache / "sb"), run_opts={"device": dev})
-            break
-        except Exception as e:  # noqa: BLE001 — classe suivante
-            erreur = f"{cls.__name__}: {type(e).__name__}: {e}"
+    import contextlib
+    # certaines recettes (hyperparams.yaml) téléchargent leur encodeur dans un chemin RELATIF (ex. model_checkpoints/) :
+    # on travaille dans le cache temporaire, jamais dans le dossier courant (disque système plein le 10/10)
+    with contextlib.chdir(cache):
+        for cls in (EncoderASR, EncoderDecoderASR, StreamingASR):
+            try:
+                modele = cls.from_hparams(source=src, savedir=str(cache / "sb"), run_opts={"device": dev})
+                break
+            except Exception as e:  # noqa: BLE001 — classe suivante
+                erreur = f"{cls.__name__}: {type(e).__name__}: {e}"
     if modele is None:
         raise RuntimeError(f"chargement SpeechBrain impossible — {erreur}")
     if isinstance(modele, StreamingASR):

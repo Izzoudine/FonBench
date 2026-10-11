@@ -1,5 +1,5 @@
 {
- "manifeste": "split-v2.1/test.jsonl (privé JML)",
+ "manifeste": "../split-v2.1/test.jsonl",
  "sha256_manifeste": "7d72bc7c2397be4229b12903b9d2ab3c260f316f22d9c6240f456cd3752028b7",
  "enonces": 6382,
  "lignes": [
@@ -832,6 +832,41 @@
    "sha256_hyp": "b89aa8f1e857f70f1fa4c309821b37a4d82bd640c9fb3ad5c6c5250c09418640"
   },
   {
+   "systeme": "aioxlabs/dvoice-fongbe",
+   "tableau": "A",
+   "piste": 1,
+   "hyp": "hypotheses/bench-externes__aioxlabs__dvoice-fongbe__hyp-test.jsonl",
+   "decodage": "tel que publié",
+   "remarque": "SpeechBrain EncoderASR",
+   "depot": "aioxlabs/dvoice-fongbe",
+   "revision": "fe1f698871a1b200486fd79e67be6d9ff5a32c34",
+   "chemin": "",
+   "locuteurs": 60,
+   "WER": 64.23143614851081,
+   "CER": 27.042451621101154,
+   "WER_ic95": [
+    61.471409834237505,
+    66.87144208019224
+   ],
+   "CER_ic95": [
+    24.677883685951787,
+    29.36152045923039
+   ],
+   "WER_tonal": 85.78981368149054,
+   "CER_tonal": 36.42512312686002,
+   "WER_tonal_ic95": [
+    84.5615875307556,
+    86.97923533236747
+   ],
+   "CER_tonal_ic95": [
+    34.51593842132293,
+    38.287945734447334
+   ],
+   "marques_tonales": 210,
+   "statut": "OK",
+   "sha256_hyp": "a90204308bf7afb0103ef21b437057850189597e06ac658db382f0c73a3edd85"
+  },
+  {
    "systeme": "amaniopia/whisper-small-fon-v1",
    "tableau": "A",
    "piste": 1,
@@ -1211,6 +1246,41 @@
    "sha256_hyp": "a3e5de11b9045f5c7769e0ce5bf87a7626e26cf39137d4c22d336bf6940c9edf"
   },
   {
+   "systeme": "fortunedavis/afrihubert_fongbe_asr",
+   "tableau": "A",
+   "piste": 1,
+   "hyp": "hypotheses/bench-externes__fortunedavis__afrihubert_fongbe_asr__hyp-test.jsonl",
+   "decodage": "tel que publié",
+   "remarque": "SpeechBrain EncoderASR",
+   "depot": "fortunedavis/afrihubert_fongbe_asr",
+   "revision": "da7280c0c56547941e01412ce52779f3495480a9",
+   "chemin": "",
+   "locuteurs": 60,
+   "WER": 49.28345573235414,
+   "CER": 21.261521002346374,
+   "WER_ic95": [
+    45.72436900766778,
+    52.89319142157093
+   ],
+   "CER_ic95": [
+    18.770281691336848,
+    23.823462754937303
+   ],
+   "WER_tonal": 71.23198014415885,
+   "CER_tonal": 28.845043815920658,
+   "WER_tonal_ic95": [
+    68.8197528689995,
+    73.63495771071351
+   ],
+   "CER_tonal_ic95": [
+    26.569403189502438,
+    31.17434374544263
+   ],
+   "marques_tonales": 45592,
+   "statut": "OK",
+   "sha256_hyp": "43b7ef85d9452a2971d28a876645119d15cbeb71466f64eb1984289a0515e10a"
+  },
+  {
    "systeme": "inesassia/fonbench-mms-1b-fon-ft",
    "tableau": "A",
    "piste": 1,
@@ -1308,6 +1378,798 @@
    "marques_tonales": 7064,
    "statut": "OK",
    "sha256_hyp": "6689e54a6613de3fffa10f993bcccc72100a86cb29571b368dff0ddcd2c0133c"
+  },
+  {
+   "systeme": "omniASR/omniASR_CTC_1B",
+   "tableau": "A",
+   "piste": 1,
+   "hyp": "hypotheses/bench-externes__omniASR__omniASR_CTC_1B__hyp-test.jsonl",
+   "decodage": "tel que publié",
+   "remarque": "omniASR (Meta) tel que publié, langue fon_Latn",
+   "url": "https://github.com/facebookresearch/omnilingual-asr",
+   "locuteurs": 60,
+   "WER": 90.18427852577179,
+   "CER": 40.09845568727284,
+   "WER_ic95": [
+    88.97501968992441,
+    91.38623279847933
+   ],
+   "CER_ic95": [
+    38.358388478312264,
+    41.849432913318324
+   ],
+   "WER_tonal": 97.18142254861961,
+   "CER_tonal": 47.80732989002916,
+   "WER_tonal_ic95": [
+    96.75608250358653,
+    97.5922663614611
+   ],
+   "CER_tonal_ic95": [
+    46.361527018305324,
+    49.23790345470394
+   ],
+   "marques_tonales": 2845,
+   "statut": "OK",
+   "sha256_hyp": "a4eaeb3911e08dfb198c6645a60032d9958a5eb56523e5ca24ab1c7083368881"
+  },
+  {
+   "systeme": "omniASR/omniASR_CTC_1B_v2",
+   "tableau": "A",
+   "piste": 1,
+   "hyp": "hypotheses/bench-externes__omniASR__omniASR_CTC_1B_v2__hyp-test.jsonl",
+   "decodage": "tel que publié",
+   "remarque": "omniASR (Meta) tel que publié, langue fon_Latn",
+   "url": "https://github.com/facebookresearch/omnilingual-asr",
+   "locuteurs": 60,
+   "WER": 70.6344349245206,
+   "CER": 26.63758711268948,
+   "WER_ic95": [
+    66.6132646948847,
+    74.3627889413639
+   ],
+   "CER_ic95": [
+    23.882840926930616,
+    29.52434141056495
+   ],
+   "WER_tonal": 83.03243574051407,
+   "CER_tonal": 34.29692126627636,
+   "WER_tonal_ic95": [
+    79.85796559090305,
+    85.67573865907421
+   ],
+   "CER_tonal_ic95": [
+    31.69618541169152,
+    36.970396219484016
+   ],
+   "marques_tonales": 18785,
+   "statut": "OK",
+   "sha256_hyp": "4a7a186f62ea66582c717f3320cf0fddcccc3b04f57d2fd9358cef78d9be8f7f"
+  },
+  {
+   "systeme": "omniASR/omniASR_CTC_300M",
+   "tableau": "A",
+   "piste": 1,
+   "hyp": "hypotheses/bench-externes__omniASR__omniASR_CTC_300M__hyp-test.jsonl",
+   "decodage": "tel que publié",
+   "remarque": "omniASR (Meta) tel que publié, langue fon_Latn",
+   "url": "https://github.com/facebookresearch/omnilingual-asr",
+   "locuteurs": 60,
+   "WER": 90.42057663538692,
+   "CER": 39.86688545708283,
+   "WER_ic95": [
+    89.41223739755743,
+    91.36083108927903
+   ],
+   "CER_ic95": [
+    38.28868112275219,
+    41.42344686761711
+   ],
+   "WER_tonal": 96.89412484700122,
+   "CER_tonal": 47.35511510581039,
+   "WER_tonal_ic95": [
+    96.48762249034309,
+    97.26285337634485
+   ],
+   "CER_tonal_ic95": [
+    46.02357715877901,
+    48.6504433172764
+   ],
+   "marques_tonales": 7766,
+   "statut": "OK",
+   "sha256_hyp": "933094166d32e7420a0055d5e8b4274eb4ccccac51ece7fc5132718f991a1f2a"
+  },
+  {
+   "systeme": "omniASR/omniASR_CTC_300M_v2",
+   "tableau": "A",
+   "piste": 1,
+   "hyp": "hypotheses/bench-externes__omniASR__omniASR_CTC_300M_v2__hyp-test.jsonl",
+   "decodage": "tel que publié",
+   "remarque": "omniASR (Meta) tel que publié, langue fon_Latn",
+   "url": "https://github.com/facebookresearch/omnilingual-asr",
+   "locuteurs": 60,
+   "WER": 80.16115871073032,
+   "CER": 31.55686615591227,
+   "WER_ic95": [
+    76.74620377379996,
+    83.07698237915272
+   ],
+   "CER_ic95": [
+    28.840799048957386,
+    34.213657929745125
+   ],
+   "WER_tonal": 90.03722970216238,
+   "CER_tonal": 39.56157842262686,
+   "WER_tonal_ic95": [
+    87.87994051244449,
+    91.75808513983473
+   ],
+   "CER_tonal_ic95": [
+    37.098663375519706,
+    41.92923283659005
+   ],
+   "marques_tonales": 19192,
+   "statut": "OK",
+   "sha256_hyp": "b29e16945ec2604d56ed5cc8813b4fa74b5702ee0fbcb0f38fb5e9bfc8208782"
+  },
+  {
+   "systeme": "omniASR/omniASR_CTC_3B",
+   "tableau": "A",
+   "piste": 1,
+   "hyp": "hypotheses/bench-externes__omniASR__omniASR_CTC_3B__hyp-test.jsonl",
+   "decodage": "tel que publié",
+   "remarque": "omniASR (Meta) tel que publié, langue fon_Latn",
+   "url": "https://github.com/facebookresearch/omnilingual-asr",
+   "locuteurs": 60,
+   "WER": 90.1655786753706,
+   "CER": 41.78363847877857,
+   "WER_ic95": [
+    88.9166327548398,
+    91.35259370920267
+   ],
+   "CER_ic95": [
+    39.77428486978123,
+    43.90042846088225
+   ],
+   "WER_tonal": 97.42282061743506,
+   "CER_tonal": 49.093883762247096,
+   "WER_tonal_ic95": [
+    97.03239658819079,
+    97.76294952712752
+   ],
+   "CER_tonal_ic95": [
+    47.41783102920542,
+    50.85946096849224
+   ],
+   "marques_tonales": 1595,
+   "statut": "OK",
+   "sha256_hyp": "bdc2f347b7791dbf17d8d5785559c4a1b6290cc0a95d923746447d1d5a4fa1fa"
+  },
+  {
+   "systeme": "omniASR/omniASR_CTC_3B_v2",
+   "tableau": "A",
+   "piste": 1,
+   "hyp": "hypotheses/bench-externes__omniASR__omniASR_CTC_3B_v2__hyp-test.jsonl",
+   "decodage": "tel que publié",
+   "remarque": "omniASR (Meta) tel que publié, langue fon_Latn",
+   "url": "https://github.com/facebookresearch/omnilingual-asr",
+   "locuteurs": 60,
+   "WER": 69.96209030327758,
+   "CER": 27.822604496887934,
+   "WER_ic95": [
+    65.32676809203694,
+    74.25000256636662
+   ],
+   "CER_ic95": [
+    24.710731535779274,
+    31.038778911458333
+   ],
+   "WER_tonal": 80.2546579627363,
+   "CER_tonal": 34.31603685185046,
+   "WER_tonal_ic95": [
+    76.39889990770924,
+    83.65876239051961
+   ],
+   "CER_tonal_ic95": [
+    31.163310076446187,
+    37.52390299892008
+   ],
+   "marques_tonales": 31687,
+   "statut": "OK",
+   "sha256_hyp": "a91d1f47b27608da4845f52a41ca2f671975f78f0e75fa7d483bf9287eb81d39"
+  },
+  {
+   "systeme": "omniASR/omniASR_CTC_7B",
+   "tableau": "A",
+   "piste": 1,
+   "hyp": "hypotheses/bench-externes__omniASR__omniASR_CTC_7B__hyp-test.jsonl",
+   "decodage": "tel que publié",
+   "remarque": "omniASR (Meta) tel que publié, langue fon_Latn",
+   "url": "https://github.com/facebookresearch/omnilingual-asr",
+   "locuteurs": 60,
+   "WER": 91.09802121583027,
+   "CER": 43.480213561646536,
+   "WER_ic95": [
+    89.75156538460242,
+    92.31211827579455
+   ],
+   "CER_ic95": [
+    41.2867599157711,
+    45.68578491682646
+   ],
+   "WER_tonal": 97.60811913504692,
+   "CER_tonal": 50.26087152077602,
+   "WER_tonal_ic95": [
+    96.99520623009668,
+    98.1074466173767
+   ],
+   "CER_tonal_ic95": [
+    48.41053110788591,
+    52.130821957832644
+   ],
+   "marques_tonales": 9942,
+   "statut": "OK",
+   "sha256_hyp": "64d98fb7edc621813595f0a49fd4f3d6fe0a84bf407dc4b6b2eab1a37d08ae26"
+  },
+  {
+   "systeme": "omniASR/omniASR_CTC_7B_v2",
+   "tableau": "A",
+   "piste": 1,
+   "hyp": "hypotheses/bench-externes__omniASR__omniASR_CTC_7B_v2__hyp-test.jsonl",
+   "decodage": "tel que publié",
+   "remarque": "omniASR (Meta) tel que publié, langue fon_Latn",
+   "url": "https://github.com/facebookresearch/omnilingual-asr",
+   "locuteurs": 60,
+   "WER": 69.16734666122672,
+   "CER": 26.944740814417383,
+   "WER_ic95": [
+    65.58697190144578,
+    72.91686584856346
+   ],
+   "CER_ic95": [
+    24.3712951429628,
+    29.911597071308275
+   ],
+   "WER_tonal": 81.2797497620019,
+   "CER_tonal": 34.31041462079926,
+   "WER_tonal_ic95": [
+    78.68191283573005,
+    83.97167929161678
+   ],
+   "CER_tonal_ic95": [
+    31.84888236238037,
+    37.08466576546189
+   ],
+   "marques_tonales": 24328,
+   "statut": "OK",
+   "sha256_hyp": "922cfcabb8a2378d5e7035467cc35918be68b3402b65de68ef9bae2d5999d2cb"
+  },
+  {
+   "systeme": "omniASR/omniASR_LLM_1B",
+   "tableau": "A",
+   "piste": 1,
+   "hyp": "hypotheses/bench-externes__omniASR__omniASR_LLM_1B__hyp-test.jsonl",
+   "decodage": "tel que publié",
+   "remarque": "omniASR (Meta) tel que publié, langue fon_Latn",
+   "url": "https://github.com/facebookresearch/omnilingual-asr",
+   "locuteurs": 60,
+   "WER": 78.7467700258398,
+   "CER": 33.62347162552662,
+   "WER_ic95": [
+    76.32127909099654,
+    81.1760499928948
+   ],
+   "CER_ic95": [
+    31.30818775457843,
+    35.96207383938403
+   ],
+   "WER_tonal": 88.4188426492588,
+   "CER_tonal": 39.66071709682981,
+   "WER_tonal_ic95": [
+    86.49099694441338,
+    90.34617489977427
+   ],
+   "CER_tonal_ic95": [
+    37.422607941314574,
+    41.929085901446555
+   ],
+   "marques_tonales": 36412,
+   "statut": "OK",
+   "sha256_hyp": "fa97f8006ee9b86a4de30125ef3a2992de79e66701f7fb5607b91312e6336f7d"
+  },
+  {
+   "systeme": "omniASR/omniASR_LLM_1B_v2",
+   "tableau": "A",
+   "piste": 1,
+   "hyp": "hypotheses/bench-externes__omniASR__omniASR_LLM_1B_v2__hyp-test.jsonl",
+   "decodage": "tel que publié",
+   "remarque": "omniASR (Meta) tel que publié, langue fon_Latn",
+   "url": "https://github.com/facebookresearch/omnilingual-asr",
+   "locuteurs": 60,
+   "WER": 45.91833265333877,
+   "CER": 17.094352271557174,
+   "WER_ic95": [
+    42.79578493829746,
+    49.535052530119295
+   ],
+   "CER_ic95": [
+    15.226171229663155,
+    19.225927328392206
+   ],
+   "WER_tonal": 58.126784985720114,
+   "CER_tonal": 20.992286298997744,
+   "WER_tonal_ic95": [
+    55.27174639405334,
+    61.29827805066387
+   ],
+   "CER_tonal_ic95": [
+    19.08130121704284,
+    23.183246102522443
+   ],
+   "marques_tonales": 65866,
+   "statut": "OK",
+   "sha256_hyp": "1918842b859ab1ffed3ddeb6248f271ff5158a71859006915403411e3500917a"
+  },
+  {
+   "systeme": "omniASR/omniASR_LLM_300M",
+   "tableau": "A",
+   "piste": 1,
+   "hyp": "hypotheses/bench-externes__omniASR__omniASR_LLM_300M__hyp-test.jsonl",
+   "decodage": "tel que publié",
+   "remarque": "omniASR (Meta) tel que publié, langue fon_Latn",
+   "url": "https://github.com/facebookresearch/omnilingual-asr",
+   "locuteurs": 60,
+   "WER": 60.379266965864275,
+   "CER": 23.164690907417913,
+   "WER_ic95": [
+    57.29432672943612,
+    63.61949485566883
+   ],
+   "CER_ic95": [
+    20.98620032042383,
+    25.452672558254044
+   ],
+   "WER_tonal": 70.30888752889977,
+   "CER_tonal": 27.402754143584286,
+   "WER_tonal_ic95": [
+    67.4281053318529,
+    73.29634288559672
+   ],
+   "CER_tonal_ic95": [
+    25.199627452924872,
+    29.70419191958107
+   ],
+   "marques_tonales": 64444,
+   "statut": "OK",
+   "sha256_hyp": "ba0d89021c0f54910b894c8bbbb1a57f8063b95ed7c8cde8f267e5463d4bc925"
+  },
+  {
+   "systeme": "omniASR/omniASR_LLM_300M_v2",
+   "tableau": "A",
+   "piste": 1,
+   "hyp": "hypotheses/bench-externes__omniASR__omniASR_LLM_300M_v2__hyp-test.jsonl",
+   "decodage": "tel que publié",
+   "remarque": "omniASR (Meta) tel que publié, langue fon_Latn",
+   "url": "https://github.com/facebookresearch/omnilingual-asr",
+   "locuteurs": 60,
+   "WER": 45.83503331973344,
+   "CER": 18.151206377930503,
+   "WER_ic95": [
+    42.513971012999,
+    49.39348600694922
+   ],
+   "CER_ic95": [
+    16.064731987951753,
+    20.44713697233257
+   ],
+   "WER_tonal": 57.97123623011016,
+   "CER_tonal": 22.272280901655936,
+   "WER_tonal_ic95": [
+    54.96151126173781,
+    61.092145772855915
+   ],
+   "CER_tonal_ic95": [
+    20.154400707332563,
+    24.568654491476767
+   ],
+   "marques_tonales": 62604,
+   "statut": "OK",
+   "sha256_hyp": "1df7b822e6c14f33ba706cf7d989c7616dd5738d8e51ce79117a321962176748"
+  },
+  {
+   "systeme": "omniASR/omniASR_LLM_3B",
+   "tableau": "A",
+   "piste": 1,
+   "hyp": "hypotheses/bench-externes__omniASR__omniASR_LLM_3B__hyp-test.jsonl",
+   "decodage": "tel que publié",
+   "remarque": "omniASR (Meta) tel que publié, langue fon_Latn",
+   "url": "https://github.com/facebookresearch/omnilingual-asr",
+   "locuteurs": 60,
+   "WER": 72.56476948184415,
+   "CER": 28.50395115335996,
+   "WER_ic95": [
+    70.15285233857847,
+    74.97754724425477
+   ],
+   "CER_ic95": [
+    26.40759489286813,
+    30.59925927468602
+   ],
+   "WER_tonal": 83.09618523051816,
+   "CER_tonal": 34.27330789586129,
+   "WER_tonal_ic95": [
+    81.17614147241456,
+    85.02392124036794
+   ],
+   "CER_tonal_ic95": [
+    32.27198028606034,
+    36.32751616946084
+   ],
+   "marques_tonales": 63417,
+   "statut": "OK",
+   "sha256_hyp": "0dc5b65f93bd34a9563fcf18423368abbec27eb045ea5c17bb85e09c667547a7"
+  },
+  {
+   "systeme": "omniASR/omniASR_LLM_3B_v2",
+   "tableau": "A",
+   "piste": 1,
+   "hyp": "hypotheses/bench-externes__omniASR__omniASR_LLM_3B_v2__hyp-test.jsonl",
+   "decodage": "tel que publié",
+   "remarque": "omniASR (Meta) tel que publié, langue fon_Latn",
+   "url": "https://github.com/facebookresearch/omnilingual-asr",
+   "locuteurs": 60,
+   "WER": 53.6906704746362,
+   "CER": 20.745800735679122,
+   "WER_ic95": [
+    49.53945483331387,
+    58.37272684745269
+   ],
+   "CER_ic95": [
+    18.21181772300566,
+    23.64091687385418
+   ],
+   "WER_tonal": 65.71127430980552,
+   "CER_tonal": 25.551353458421726,
+   "WER_tonal_ic95": [
+    62.262371266145536,
+    69.48583680172193
+   ],
+   "CER_tonal_ic95": [
+    23.035021351125042,
+    28.413273189168766
+   ],
+   "marques_tonales": 49857,
+   "statut": "OK",
+   "sha256_hyp": "1d80545724544ae1416b9bd56fc6e7f8266285e8babcf10a40cbd4f392e44645"
+  },
+  {
+   "systeme": "omniASR/omniASR_LLM_7B",
+   "tableau": "A",
+   "piste": 1,
+   "hyp": "hypotheses/bench-externes__omniASR__omniASR_LLM_7B__hyp-test.jsonl",
+   "decodage": "tel que publié",
+   "remarque": "omniASR (Meta) tel que publié, langue fon_Latn",
+   "url": "https://github.com/facebookresearch/omnilingual-asr",
+   "locuteurs": 60,
+   "WER": 65.50387596899225,
+   "CER": 23.969381026138738,
+   "WER_ic95": [
+    62.286339415504344,
+    68.60810623896491
+   ],
+   "CER_ic95": [
+    21.878679579789022,
+    26.030020832734415
+   ],
+   "WER_tonal": 76.81643546851625,
+   "CER_tonal": 29.11903387581616,
+   "WER_tonal_ic95": [
+    73.92794944779511,
+    79.5819633085072
+   ],
+   "CER_tonal_ic95": [
+    26.925186999719354,
+    31.281477915385192
+   ],
+   "marques_tonales": 64274,
+   "statut": "OK",
+   "sha256_hyp": "40d4679b176df177c7cb0261b6e96996914a5922fc1efdee608e01428e8fde9a"
+  },
+  {
+   "systeme": "omniASR/omniASR_LLM_7B_ZS",
+   "tableau": "A",
+   "piste": 1,
+   "hyp": "hypotheses/bench-externes__omniASR__omniASR_LLM_7B_ZS__hyp-test.jsonl",
+   "decodage": "tel que publié",
+   "remarque": "omniASR (Meta) tel que publié ; carte zéro-shot : 10 exemples audio+texte du train v2.1 en contexte",
+   "url": "https://github.com/facebookresearch/omnilingual-asr",
+   "locuteurs": 60,
+   "WER": 62.20590235278118,
+   "CER": 23.258458228630143,
+   "WER_ic95": [
+    59.65621211766204,
+    64.6780071238968
+   ],
+   "CER_ic95": [
+    21.37080004581325,
+    25.227967387775628
+   ],
+   "WER_tonal": 76.62008703930368,
+   "CER_tonal": 30.31057204326869,
+   "WER_tonal_ic95": [
+    74.66030721042995,
+    78.54307599527439
+   ],
+   "CER_tonal_ic95": [
+    28.626414175168218,
+    32.06482485285987
+   ],
+   "marques_tonales": 27503,
+   "statut": "OK",
+   "sha256_hyp": "60e55ad9666227870ccecd6b27e58894a0e352baafbe8f5c8cf311e079f0dcd6"
+  },
+  {
+   "systeme": "omniASR/omniASR_LLM_7B_v2",
+   "tableau": "A",
+   "piste": 1,
+   "hyp": "hypotheses/bench-externes__omniASR__omniASR_LLM_7B_v2__hyp-test.jsonl",
+   "decodage": "tel que publié",
+   "remarque": "omniASR (Meta) tel que publié, langue fon_Latn",
+   "url": "https://github.com/facebookresearch/omnilingual-asr",
+   "locuteurs": 60,
+   "WER": 42.2999116007072,
+   "CER": 15.582901923325498,
+   "WER_ic95": [
+    38.654590250650486,
+    46.56787530376752
+   ],
+   "CER_ic95": [
+    13.680569412793743,
+    17.748795092439654
+   ],
+   "WER_tonal": 57.47144022847817,
+   "CER_tonal": 20.458736572238173,
+   "WER_tonal_ic95": [
+    54.079617637442084,
+    61.25206613505011
+   ],
+   "CER_tonal_ic95": [
+    18.49911118070478,
+    22.639867919101338
+   ],
+   "marques_tonales": 61785,
+   "statut": "OK",
+   "sha256_hyp": "7ec4c9e91a07273ef5957070c407bd87715ba00517629aea0e1f0af5b40d4d79"
+  },
+  {
+   "systeme": "omniASR/omniASR_LLM_Unlimited_1B_v2",
+   "tableau": "A",
+   "piste": 1,
+   "hyp": "hypotheses/bench-externes__omniASR__omniASR_LLM_Unlimited_1B_v2__hyp-test.jsonl",
+   "decodage": "tel que publié",
+   "remarque": "omniASR (Meta) tel que publié, langue fon_Latn",
+   "url": "https://github.com/facebookresearch/omnilingual-asr",
+   "locuteurs": 60,
+   "WER": 47.54266965864273,
+   "CER": 18.674156367962247,
+   "WER_ic95": [
+    44.18623813701481,
+    51.28596300357627
+   ],
+   "CER_ic95": [
+    16.588240464607388,
+    20.935120884154095
+   ],
+   "WER_tonal": 62.25350197198422,
+   "CER_tonal": 23.78184993890509,
+   "WER_tonal_ic95": [
+    59.44211183630118,
+    65.22464731858028
+   ],
+   "CER_tonal_ic95": [
+    21.720013904336067,
+    26.026083888549238
+   ],
+   "marques_tonales": 67538,
+   "statut": "OK",
+   "sha256_hyp": "4a3c9b361523684fbdf7ae40d0fceaf929b7618fe2661f36de4378f4cbef3b7e"
+  },
+  {
+   "systeme": "omniASR/omniASR_LLM_Unlimited_300M_v2",
+   "tableau": "A",
+   "piste": 1,
+   "hyp": "hypotheses/bench-externes__omniASR__omniASR_LLM_Unlimited_300M_v2__hyp-test.jsonl",
+   "decodage": "tel que publié",
+   "remarque": "omniASR (Meta) tel que publié, langue fon_Latn",
+   "url": "https://github.com/facebookresearch/omnilingual-asr",
+   "locuteurs": 60,
+   "WER": 52.969876240990075,
+   "CER": 22.495831954939106,
+   "WER_ic95": [
+    48.3427377651762,
+    57.77770594065166
+   ],
+   "CER_ic95": [
+    19.519106308920023,
+    25.607471721371635
+   ],
+   "WER_tonal": 63.42309261525908,
+   "CER_tonal": 26.914744488339494,
+   "WER_tonal_ic95": [
+    59.24939054766524,
+    67.6850082702847
+   ],
+   "CER_tonal_ic95": [
+    23.757047121543977,
+    30.203600599941687
+   ],
+   "marques_tonales": 58562,
+   "statut": "OK",
+   "sha256_hyp": "d8765a3ab053adde6dbac9c13e26434b9f451df9a7685747c388a237dce6d8a1"
+  },
+  {
+   "systeme": "omniASR/omniASR_LLM_Unlimited_3B_v2",
+   "tableau": "A",
+   "piste": 1,
+   "hyp": "hypotheses/bench-externes__omniASR__omniASR_LLM_Unlimited_3B_v2__hyp-test.jsonl",
+   "decodage": "tel que publié",
+   "remarque": "omniASR (Meta) tel que publié, langue fon_Latn",
+   "url": "https://github.com/facebookresearch/omnilingual-asr",
+   "locuteurs": 60,
+   "WER": 53.05657554739562,
+   "CER": 20.784359260289758,
+   "WER_ic95": [
+    49.52193262719453,
+    56.73093364535381
+   ],
+   "CER_ic95": [
+    18.625034079689588,
+    23.00960866949079
+   ],
+   "WER_tonal": 67.124813001496,
+   "CER_tonal": 26.274559779308692,
+   "WER_tonal_ic95": [
+    64.02929527763779,
+    70.1438037086895
+   ],
+   "CER_tonal_ic95": [
+    24.160727464021264,
+    28.40849551888944
+   ],
+   "marques_tonales": 54476,
+   "statut": "OK",
+   "sha256_hyp": "800e323cee409ddc1a428421c0ad8d96352cb8c8de1a79bb1cfe63c46f183f8c"
+  },
+  {
+   "systeme": "omniASR/omniASR_LLM_Unlimited_7B_v2",
+   "tableau": "A",
+   "piste": 1,
+   "hyp": "hypotheses/bench-externes__omniASR__omniASR_LLM_Unlimited_7B_v2__hyp-test.jsonl",
+   "decodage": "tel que publié",
+   "remarque": "omniASR (Meta) tel que publié, langue fon_Latn",
+   "url": "https://github.com/facebookresearch/omnilingual-asr",
+   "locuteurs": 60,
+   "WER": 41.15922072623419,
+   "CER": 15.189429706276057,
+   "WER_ic95": [
+    37.631313111460415,
+    45.214051166133046
+   ],
+   "CER_ic95": [
+    13.330341575904026,
+    17.269437988831434
+   ],
+   "WER_tonal": 54.10121719026248,
+   "CER_tonal": 19.420497904781897,
+   "WER_tonal_ic95": [
+    51.060173512021464,
+    57.51939798927719
+   ],
+   "CER_tonal_ic95": [
+    17.597146104196025,
+    21.443573378887464
+   ],
+   "marques_tonales": 67579,
+   "statut": "OK",
+   "sha256_hyp": "bbcb8acd7bddbbf0f4c95958b50b95ee86ecf5b60cf12a2e46f13fda8dabae2a"
+  },
+  {
+   "systeme": "speechbrain/asr-wav2vec2-dvoice-fongbe",
+   "tableau": "A",
+   "piste": 1,
+   "hyp": "hypotheses/bench-externes__speechbrain__asr-wav2vec2-dvoice-fongbe__hyp-test.jsonl",
+   "decodage": "tel que publié",
+   "remarque": "SpeechBrain EncoderASR",
+   "depot": "speechbrain/asr-wav2vec2-dvoice-fongbe",
+   "revision": "269c16bdd2898666e45de82da0269e122deadd08",
+   "chemin": "",
+   "locuteurs": 60,
+   "WER": 64.23143614851081,
+   "CER": 27.042451621101154,
+   "WER_ic95": [
+    61.471409834237505,
+    66.87144208019224
+   ],
+   "CER_ic95": [
+    24.677883685951787,
+    29.36152045923039
+   ],
+   "WER_tonal": 85.78981368149054,
+   "CER_tonal": 36.42512312686002,
+   "WER_tonal_ic95": [
+    84.5615875307556,
+    86.97923533236747
+   ],
+   "CER_tonal_ic95": [
+    34.51593842132293,
+    38.287945734447334
+   ],
+   "marques_tonales": 210,
+   "statut": "OK",
+   "sha256_hyp": "a90204308bf7afb0103ef21b437057850189597e06ac658db382f0c73a3edd85"
+  },
+  {
+   "systeme": "whettenr/asr-fon-french-streaming-conformer-without-diacritics",
+   "tableau": "A",
+   "piste": 1,
+   "hyp": "hypotheses/bench-externes__whettenr__asr-fon-french-streaming-conformer-without-diacritics__hyp-test.jsonl",
+   "decodage": "tel que publié",
+   "remarque": "SpeechBrain StreamingASR",
+   "depot": "whettenr/asr-fon-french-streaming-conformer-without-diacritics",
+   "revision": "d6c2d9cef17cadb6a38006bd55cfd03f8d5b18de",
+   "chemin": "",
+   "locuteurs": 60,
+   "WER": 47.467870257037944,
+   "CER": 25.61490988040285,
+   "WER_ic95": [
+    44.39769891987582,
+    50.61853000271932
+   ],
+   "CER_ic95": [
+    23.137979839115403,
+    28.214443692661565
+   ],
+   "WER_tonal": 78.63967088263294,
+   "CER_tonal": 35.501765380550076,
+   "WER_tonal_ic95": [
+    77.36108407347119,
+    79.96376249853968
+   ],
+   "CER_tonal_ic95": [
+    33.488336667041196,
+    37.61541491184128
+   ],
+   "marques_tonales": 5,
+   "statut": "OK",
+   "sha256_hyp": "573d8c698c9f843ffd257a6f6b572f1dead74911abc286d460896e5416165e4f"
+  },
+  {
+   "systeme": "whettenr/asr-fon-streaming-conformer-without-diacritics",
+   "tableau": "A",
+   "piste": 1,
+   "hyp": "hypotheses/bench-externes__whettenr__asr-fon-streaming-conformer-without-diacritics__hyp-test.jsonl",
+   "decodage": "tel que publié",
+   "remarque": "SpeechBrain StreamingASR",
+   "depot": "whettenr/asr-fon-streaming-conformer-without-diacritics",
+   "revision": "f21477e58bc7edb934e643020d0deb30c7a17a29",
+   "chemin": "",
+   "locuteurs": 60,
+   "WER": 47.13807289541683,
+   "CER": 22.461874163378603,
+   "WER_ic95": [
+    44.08205779618111,
+    50.419735176781614
+   ],
+   "CER_ic95": [
+    20.123432409278,
+    24.96259920608182
+   ],
+   "WER_tonal": null,
+   "CER_tonal": null,
+   "WER_tonal_ic95": null,
+   "CER_tonal_ic95": null,
+   "marques_tonales": 0,
+   "statut": "OK",
+   "sha256_hyp": "830d82fe3528720b2eccf50582f550f669fd1082e40e1107e6151a49eed9b659"
   },
   {
    "systeme": "whettenr/asr-fon-with-diacritics",

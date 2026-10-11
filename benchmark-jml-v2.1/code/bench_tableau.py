@@ -93,7 +93,9 @@ def main() -> None:
                 ct = (f"{l['CER_tonal']:.2f} [{l['CER_tonal_ic95'][0]:.2f} ; {l['CER_tonal_ic95'][1]:.2f}]"
                       if l["CER_tonal"] is not None else "—")
                 nom = l["systeme"]
-                if l.get("depot"):     # lien vers le dépôt du modèle, à la révision évaluée
+                if l.get("url"):       # modèle hors Hugging Face (cartes omniASR) : lien vers la publication
+                    nom = f"[{nom}]({l['url']})"
+                elif l.get("depot"):   # lien vers le dépôt du modèle, à la révision évaluée
                     url = f"https://huggingface.co/{l['depot']}/tree/{l.get('revision') or 'main'}"
                     nom = f"[{nom}]({url}{'/' + l['chemin'] if l.get('chemin') else ''})"
                 md.append(f"| {k} | {nom} | {l['WER']:.2f} [{l['WER_ic95'][0]:.2f} ; {l['WER_ic95'][1]:.2f}] | {wt} | "

@@ -264,6 +264,17 @@
   "chemin": ""
  },
  {
+  "systeme": "aioxlabs/dvoice-fongbe",
+  "tableau": "A",
+  "piste": 1,
+  "hyp": "hypotheses/bench-externes__aioxlabs__dvoice-fongbe__hyp-test.jsonl",
+  "decodage": "tel que publié",
+  "remarque": "SpeechBrain EncoderASR",
+  "depot": "aioxlabs/dvoice-fongbe",
+  "revision": "fe1f698871a1b200486fd79e67be6d9ff5a32c34",
+  "chemin": ""
+ },
+ {
   "systeme": "amaniopia/whisper-small-fon-v1",
   "tableau": "A",
   "piste": 1,
@@ -385,6 +396,17 @@
   "chemin": ""
  },
  {
+  "systeme": "fortunedavis/afrihubert_fongbe_asr",
+  "tableau": "A",
+  "piste": 1,
+  "hyp": "hypotheses/bench-externes__fortunedavis__afrihubert_fongbe_asr__hyp-test.jsonl",
+  "decodage": "tel que publié",
+  "remarque": "SpeechBrain EncoderASR",
+  "depot": "fortunedavis/afrihubert_fongbe_asr",
+  "revision": "da7280c0c56547941e01412ce52779f3495480a9",
+  "chemin": ""
+ },
+ {
   "systeme": "inesassia/fonbench-mms-1b-fon-ft",
   "tableau": "A",
   "piste": 1,
@@ -415,6 +437,228 @@
   "remarque": "",
   "depot": "misterkissi/whisper-small-fongbe",
   "revision": "faaa42a0f0331f23897f2723ade07456d866f63b",
+  "chemin": ""
+ },
+ {
+  "systeme": "omniASR/omniASR_CTC_1B",
+  "tableau": "A",
+  "piste": 1,
+  "hyp": "hypotheses/bench-externes__omniASR__omniASR_CTC_1B__hyp-test.jsonl",
+  "decodage": "tel que publié",
+  "remarque": "omniASR (Meta) tel que publié, langue fon_Latn",
+  "url": "https://github.com/facebookresearch/omnilingual-asr"
+ },
+ {
+  "systeme": "omniASR/omniASR_CTC_1B_v2",
+  "tableau": "A",
+  "piste": 1,
+  "hyp": "hypotheses/bench-externes__omniASR__omniASR_CTC_1B_v2__hyp-test.jsonl",
+  "decodage": "tel que publié",
+  "remarque": "omniASR (Meta) tel que publié, langue fon_Latn",
+  "url": "https://github.com/facebookresearch/omnilingual-asr"
+ },
+ {
+  "systeme": "omniASR/omniASR_CTC_300M",
+  "tableau": "A",
+  "piste": 1,
+  "hyp": "hypotheses/bench-externes__omniASR__omniASR_CTC_300M__hyp-test.jsonl",
+  "decodage": "tel que publié",
+  "remarque": "omniASR (Meta) tel que publié, langue fon_Latn",
+  "url": "https://github.com/facebookresearch/omnilingual-asr"
+ },
+ {
+  "systeme": "omniASR/omniASR_CTC_300M_v2",
+  "tableau": "A",
+  "piste": 1,
+  "hyp": "hypotheses/bench-externes__omniASR__omniASR_CTC_300M_v2__hyp-test.jsonl",
+  "decodage": "tel que publié",
+  "remarque": "omniASR (Meta) tel que publié, langue fon_Latn",
+  "url": "https://github.com/facebookresearch/omnilingual-asr"
+ },
+ {
+  "systeme": "omniASR/omniASR_CTC_3B",
+  "tableau": "A",
+  "piste": 1,
+  "hyp": "hypotheses/bench-externes__omniASR__omniASR_CTC_3B__hyp-test.jsonl",
+  "decodage": "tel que publié",
+  "remarque": "omniASR (Meta) tel que publié, langue fon_Latn",
+  "url": "https://github.com/facebookresearch/omnilingual-asr"
+ },
+ {
+  "systeme": "omniASR/omniASR_CTC_3B_v2",
+  "tableau": "A",
+  "piste": 1,
+  "hyp": "hypotheses/bench-externes__omniASR__omniASR_CTC_3B_v2__hyp-test.jsonl",
+  "decodage": "tel que publié",
+  "remarque": "omniASR (Meta) tel que publié, langue fon_Latn",
+  "url": "https://github.com/facebookresearch/omnilingual-asr"
+ },
+ {
+  "systeme": "omniASR/omniASR_CTC_7B",
+  "tableau": "A",
+  "piste": 1,
+  "hyp": "hypotheses/bench-externes__omniASR__omniASR_CTC_7B__hyp-test.jsonl",
+  "decodage": "tel que publié",
+  "remarque": "omniASR (Meta) tel que publié, langue fon_Latn",
+  "url": "https://github.com/facebookresearch/omnilingual-asr"
+ },
+ {
+  "systeme": "omniASR/omniASR_CTC_7B_v2",
+  "tableau": "A",
+  "piste": 1,
+  "hyp": "hypotheses/bench-externes__omniASR__omniASR_CTC_7B_v2__hyp-test.jsonl",
+  "decodage": "tel que publié",
+  "remarque": "omniASR (Meta) tel que publié, langue fon_Latn",
+  "url": "https://github.com/facebookresearch/omnilingual-asr"
+ },
+ {
+  "systeme": "omniASR/omniASR_LLM_1B",
+  "tableau": "A",
+  "piste": 1,
+  "hyp": "hypotheses/bench-externes__omniASR__omniASR_LLM_1B__hyp-test.jsonl",
+  "decodage": "tel que publié",
+  "remarque": "omniASR (Meta) tel que publié, langue fon_Latn",
+  "url": "https://github.com/facebookresearch/omnilingual-asr"
+ },
+ {
+  "systeme": "omniASR/omniASR_LLM_1B_v2",
+  "tableau": "A",
+  "piste": 1,
+  "hyp": "hypotheses/bench-externes__omniASR__omniASR_LLM_1B_v2__hyp-test.jsonl",
+  "decodage": "tel que publié",
+  "remarque": "omniASR (Meta) tel que publié, langue fon_Latn",
+  "url": "https://github.com/facebookresearch/omnilingual-asr"
+ },
+ {
+  "systeme": "omniASR/omniASR_LLM_300M",
+  "tableau": "A",
+  "piste": 1,
+  "hyp": "hypotheses/bench-externes__omniASR__omniASR_LLM_300M__hyp-test.jsonl",
+  "decodage": "tel que publié",
+  "remarque": "omniASR (Meta) tel que publié, langue fon_Latn",
+  "url": "https://github.com/facebookresearch/omnilingual-asr"
+ },
+ {
+  "systeme": "omniASR/omniASR_LLM_300M_v2",
+  "tableau": "A",
+  "piste": 1,
+  "hyp": "hypotheses/bench-externes__omniASR__omniASR_LLM_300M_v2__hyp-test.jsonl",
+  "decodage": "tel que publié",
+  "remarque": "omniASR (Meta) tel que publié, langue fon_Latn",
+  "url": "https://github.com/facebookresearch/omnilingual-asr"
+ },
+ {
+  "systeme": "omniASR/omniASR_LLM_3B",
+  "tableau": "A",
+  "piste": 1,
+  "hyp": "hypotheses/bench-externes__omniASR__omniASR_LLM_3B__hyp-test.jsonl",
+  "decodage": "tel que publié",
+  "remarque": "omniASR (Meta) tel que publié, langue fon_Latn",
+  "url": "https://github.com/facebookresearch/omnilingual-asr"
+ },
+ {
+  "systeme": "omniASR/omniASR_LLM_3B_v2",
+  "tableau": "A",
+  "piste": 1,
+  "hyp": "hypotheses/bench-externes__omniASR__omniASR_LLM_3B_v2__hyp-test.jsonl",
+  "decodage": "tel que publié",
+  "remarque": "omniASR (Meta) tel que publié, langue fon_Latn",
+  "url": "https://github.com/facebookresearch/omnilingual-asr"
+ },
+ {
+  "systeme": "omniASR/omniASR_LLM_7B",
+  "tableau": "A",
+  "piste": 1,
+  "hyp": "hypotheses/bench-externes__omniASR__omniASR_LLM_7B__hyp-test.jsonl",
+  "decodage": "tel que publié",
+  "remarque": "omniASR (Meta) tel que publié, langue fon_Latn",
+  "url": "https://github.com/facebookresearch/omnilingual-asr"
+ },
+ {
+  "systeme": "omniASR/omniASR_LLM_7B_ZS",
+  "tableau": "A",
+  "piste": 1,
+  "hyp": "hypotheses/bench-externes__omniASR__omniASR_LLM_7B_ZS__hyp-test.jsonl",
+  "decodage": "tel que publié",
+  "remarque": "omniASR (Meta) tel que publié ; carte zéro-shot : 10 exemples audio+texte du train v2.1 en contexte",
+  "url": "https://github.com/facebookresearch/omnilingual-asr"
+ },
+ {
+  "systeme": "omniASR/omniASR_LLM_7B_v2",
+  "tableau": "A",
+  "piste": 1,
+  "hyp": "hypotheses/bench-externes__omniASR__omniASR_LLM_7B_v2__hyp-test.jsonl",
+  "decodage": "tel que publié",
+  "remarque": "omniASR (Meta) tel que publié, langue fon_Latn",
+  "url": "https://github.com/facebookresearch/omnilingual-asr"
+ },
+ {
+  "systeme": "omniASR/omniASR_LLM_Unlimited_1B_v2",
+  "tableau": "A",
+  "piste": 1,
+  "hyp": "hypotheses/bench-externes__omniASR__omniASR_LLM_Unlimited_1B_v2__hyp-test.jsonl",
+  "decodage": "tel que publié",
+  "remarque": "omniASR (Meta) tel que publié, langue fon_Latn",
+  "url": "https://github.com/facebookresearch/omnilingual-asr"
+ },
+ {
+  "systeme": "omniASR/omniASR_LLM_Unlimited_300M_v2",
+  "tableau": "A",
+  "piste": 1,
+  "hyp": "hypotheses/bench-externes__omniASR__omniASR_LLM_Unlimited_300M_v2__hyp-test.jsonl",
+  "decodage": "tel que publié",
+  "remarque": "omniASR (Meta) tel que publié, langue fon_Latn",
+  "url": "https://github.com/facebookresearch/omnilingual-asr"
+ },
+ {
+  "systeme": "omniASR/omniASR_LLM_Unlimited_3B_v2",
+  "tableau": "A",
+  "piste": 1,
+  "hyp": "hypotheses/bench-externes__omniASR__omniASR_LLM_Unlimited_3B_v2__hyp-test.jsonl",
+  "decodage": "tel que publié",
+  "remarque": "omniASR (Meta) tel que publié, langue fon_Latn",
+  "url": "https://github.com/facebookresearch/omnilingual-asr"
+ },
+ {
+  "systeme": "omniASR/omniASR_LLM_Unlimited_7B_v2",
+  "tableau": "A",
+  "piste": 1,
+  "hyp": "hypotheses/bench-externes__omniASR__omniASR_LLM_Unlimited_7B_v2__hyp-test.jsonl",
+  "decodage": "tel que publié",
+  "remarque": "omniASR (Meta) tel que publié, langue fon_Latn",
+  "url": "https://github.com/facebookresearch/omnilingual-asr"
+ },
+ {
+  "systeme": "speechbrain/asr-wav2vec2-dvoice-fongbe",
+  "tableau": "A",
+  "piste": 1,
+  "hyp": "hypotheses/bench-externes__speechbrain__asr-wav2vec2-dvoice-fongbe__hyp-test.jsonl",
+  "decodage": "tel que publié",
+  "remarque": "SpeechBrain EncoderASR",
+  "depot": "speechbrain/asr-wav2vec2-dvoice-fongbe",
+  "revision": "269c16bdd2898666e45de82da0269e122deadd08",
+  "chemin": ""
+ },
+ {
+  "systeme": "whettenr/asr-fon-french-streaming-conformer-without-diacritics",
+  "tableau": "A",
+  "piste": 1,
+  "hyp": "hypotheses/bench-externes__whettenr__asr-fon-french-streaming-conformer-without-diacritics__hyp-test.jsonl",
+  "decodage": "tel que publié",
+  "remarque": "SpeechBrain StreamingASR",
+  "depot": "whettenr/asr-fon-french-streaming-conformer-without-diacritics",
+  "revision": "d6c2d9cef17cadb6a38006bd55cfd03f8d5b18de",
+  "chemin": ""
+ },
+ {
+  "systeme": "whettenr/asr-fon-streaming-conformer-without-diacritics",
+  "tableau": "A",
+  "piste": 1,
+  "hyp": "hypotheses/bench-externes__whettenr__asr-fon-streaming-conformer-without-diacritics__hyp-test.jsonl",
+  "decodage": "tel que publié",
+  "remarque": "SpeechBrain StreamingASR",
+  "depot": "whettenr/asr-fon-streaming-conformer-without-diacritics",
+  "revision": "f21477e58bc7edb934e643020d0deb30c7a17a29",
   "chemin": ""
  },
  {

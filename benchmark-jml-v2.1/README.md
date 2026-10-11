@@ -1,4 +1,4 @@
-# Benchmark JML Fon v2.1 — à déployer sur le site FonBench (10/10/2026)
+# Benchmark JML Fon v2.1 — à déployer sur le site FonBench (10/10/2026, complété le 11/10/2026)
 
 Ce dossier ajoute au site FonBench **deux nouveaux benchmarks, avec tous leurs résultats déjà calculés**. Il n'y a
 **rien à réévaluer** : il suffit d'exécuter une migration SQL et de redéployer le site.
@@ -11,7 +11,9 @@ Ce dossier ajoute au site FonBench **deux nouveaux benchmarks, avec tous leurs r
 ## 1. Déployer (≈ 5 minutes, aucune évaluation)
 
 1. **Base de données** — Supabase → *SQL Editor* → coller et exécuter
-   `supabase/migrations/20261010200000_jml_v2_1.sql`. Prérequis : être déjà connecté une fois au site avec le compte
+   `supabase/migrations/20261011210000_jml_v2_1_final.sql` (**version finale du 11/10 : 132 résultats**, dont les 21 cartes
+   omniASR de Meta et 5 nouveaux modèles fon). Elle contient tout : inutile d'exécuter avant elle `20261010200000_jml_v2_1.sql`,
+   gardée pour l'historique ; si celle-ci a déjà été exécutée, la nouvelle met les lignes à jour et ajoute les 26 nouvelles. Prérequis : être déjà connecté une fois au site avec le compte
    administrateur (les résultats sont rattachés au premier profil `admin`). La migration est **rejouable** (identifiants
    déterministes, `on conflict`). Elle ajoute les colonnes `benchmarks.accepts_submissions` et `benchmarks.ranking_metric`, et crée les deux
    benchmarks avec `accepts_submissions = false` et `ranking_metric = 'wer'`.
@@ -61,13 +63,13 @@ brutes (qui contiennent les références) restent sur Hugging Face, dépôt priv
 | `wer_ton`, `twer`, `mer`, `wil`, `rtfx` | **vides** : métriques FonBench non calculées par ce protocole (rien n'est inventé) |
 | `architecture`, `decoder_type` | famille du modèle ; `ctc` / `encoder-decoder` |
 | `contamination_flag` | `true` pour les systèmes JML à encodeur « CPT » : leur pré-entraînement continu a utilisé de l'audio JML brut qui a pu contenir des audios du test (réserve écrite dans le rapport) |
-| `model_id`, `model_revision` | dépôt HF et révision évalués ; systèmes JML : dépôt privé `JaimeMaLangue/fon-meilleur-asr` (la révision indique le système) ; pilotes non publiés : `JML/pilote-…` |
+| `model_id`, `model_revision` | dépôt HF et révision évalués (cartes omniASR : `omniASR/<carte>`, révision = nom de la carte fairseq2) ; systèmes JML : dépôt privé `JaimeMaLangue/fon-meilleur-asr` (la révision indique le système) ; pilotes non publiés : `JML/pilote-…` |
 
 **Classement** : ces deux benchmarks sont classés sur le **WER avec tons** (décision JML : `benchmarks.ranking_metric = 'wer'`,
 posé par la migration). `web/app/page.tsx` (`scoreOf`) l'applique pour ces benchmarks seulement : colonne de classement
 « WER tonal », colonne voisine « WER_seg » (sans tons). Les autres benchmarks gardent leur classement (T-WER, sinon WER_seg).
 
-**Liens** : la page d'un modèle pointe vers `https://huggingface.co/<model_id>`. Les modèles externes y sont publics (sauf 3 dépôts privés de l'organisation JML `asrDIL`, visibles des seuls membres) ; les
+**Liens** : la page d'un modèle pointe vers `https://huggingface.co/<model_id>` ; les cartes omniASR n'ont pas de dépôt HF à ce nom (dans `resultats/tableaux.md`, elles pointent vers https://github.com/facebookresearch/omnilingual-asr). Les modèles externes y sont publics (sauf 3 dépôts privés de l'organisation JML `asrDIL`, visibles des seuls membres) ; les
 systèmes JML pointent vers un dépôt privé (404 pour un visiteur sans accès) ; les pilotes n'ont pas de dépôt public.
 
 ## 5. Mettre à jour les résultats (JML)
@@ -76,6 +78,23 @@ Après une nouvelle évaluation (nouveau modèle fon, etc.) côté JML :
 ```bash
 python code/bench_tableau.py --systemes systemes.json --manifeste split-v2.1/test.jsonl --sortie tableaux/
 python code/bench_export_fonbench.py --tableaux tableaux/tableaux.json --journal journal-test.jsonl \
-    --manifeste split-v2.1/test.jsonl --sortie supabase/migrations/20261010200000_jml_v2_1.sql
+    --manifeste split-v2.1/test.jsonl --sortie supabase/migrations/20261011210000_jml_v2_1_final.sql
 ```
 puis réexécuter la migration (rejouable : les lignes existantes sont mises à jour).
+
+## 6. Résumé des résultats (WER avec tons, test v2.1, 60 locuteurs jamais vus)
+
+| Système | WER sans tons | WER avec tons |
+|---|---|---|
+| JML vote w2v-BERT-cpt + XLS-R-cpt + LLM-1B v2 + KenLM (piste 2) | 9,67 | **14,19** |
+| JML vote, LLM glouton (système de l'API) | 9,69 | 14,22 |
+| Meilleur modèle JML seul (w2v-BERT 2.0-cpt + KenLM) | 10,28 | 15,00 |
+| Meilleur modèle externe : `asrDIL/mms-fongbe-finetuned-v4` | 39,47 | 50,87 |
+| Meilleure carte omniASR (Meta) : LLM Unlimited 7B v2 | 41,16 | 54,10 |
+| `facebook/mms-1b-l1107` | 46,40 | 54,98 |
+| `bivariant/Griot-ASR-W-0.8-ALL` | 46,98 | 55,45 |
+
+Tableaux complets (IC95, CER) : `resultats/tableaux.md`. Vérifications faites avant publication : 132 systèmes × 6 382
+énoncés ; chaque chiffre du journal des modèles externes identique au tableau ; les 106 lignes déjà publiées le 10/10
+inchangées ; aucun ancien modèle JML ; aucune donnée privée ni jeton dans ce dossier ; migration testée deux fois de suite sur
+PostgreSQL avec le schéma FonBench (67 + 65 résultats).

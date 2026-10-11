@@ -19,11 +19,12 @@ def main() -> None:
     S = a.sorties.rstrip("/") + "/"
     L = []
 
-    def add(sys_, tab, p, f, dec, rem="", depot=None, revision=None, chemin=None):
+    def add(sys_, tab, p, f, dec, rem="", depot=None, revision=None, chemin=None, url=None):
         """depot/revision/chemin : dépôt Hugging Face du modèle (lien cliquable dans les tableaux)."""
         if os.path.exists(f) and sum(1 for _ in open(f, encoding="utf-8")) == 6382:
             L.append({"systeme": sys_, "tableau": tab, "piste": p, "hyp": f, "decodage": dec, "remarque": rem,
-                      **({"depot": depot, "revision": revision or "main", "chemin": chemin or ""} if depot else {})})
+                      **({"depot": depot, "revision": revision or "main", "chemin": chemin or ""} if depot else {}),
+                      **({"url": url} if url else {})})
 
     JML = {"depot": "JaimeMaLangue/fon-meilleur-asr", "chemin": "modele-final-vote-v1"}   # dépôt privé du paquet final
 
@@ -47,7 +48,13 @@ def main() -> None:
         for l in open(j, encoding="utf-8"):
             r = json.loads(l); dernier[r["modele"]] = r
         for mid, r in sorted(dernier.items()):
-            if r.get("statut") == "OK":
+            if r.get("statut") == "OK" and mid.startswith("omniASR/"):     # cartes fairseq2 de Meta : pas de dépôt HF
+                rem = "omniASR (Meta) tel que publié, langue fon_Latn"
+                if mid.endswith("_ZS"):
+                    rem = "omniASR (Meta) tel que publié ; carte zéro-shot : 10 exemples audio+texte du train v2.1 en contexte"
+                add(mid, "A", 1, S + f"bench-externes/{mid.replace('/', '__')}/hyp-test.jsonl", "tel que publié", rem,
+                    url="https://github.com/facebookresearch/omnilingual-asr")
+            elif r.get("statut") == "OK":
                 add(mid, "A", 1, S + f"bench-externes/{mid.replace('/', '__')}/hyp-test.jsonl",
                     "tel que publié", "; ".join(r.get("notes", [])), depot=mid, revision=r.get("revision"))
     # ── Tableau B : pilotes de 5 000 pas ──
