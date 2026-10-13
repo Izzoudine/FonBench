@@ -30,11 +30,48 @@ const VUES = [
 // configuration évaluée, pas besoin d'une colonne dédiée.
 const LM_VUES = [
   ["All decoding", null],
-  ["kenlm LM", true],
+  ["With LM", true],
   ["No LM", false],
 ];
 
 const avecKenlm = (r) => (r.model_revision || "").includes(":kenlm");
+
+const SUFFIXE_LM = /:kenlm-[^:]*$/;
+
+// Une ligne par modele, portant les deux WER de decodage. Les
+// configurations d'un meme modele ne different que par le suffixe de
+// revision : on regroupe la-dessus. La ligne affichee reste celle retenue au
+// classement (non masquee) ; l'autre ne sert qu'a remplir la colonne de WER
+// qui lui manque. Un groupe sans aucune ligne visible reste absent, ce qui
+// permet d'ecarter durablement un checkpoint sans perdre ses mesures.
+//
+// rankByWer : un benchmark peut imposer sa metrique de classement
+// (benchmarks.ranking_metric = 'wer' : WER AVEC tons, protocole JML v2.1) ;
+// sinon T-WER la ou les tons sont annotes, WER_seg a defaut.
+function apparier(rows, rankByWer = false) {
+  const groupes = new Map();
+  for (const r of rows) {
+    const cle = r.model_id + "|" + (r.model_revision || "").replace(SUFFIXE_LM, "");
+    if (!groupes.has(cle)) groupes.set(cle, []);
+    groupes.get(cle).push(r);
+  }
+  const sortie = [];
+  for (const membres of groupes.values()) {
+    const visibles = membres.filter((r) => !r.is_hidden);
+    if (!visibles.length) continue;
+    // Configuration retenue = la meilleure selon la metrique qui classe.
+    const rang = (r) => rankByWer ? (r.wer ?? 9e9) : (r.twer ?? r.wer_notone ?? r.wer ?? 9e9);
+    const canon = visibles.reduce((a, b) => (rang(a) <= rang(b) ? a : b));
+    const glouton = membres.find((r) => !avecKenlm(r));
+    const avec = membres.find((r) => avecKenlm(r));
+    sortie.push(Object.assign({}, canon, {
+      wer_greedy: (glouton || canon).wer,
+      wer_lm: avec ? avec.wer : null,
+      a_variante_lm: !!avec,
+    }));
+  }
+  return sortie;
+}
 
 const ONGLETS = [
   ["leaderboard", "Leaderboard"], ["queue", "Queue"],
@@ -85,7 +122,8 @@ const esc = (s) =>
 
 const COLONNES = [
   ["#", null], ["Model", null], ["Type", null],
-  ["WER", "wer"], ["CER", "cer"], ["WER_seg", "wer_notone"],
+  ["WER greedy", "wer_greedy"], ["WER +LM", "wer_lm"],
+  ["CER", "cer"], ["WER_seg", "wer_notone"],
   ["WER_ton", "wer_ton"], ["T-WER", "twer"], ["MER", "mer"], ["WIL", "wil"],
   ["RTFx", "rtfx"], ["Size", "model_params"],
   ["Base model", null], ["Trained on", null],
@@ -117,17 +155,19 @@ function dessinerClassement() {
   const a = document.getElementById("arch").value;
   const d = document.getElementById("dec").value;
   if (a) sel = sel.filter((r) => r.architecture === a);
-  if (d) sel = sel.filter((r) => r.decoder_type === d);
+    if (d) sel = sel.filter((r) => r.decoder_type === d);
   const viseLm = LM_VUES[etat.lm][1];
-  if (viseLm !== null) sel = sel.filter((r) => avecKenlm(r) === viseLm);
+  if (viseLm !== null) sel = sel.filter((r) => !!r.a_variante_lm === viseLm);
   if (document.getElementById("contam").checked)
     sel = sel.filter((r) => !r.contamination_flag);
 
   // Le corpus annote-t-il les tons ? Si oui le T-WER fait foi, sinon le
   // WER_seg : comparer des WER bruts entre conventions tonales différentes
-  // n'aurait aucun sens.
+  // n'aurait aucun sens. Un benchmark peut imposer sa propre métrique
+  // (ranking_metric = 'wer' : WER avec tons, protocole JML v2.1).
+  const rankByWer = bench.ranking_metric === "wer";
   const tonal = rows.some((r) => r.twer !== null && r.twer !== undefined);
-  const metrique = tonal ? "twer" : "wer_notone";
+  const metrique = rankByWer ? "wer" : (tonal ? "twer" : "wer_notone");
   const grand = 9e9;
 
   if (etat.tri) {
@@ -141,13 +181,17 @@ function dessinerClassement() {
 
   const medaille = { 1: "🥇", 2: "🥈", 3: "🥉" };
   const corps = sel.map((r, i) => {
-    const ck = (r.model_revision || "").split(":");
-    const nom = lienModele(r.model_id, ck.length > 1 ? esc(ck.slice(1).join(":")) : null)
+    // Séparateur « # » (benchmarks importés) ou « : » (checkpoint, kenlm).
+    const rev = r.model_revision || "";
+    const sep = rev.includes("#") ? "#" : ":";
+    const ck = rev.split(sep);
+    const nom = lienModele(r.model_id, ck.length > 1 ? esc(ck.slice(1).join(sep)) : null)
       + (r.contamination_flag ? " ⚠️" : "");
     return `<tr>
       <td class="num">${i + 1} ${medaille[i + 1] || ""}</td>
       <td>${nom}</td><td>${TYPES[categorie(r)]}</td>
-      <td class="num">${pct(r.wer)}</td><td class="num">${pct(r.cer)}</td>
+      <td class="num">${pct(r.wer_greedy)}</td>
+      <td class="num">${pct(r.wer_lm)}</td><td class="num">${pct(r.cer)}</td>
       <td class="num">${pct(r.wer_notone)}</td><td class="num">${pct(r.wer_ton)}</td>
       <td class="num">${pct(r.twer)}</td><td class="num">${pct(r.mer)}</td>
       <td class="num">${pct(r.wil)}</td>
@@ -187,7 +231,7 @@ function dessinerClassement() {
      <span><b>${bench.num_utterances ?? "?"}</b> utterances</span>
      <span><b>${bench.duration_hours ?? "?"}</b> hours</span>
      ${bench.is_private ? '<span class="badge">private test set</span>' : ""}
-     <span>ranked by <b>${tonal ? "T-WER" : "WER_seg"}</b></span>
+     <span>ranked by <b>${rankByWer ? "WER (tonal)" : (tonal ? "T-WER" : "WER_seg")}</b></span>
      <span><b>${sel.length}</b> of ${rows.length} models shown</span>
      <span>🔧 <b>${compte.maison}</b>&nbsp;fine-tuned by FonBench · 👥
        <b>${compte.tiers}</b>&nbsp;fine-tuned by the community · 🌍
@@ -201,9 +245,11 @@ function dessinerClassement() {
 
 async function chargerClassement() {
   const id = document.getElementById("bench").value;
+  const bench = etat.benchmarks.find((b) => b.id === id) || {};
   try {
-    etat.resultats = await lire(
-      `results?is_hidden=eq.false&benchmark_id=eq.${encodeURIComponent(id)}&select=*`);
+    etat.resultats = apparier(await lire(
+      `results?benchmark_id=eq.${encodeURIComponent(id)}&select=*`),
+      bench.ranking_metric === "wer");
     dessinerClassement();
   } catch (e) {
     document.getElementById("board").innerHTML =
@@ -244,6 +290,12 @@ async function soumettre(ev) {
   ev.preventDefault();
   const sortie = document.getElementById("submit-out");
   const val = (id) => document.getElementById(id).value.trim();
+  if (!val("f-bench")) {
+    sortie.innerHTML = '<div class="msg"><b>Submissions are closed</b><br>No test set ' +
+      "currently accepts submissions: the active benchmarks are evaluated by the " +
+      "JML team with their own protocol.</div>";
+    return;
+  }
   const modele = val("f-model");
   const bouts = modele.split("/");
   if (bouts.length !== 2 || !bouts[0] || !bouts[1]) {
@@ -465,11 +517,20 @@ async function demarrer() {
     document.getElementById("meta").textContent = `Database unreachable: ${e.message}`;
     return;
   }
-  const options = etat.benchmarks.map((b) =>
-    `<option value="${esc(b.id)}"${b.id === "jml-test-v1" ? " selected" : ""}>
-      ${esc(b.name)} (${b.num_utterances ?? "?"} utterances)</option>`).join("");
-  document.getElementById("bench").innerHTML = options;
-  document.getElementById("f-bench").innerHTML = options;
+  // Le classement s'ouvre sur le benchmark le plus complet.
+  const defautBench = etat.benchmarks.some((x) => x.id === "jml-v2-1")
+    ? "jml-v2-1" : "jml-test-v1";
+  const libelle = (b) =>
+    `${esc(b.name)} (${b.num_utterances ?? "?"} utterances)`;
+  document.getElementById("bench").innerHTML = etat.benchmarks.map((b) =>
+    `<option value="${esc(b.id)}"${b.id === defautBench ? " selected" : ""}>
+      ${libelle(b)}</option>`).join("");
+  // Un benchmark peut fermer ses soumissions (résultats importés, évaluation
+  // faite par JML avec son propre protocole) : il reste visible au
+  // classement mais disparaît du formulaire de soumission.
+  document.getElementById("f-bench").innerHTML = etat.benchmarks
+    .filter((b) => b.accepts_submissions !== false)
+    .map((b) => `<option value="${esc(b.id)}">${libelle(b)}</option>`).join("");
 
   ["bench", "sort", "arch", "dec"].forEach((id) => {
     document.getElementById(id).onchange = () => {

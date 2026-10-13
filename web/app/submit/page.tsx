@@ -212,6 +212,12 @@ export default async function SubmitPage(props: PageProps<"/submit">) {
         quelqu&apos;un d&apos;autre ne consomme pas ton quota — le score existant
         te sera montré directement.
       </p>
+      {benchmarks.length === 0 && (
+        <p className="mb-6 rounded-md border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900">
+          Les soumissions sont fermées : les benchmarks actifs sont évalués par
+          l&apos;équipe JML avec son propre protocole.
+        </p>
+      )}
 
       <Card>
         <CardContent className="pt-6">

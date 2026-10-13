@@ -11,6 +11,7 @@ comme le reste du dépôt.
 
 from __future__ import annotations
 
+import re
 import time
 
 import gradio as gr
@@ -122,8 +123,15 @@ def get_benchmarks() -> list[dict]:
 
 
 def get_results(benchmark_id: str) -> list[dict]:
-    return fetch("results", {"is_hidden": "eq.false",
-                             "benchmark_id": f"eq.{benchmark_id}",
+    """Toutes les lignes, masquées comprises.
+
+    Un modèle peut avoir été évalué en plusieurs configurations de décodage
+    (glouton, puis avec un n-gram externe). Le classement n'affiche qu'une
+    ligne par modèle, mais il a besoin des deux pour remplir les colonnes
+    « WER greedy » et « WER +LM » : on récupère donc tout et c'est
+    `apparier()` qui décide de ce qui s'affiche.
+    """
+    return fetch("results", {"benchmark_id": f"eq.{benchmark_id}",
                              "select": "*"})
 
 
@@ -202,11 +210,11 @@ def lien(model_id: str | None) -> str:
     return f"[{model_id}](https://huggingface.co/{model_id})"
 
 
-COLONNES = ["#", "Model", "Type", "WER", "CER", "WER_seg", "WER_ton", "T-WER",
-            "MER", "WIL", "RTFx", "Size", "Base model", "Trained on",
-            "Architecture", "Decoder"]
-# Seules « Model » (1) et « Base model » (12) portent des liens.
-DTYPES = (["str", "markdown"] + ["str"] * 10 + ["markdown"] + ["str"] * 3)
+COLONNES = ["#", "Model", "Type", "WER greedy", "WER +LM", "CER",
+            "WER_seg", "WER_ton", "T-WER", "MER", "WIL", "RTFx", "Size",
+            "Base model", "Trained on", "Architecture", "Decoder"]
+# Seules « Model » (1) et « Base model » (13) portent des liens.
+DTYPES = (["str", "markdown"] + ["str"] * 11 + ["markdown"] + ["str"] * 3)
 
 
 def avec_kenlm(r: dict) -> bool:
@@ -219,14 +227,62 @@ def avec_kenlm(r: dict) -> bool:
     return ":kenlm" in (r.get("model_revision") or "")
 
 
-LM_VUES = {"All decoding": None, "kenlm LM": True, "No LM": False}
+LM_VUES = {"All decoding": None, "With LM": True, "No LM": False}
+
+_SUFFIXE_LM = re.compile(r":kenlm-[^:]*$")
+
+
+def apparier(rows: list[dict], rank_by_wer: bool = False) -> list[dict]:
+    """Une ligne par modèle, portant les deux WER de décodage.
+
+    Les configurations d'un même modèle ne diffèrent que par le suffixe de
+    révision (« …:kenlm-a0.6-b100 ») : on regroupe là-dessus. La ligne
+    affichée reste celle retenue au classement (non masquée) ; l'autre ne
+    sert qu'à renseigner la colonne de WER qui lui manque.
+
+    Un groupe dont AUCUNE ligne n'est visible reste absent : c'est ce qui
+    permet d'écarter durablement un checkpoint sans perdre ses mesures.
+    """
+    groupes: dict[tuple, list[dict]] = {}
+    for r in rows:
+        base = _SUFFIXE_LM.sub("", r.get("model_revision") or "")
+        groupes.setdefault((r["model_id"], base), []).append(r)
+
+    sortie = []
+    for membres in groupes.values():
+        visibles = [r for r in membres if not r.get("is_hidden")]
+        if not visibles:
+            continue
+        # Configuration retenue = la meilleure selon la métrique qui classe
+        # (T-WER sur un corpus annoté en tons, WER_seg sinon). La choisir au
+        # WER alors que le tableau trie au T-WER donnerait des lignes dont le
+        # rang contredit le contenu.
+        def rang(r):
+            # Un benchmark peut imposer le WER avec tons (ranking_metric).
+            for cle in (("wer",) if rank_by_wer
+                        else ("twer", "wer_notone", "wer")):
+                if r.get(cle) is not None:
+                    return r[cle]
+            return 9e9
+
+        canonique = min(visibles, key=rang)
+        ligne = dict(canonique)
+        glouton = next((r for r in membres if not avec_kenlm(r)), None)
+        avec = next((r for r in membres if avec_kenlm(r)), None)
+        ligne["wer_greedy"] = (glouton or canonique).get("wer")
+        ligne["wer_lm"] = avec.get("wer") if avec else None
+        ligne["a_variante_lm"] = avec is not None
+        sortie.append(ligne)
+    return sortie
 
 
 def build_table(benchmark_id: str, vue: str, archs: list[str],
                 decoders: list[str], hide_contaminated: bool, sort_by: str,
                 lm: str = "All decoding"):
     try:
-        rows = get_results(benchmark_id)
+        bench = next((b for b in get_benchmarks() if b["id"] == benchmark_id), {})
+        rank_by_wer = bench.get("ranking_metric") == "wer"
+        rows = apparier(get_results(benchmark_id), rank_by_wer)
     except Exception as exc:  # noqa: BLE001
         return (pd.DataFrame({"Error": [f"Database unreachable: {exc}"]}),
                 "", "", gr.update(), gr.update())
@@ -244,7 +300,7 @@ def build_table(benchmark_id: str, vue: str, archs: list[str],
         sel = [r for r in sel if r.get("decoder_type") in decoders]
     vise_lm = LM_VUES.get(lm)
     if vise_lm is not None:
-        sel = [r for r in sel if avec_kenlm(r) is vise_lm]
+        sel = [r for r in sel if bool(r.get("a_variante_lm")) is vise_lm]
     if hide_contaminated:
         sel = [r for r in sel if not r.get("contamination_flag")]
 
@@ -252,7 +308,7 @@ def build_table(benchmark_id: str, vue: str, archs: list[str],
     # classe sur le WER_seg — comparer des WER bruts entre corpus dont les
     # conventions tonales diffèrent n'aurait aucun sens.
     tonal = any(r.get("twer") is not None for r in rows)
-    metric = "twer" if tonal else "wer_notone"
+    metric = "wer" if rank_by_wer else ("twer" if tonal else "wer_notone")
     if sort_by == "Speed (RTFx)":
         sel = sorted(sel, key=lambda r: -(r.get("rtfx") or 0))
     elif sort_by == "Model size":
@@ -265,13 +321,22 @@ def build_table(benchmark_id: str, vue: str, archs: list[str],
     for i, r in enumerate(sel, 1):
         medaille = {1: "🥇", 2: "🥈", 3: "🥉"}.get(i, "")
         nom = lien(r["model_id"])
+        # Plusieurs configurations d'un meme depot (checkpoints, decodages)
+        # portent le meme identifiant : la revision les distingue.
+        # Separateur « # » (benchmarks importes) ou « : » (checkpoint, kenlm).
+        rev = r.get("model_revision") or ""
+        sep = "#" if "#" in rev else ":"
+        ck = rev.split(sep, 1)
+        if len(ck) > 1 and ck[1]:
+            nom += f"<br><small>↳ {ck[1]}</small>"
         if r.get("contamination_flag"):
             nom += " ⚠️"
         data.append({
             "#": f"{i} {medaille}".strip(),
             "Model": nom,
             "Type": TYPES[categorie(r)],
-            "WER": pct(r.get("wer")),
+            "WER greedy": pct(r.get("wer_greedy")),
+            "WER +LM": pct(r.get("wer_lm")),
             "CER": pct(r.get("cer")),
             "WER_seg": pct(r.get("wer_notone")),
             "WER_ton": pct(r.get("wer_ton")),
@@ -289,7 +354,6 @@ def build_table(benchmark_id: str, vue: str, archs: list[str],
                         + (" + kenlm" if avec_kenlm(r) else "")),
         })
 
-    bench = next((b for b in get_benchmarks() if b["id"] == benchmark_id), {})
     compte = {c: sum(1 for r in sel if categorie(r) == c)
               for c in ("maison", "tiers", "base")}
     meta = (
@@ -299,7 +363,7 @@ def build_table(benchmark_id: str, vue: str, archs: list[str],
         f"<span><b>{bench.get('duration_hours', '?')}</b> hours</span>"
         + ("<span class='fb-badge'>private test set</span>"
            if bench.get("is_private") else "")
-        + f"<span>ranked by <b>{'T-WER' if tonal else 'WER_seg'}</b></span>"
+        + f"<span>ranked by <b>{'WER (tonal)' if rank_by_wer else ('T-WER' if tonal else 'WER_seg')}</b></span>"
         + f"<span><b>{len(sel)}</b> of {len(rows)} models shown</span>"
         # Un compteur nu (« 16 community ») ne dit pas ce qu'il compte :
         # on écrit la phrase en entier.
@@ -398,6 +462,10 @@ def build_queue():
 
 def submit(model_id: str, hf_username: str, contact: str, note: str,
            benchmark_id: str, train_data: str, train_hours, base_model: str):
+    if not benchmark_id:
+        return ("### Submissions are closed\n"
+                "No test set currently accepts submissions: the active "
+                "benchmarks are evaluated by the JML team with their own protocol.")
     model_id = (model_id or "").strip()
     if "/" not in model_id or len(model_id.split("/")) != 2 or \
             not all(model_id.split("/")):
@@ -619,8 +687,17 @@ def build_ui() -> gr.Blocks:
         benchs = []
     choix = [(f"{b['name']} ({b.get('num_utterances', '?')} utterances)",
               b["id"]) for b in benchs]
+    # Un benchmark peut fermer ses soumissions (résultats importés, évaluation
+    # faite par JML) : visible au classement, absent du formulaire.
+    choix_soumission = [(f"{b['name']} ({b.get('num_utterances', '?')} utterances)",
+                         b["id"]) for b in benchs
+                        if b.get("accepts_submissions") is not False]
+    # Le classement s'ouvre sur le benchmark le plus complet ; le formulaire,
+    # lui, garde un benchmark qui accepte encore les soumissions.
+    defaut_classement = "jml-v2-1" if any(b["id"] == "jml-v2-1" for b in benchs) else None
     defaut = "jml-test-v1" if any(b["id"] == "jml-test-v1" for b in benchs) \
         else (benchs[0]["id"] if benchs else "")
+    defaut_classement = defaut_classement or defaut
 
     # Gradio 6 : `theme` et `css` se passent à launch(), plus au constructeur.
     with gr.Blocks(title="FonBench — Fon ASR leaderboard") as demo:
@@ -641,7 +718,7 @@ def build_ui() -> gr.Blocks:
                 with gr.Column(elem_classes="fb-filters"):
                     with gr.Row(equal_height=True):
                         with gr.Column(scale=5, min_width=190):
-                            b_sel = gr.Dropdown(choix, value=defaut,
+                            b_sel = gr.Dropdown(choix, value=defaut_classement,
                                                 label="Test set")
                         with gr.Column(scale=3, min_width=160):
                             tri = gr.Dropdown(
@@ -717,7 +794,9 @@ def build_ui() -> gr.Blocks:
                     s_hours = gr.Number(label="Hours of Fon audio (optional)",
                                         precision=1, minimum=0)
                 s_note = gr.Textbox(label="Note (optional)", lines=2)
-                s_bench = gr.Dropdown(choix, value=defaut, label="Test set")
+                s_bench = gr.Dropdown(choix_soumission,
+                                      value=(choix_soumission[0][1] if choix_soumission else None),
+                                      label="Test set")
                 s_out = gr.Markdown()
                 gr.Button("Submit", variant="primary").click(
                     submit,
