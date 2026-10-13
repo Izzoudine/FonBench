@@ -21,7 +21,7 @@ import {
 
 export const dynamic = "force-dynamic";
 
-type SortKey = "score" | "wer" | "cer" | "rtfx" | "size";
+type SortKey = "score" | "wer" | "cer" | "cer_seg" | "rtfx" | "size";
 
 function formatPct(value: number | null) {
   if (value == null) return "—";
@@ -124,7 +124,7 @@ export default async function HomePage(props: PageProps<"/">) {
   // Ce benchmark annote-t-il les tons ? (au moins un T-WER présent)
   const toneAnnotated = results.some((r) => r.twer != null);
   const rankByWer = activeBenchmark?.ranking_metric === "wer";
-  const scoreLabel = rankByWer ? "WER tonal" : toneAnnotated ? "T-WER" : "WER_seg";
+  const scoreLabel = rankByWer ? "WER" : toneAnnotated ? "T-WER" : "WER_seg";
 
   const SORTABLE: {
     key: SortKey;
@@ -136,14 +136,16 @@ export default async function HomePage(props: PageProps<"/">) {
       key: "score",
       label: scoreLabel,
       hint: rankByWer
-        ? "WER tonal = WER calculé en gardant les tons (protocole JML v2.1) : une erreur de ton compte comme une erreur de mot"
+        ? "WER avec tons (protocole JML v2.1) : une erreur de ton compte comme une erreur de mot"
         : toneAnnotated
         ? "T-WER = WER_seg + 2·WER_ton — métrique phare : double pénalité sur les erreurs tonales (corpus annoté en tons)"
         : "WER_seg = WER après suppression des tons — justesse phonétique, comparable même sans annotation tonale",
     },
-    { key: "wer", label: rankByWer ? "WER_seg" : "WER" },
-    { key: "cer", label: "CER" },
-    { key: "rtfx", label: "RTFx", hint: "Durée audio / temps de traitement — plus haut = plus rapide (dépend du GPU)" },
+    { key: "wer", label: rankByWer ? "WER sans tons" : "WER" },
+    { key: "cer", label: rankByWer ? "CER" : "CER" },
+    ...(rankByWer
+      ? [{ key: "cer_seg" as SortKey, label: "CER sans tons" }]
+      : [{ key: "rtfx" as SortKey, label: "RTFx", hint: "Durée audio / temps de traitement — plus haut = plus rapide (dépend du GPU)" }]),
     { key: "size", label: "Taille", hiddenSm: true },
   ];
 
@@ -160,6 +162,9 @@ export default async function HomePage(props: PageProps<"/">) {
         break;
       case "cer":
         diff = a.cer - b.cer;
+        break;
+      case "cer_seg":
+        diff = (a.cer_notone ?? 9e9) - (b.cer_notone ?? 9e9);
         break;
       case "rtfx":
         // Plus haut = mieux : on met les plus rapides d'abord par défaut.
@@ -388,7 +393,9 @@ export default async function HomePage(props: PageProps<"/">) {
                     {formatPct(r.cer)}
                   </TableCell>
                   <TableCell className="text-right tabular-nums text-muted-foreground">
-                    {r.rtfx != null ? `${r.rtfx.toLocaleString("fr-FR")}×` : "—"}
+                    {rankByWer
+                      ? formatPct(r.cer_notone)
+                      : r.rtfx != null ? `${r.rtfx.toLocaleString("fr-FR")}×` : "—"}
                   </TableCell>
                   <TableCell className="hidden text-right tabular-nums text-muted-foreground sm:table-cell">
                     {formatParams(r.model_params)}
@@ -405,7 +412,8 @@ export default async function HomePage(props: PageProps<"/">) {
         {rankByWer ? (
           <>
             {" "}: WER en gardant les tons (protocole JML v2.1, IC95 par locuteur
-            dans le rapport) ; WER_seg = même calcul sans les tons.
+            dans le rapport). « Sans tons » = même calcul après suppression des
+            marques de ton, pour le WER comme pour le CER.
           </>
         ) : toneAnnotated ? (
           <>

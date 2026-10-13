@@ -210,11 +210,11 @@ def lien(model_id: str | None) -> str:
     return f"[{model_id}](https://huggingface.co/{model_id})"
 
 
-COLONNES = ["#", "Model", "Type", "WER greedy", "WER +LM", "CER",
-            "WER_seg", "WER_ton", "T-WER", "MER", "WIL", "RTFx", "Size",
-            "Base model", "Trained on", "Architecture", "Decoder"]
-# Seules « Model » (1) et « Base model » (13) portent des liens.
-DTYPES = (["str", "markdown"] + ["str"] * 11 + ["markdown"] + ["str"] * 3)
+COLONNES = ["#", "Model", "Type", "WER", "WER (no tones)", "CER",
+            "CER (no tones)", "Size", "Base model", "Trained on",
+            "Architecture", "Decoder"]
+# Seules « Model » (1) et « Base model » (8) portent des liens.
+DTYPES = (["str", "markdown"] + ["str"] * 6 + ["markdown"] + ["str"] * 3)
 
 
 def avec_kenlm(r: dict) -> bool:
@@ -309,9 +309,7 @@ def build_table(benchmark_id: str, vue: str, archs: list[str],
     # conventions tonales diffèrent n'aurait aucun sens.
     tonal = any(r.get("twer") is not None for r in rows)
     metric = "wer" if rank_by_wer else ("twer" if tonal else "wer_notone")
-    if sort_by == "Speed (RTFx)":
-        sel = sorted(sel, key=lambda r: -(r.get("rtfx") or 0))
-    elif sort_by == "Model size":
+    if sort_by == "Model size":
         sel = sorted(sel, key=lambda r: (r.get("model_params") or 0))
     else:
         sel = sorted(sel,
@@ -335,15 +333,10 @@ def build_table(benchmark_id: str, vue: str, archs: list[str],
             "#": f"{i} {medaille}".strip(),
             "Model": nom,
             "Type": TYPES[categorie(r)],
-            "WER greedy": pct(r.get("wer_greedy")),
-            "WER +LM": pct(r.get("wer_lm")),
+            "WER": pct(r.get("wer")),
+            "WER (no tones)": pct(r.get("wer_notone")),
             "CER": pct(r.get("cer")),
-            "WER_seg": pct(r.get("wer_notone")),
-            "WER_ton": pct(r.get("wer_ton")),
-            "T-WER": pct(r.get("twer")),
-            "MER": pct(r.get("mer")),
-            "WIL": pct(r.get("wil")),
-            "RTFx": "—" if not r.get("rtfx") else f"{float(r['rtfx']):.1f}×",
+            "CER (no tones)": pct(r.get("cer_notone")),
             "Size": params_txt(r.get("model_params")),
             "Base model": lien(r.get("base_model")),
             "Trained on": train_txt(r),
@@ -363,7 +356,7 @@ def build_table(benchmark_id: str, vue: str, archs: list[str],
         f"<span><b>{bench.get('duration_hours', '?')}</b> hours</span>"
         + ("<span class='fb-badge'>private test set</span>"
            if bench.get("is_private") else "")
-        + f"<span>ranked by <b>{'WER (tonal)' if rank_by_wer else ('T-WER' if tonal else 'WER_seg')}</b></span>"
+        + f"<span>ranked by <b>{'WER' if rank_by_wer else ('T-WER' if tonal else 'WER_seg')}</b></span>"
         + f"<span><b>{len(sel)}</b> of {len(rows)} models shown</span>"
         # Un compteur nu (« 16 community ») ne dit pas ce qu'il compte :
         # on écrit la phrase en entier.
@@ -377,9 +370,8 @@ def build_table(benchmark_id: str, vue: str, archs: list[str],
         + "</div>"
     )
     legende = (
-        "All error rates in **%**, lower is better — except **RTFx**, where "
-        "higher means faster. **⚠️** marks a model likely trained on this "
-        "test set: its score is not comparable."
+        "All error rates in **%**, lower is better. **⚠️** marks a model "
+        "likely trained on this test set: its score is not comparable."
     )
     return (pd.DataFrame(data, columns=COLONNES), meta, legende,
             gr.update(choices=all_archs), gr.update(choices=all_decs))
@@ -391,16 +383,14 @@ NOTE_METRIQUES = """
 Fon is a **tonal** language: tones are written with diacritics (á, ɔ́, ě…)
 and change the meaning of words. But Fon corpora don't follow the same
 convention — some mark no tone at all. A raw WER therefore isn't comparable
-from one corpus to the next. Hence three families of measures.
+from one corpus to the next. Hence two views of the same errors.
 
 | Metric | What it tells you |
 |---|---|
-| **WER_seg** | Word errors with **tones stripped**. Measures phonetic accuracy and stays comparable across every corpus. |
-| **WER_ton** | Errors on tone marks alone. Shown as “—” when the corpus doesn't annotate tones, so the figure is never misleading. |
-| **T-WER** | `WER_seg + 2 × WER_ton`. The headline metric: it penalises tone mistakes twice over. |
-| WER, CER | Word and character errors, tones included. The classic reference points. |
-| MER, WIL | *Match error rate* and *word information lost* — more robust when a model produces many insertions. |
-| RTFx | Seconds of audio processed per second of compute. **Higher is faster.** |
+| **WER** | Word error rate, **tones included**: a wrong tone makes the word wrong. |
+| **WER (no tones)** | The same word errors after **stripping tone marks**. Measures phonetic accuracy and stays comparable across every corpus. |
+| **CER** | Character error rate, tones included. |
+| **CER (no tones)** | The same character errors after stripping tone marks. |
 
 **Model types.** 🌍 *General-purpose* models were not built for Fon: some
 are multilingual systems that do cover it among a thousand other languages
@@ -418,9 +408,6 @@ head or a vocabulary they transcribe nothing. They show up only in the
 **Base model** column, as the starting point of the models that were
 fine-tuned from them.
 
-**Speed.** RTFx depends on the hardware, which is recorded with each score.
-Models measured on the Space's shared GPU are not directly comparable to
-models measured on a dedicated L4 — only compare speeds at equal hardware.
 """
 
 
@@ -722,8 +709,7 @@ def build_ui() -> gr.Blocks:
                                                 label="Test set")
                         with gr.Column(scale=3, min_width=160):
                             tri = gr.Dropdown(
-                                ["Quality (ranking metric)", "Speed (RTFx)",
-                                 "Model size"],
+                                ["Quality (ranking metric)", "Model size"],
                                 value="Quality (ranking metric)",
                                 label="Sort by")
                         with gr.Column(scale=3, min_width=160):

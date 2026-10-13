@@ -122,10 +122,9 @@ const esc = (s) =>
 
 const COLONNES = [
   ["#", null], ["Model", null], ["Type", null],
-  ["WER greedy", "wer_greedy"], ["WER +LM", "wer_lm"],
-  ["CER", "cer"], ["WER_seg", "wer_notone"],
-  ["WER_ton", "wer_ton"], ["T-WER", "twer"], ["MER", "mer"], ["WIL", "wil"],
-  ["RTFx", "rtfx"], ["Size", "model_params"],
+  ["WER", "wer"], ["WER (no tones)", "wer_notone"],
+  ["CER", "cer"], ["CER (no tones)", "cer_notone"],
+  ["Size", "model_params"],
   ["Base model", null], ["Trained on", null],
   ["Architecture", null], ["Decoder", null],
 ];
@@ -174,8 +173,7 @@ function dessinerClassement() {
     sel.sort((x, y) => etat.sens * ((x[etat.tri] ?? grand) - (y[etat.tri] ?? grand)));
   } else {
     const mode = document.getElementById("sort").value;
-    if (mode === "speed") sel.sort((x, y) => (y.rtfx ?? 0) - (x.rtfx ?? 0));
-    else if (mode === "size") sel.sort((x, y) => (x.model_params ?? 0) - (y.model_params ?? 0));
+    if (mode === "size") sel.sort((x, y) => (x.model_params ?? 0) - (y.model_params ?? 0));
     else sel.sort((x, y) => (x[metrique] ?? grand) - (y[metrique] ?? grand));
   }
 
@@ -190,12 +188,8 @@ function dessinerClassement() {
     return `<tr>
       <td class="num">${i + 1} ${medaille[i + 1] || ""}</td>
       <td>${nom}</td><td>${TYPES[categorie(r)]}</td>
-      <td class="num">${pct(r.wer_greedy)}</td>
-      <td class="num">${pct(r.wer_lm)}</td><td class="num">${pct(r.cer)}</td>
-      <td class="num">${pct(r.wer_notone)}</td><td class="num">${pct(r.wer_ton)}</td>
-      <td class="num">${pct(r.twer)}</td><td class="num">${pct(r.mer)}</td>
-      <td class="num">${pct(r.wil)}</td>
-      <td class="num">${r.rtfx ? (+r.rtfx).toFixed(1) + "×" : "—"}</td>
+      <td class="num">${pct(r.wer)}</td><td class="num">${pct(r.wer_notone)}</td>
+      <td class="num">${pct(r.cer)}</td><td class="num">${pct(r.cer_notone)}</td>
       <td class="num">${taille(r.model_params)}</td>
       <td>${lienModele(r.base_model, null)}</td>
       <td>${esc(entraineSur(r))}</td>
@@ -208,7 +202,7 @@ function dessinerClassement() {
     `<thead><tr>${COLONNES.map(([t, c], i) =>
       `<th data-col="${c || ""}" title="${c ? "Trier" : ""}">${t}${
         etat.tri === c && c ? (etat.sens > 0 ? " ▲" : " ▼") : ""}</th>`).join("")}
-     </tr></thead><tbody>${corps || '<tr><td colspan="16">Aucun modèle.</td></tr>'}</tbody>`;
+     </tr></thead><tbody>${corps || '<tr><td colspan="12">Aucun modèle.</td></tr>'}</tbody>`;
 
   document.querySelectorAll("#board th[data-col]").forEach((th) => {
     const c = th.dataset.col;
@@ -231,16 +225,16 @@ function dessinerClassement() {
      <span><b>${bench.num_utterances ?? "?"}</b> utterances</span>
      <span><b>${bench.duration_hours ?? "?"}</b> hours</span>
      ${bench.is_private ? '<span class="badge">private test set</span>' : ""}
-     <span>ranked by <b>${rankByWer ? "WER (tonal)" : (tonal ? "T-WER" : "WER_seg")}</b></span>
+     <span>ranked by <b>${rankByWer ? "WER" : (tonal ? "T-WER" : "WER_seg")}</b></span>
      <span><b>${sel.length}</b> of ${rows.length} models shown</span>
      <span>🔧 <b>${compte.maison}</b>&nbsp;fine-tuned by FonBench · 👥
        <b>${compte.tiers}</b>&nbsp;fine-tuned by the community · 🌍
        <b>${compte.base}</b>&nbsp;general-purpose</span>`;
 
   document.getElementById("legend").innerHTML =
-    "All error rates in <b>%</b>, lower is better — except <b>RTFx</b>, where " +
-    "higher means faster. <b>⚠️</b> marks a model likely trained on this test " +
-    "set: its score is not comparable. Click a column header to sort.";
+    "All error rates in <b>%</b>, lower is better. <b>⚠️</b> marks a model " +
+    "likely trained on this test set: its score is not comparable. Click a " +
+    "column header to sort.";
 }
 
 async function chargerClassement() {
@@ -345,20 +339,16 @@ const NOTE_METRIQUES = `
 <p>Fon is a <b>tonal</b> language: tones are written with diacritics (á, ɔ́, ě…)
 and change the meaning of words. But Fon corpora don't follow the same
 convention — some mark no tone at all. A raw WER therefore isn't comparable
-from one corpus to the next. Hence three families of measures.</p>
+from one corpus to the next. Hence two views of the same errors.</p>
 <table>
 <tr><th>Metric</th><th>What it tells you</th></tr>
-<tr><td><b>WER_seg</b></td><td>Word errors with <b>tones stripped</b>. Measures
- phonetic accuracy and stays comparable across every corpus.</td></tr>
-<tr><td><b>WER_ton</b></td><td>Errors on tone marks alone. Shown as “—” when the
- corpus doesn't annotate tones, so the figure is never misleading.</td></tr>
-<tr><td><b>T-WER</b></td><td><code>WER_seg + 2 × WER_ton</code>. The headline
- metric: it penalises tone mistakes twice over.</td></tr>
-<tr><td>WER, CER</td><td>Word and character errors, tones included.</td></tr>
-<tr><td>MER, WIL</td><td><i>Match error rate</i> and <i>word information lost</i>
- — more robust when a model produces many insertions.</td></tr>
-<tr><td>RTFx</td><td>Seconds of audio per second of compute. <b>Higher is
- faster.</b></td></tr>
+<tr><td><b>WER</b></td><td>Word error rate, <b>tones included</b>: a wrong tone
+ makes the word wrong.</td></tr>
+<tr><td><b>WER (no tones)</b></td><td>The same word errors after <b>stripping tone
+ marks</b>. Measures phonetic accuracy and stays comparable across every corpus.</td></tr>
+<tr><td><b>CER</b></td><td>Character error rate, tones included.</td></tr>
+<tr><td><b>CER (no tones)</b></td><td>The same character errors after stripping tone
+ marks.</td></tr>
 </table>
 <p><b>Model types.</b> 🌍 <i>General-purpose</i> models were not built for Fon:
 some are multilingual systems that do cover it among a thousand other languages
@@ -372,9 +362,7 @@ models were fine-tuned on Fon.</p>
 <code>facebook/wav2vec2-large-xlsr-53</code> — cannot appear here at all: without
 a CTC head or a vocabulary they transcribe nothing. They show up only in the
 <b>Base model</b> column, as the starting point of the models fine-tuned from
-them.</p>
-<p><b>Speed.</b> RTFx depends on the hardware, recorded with each score. Only
-compare speeds at equal hardware.</p>`;
+them.</p>`;
 
 const FINE_TUNING = `
 <h3>The FonBench fine-tuning runs</h3>

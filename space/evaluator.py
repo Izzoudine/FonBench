@@ -103,6 +103,20 @@ SEQ2SEQ_TYPES = {
     "speech_encoder_decoder", "seamless_m4t", "seamless_m4t_v2",
 }
 
+# EXCEPTION AU « AUCUN CODE DE DÉPÔT » — liste blanche explicite.
+# Un modèle dont la tête CTC prédit des syllabes ne se décode pas avec les
+# classes transformers standard : il faut son propre paquet. Ce paquet n'est
+# exécuté QUE pour les dépôts listés ici, et QU'À LA RÉVISION figée ci-dessous
+# (code relu avant l'ajout) : une modification ultérieure du dépôt n'est
+# jamais exécutée. Aucun autre modèle ne passe par ce chemin.
+TRUSTED_RUNNERS = {
+    "asrDIL/fonglab-asr-w2vbert": {
+        "revision": "0550598179ed0535ca2c6802a8bfcb09a940d580",  # fonasr 0.8.0
+        "tag": "kenlm-a0.3-b1.0-nlm",   # affiché : le système complet, LM + rescorage
+        "chunk": 50,    # le décodage avec LM tourne sur CPU dans le même créneau
+    },
+}
+
 _state = {"message": "démarrage…", "model": None, "done": 0, "total": 0}
 
 
@@ -174,7 +188,12 @@ def load_corpus(bench: dict):
     """Charge le corpus de test. Gardé en mémoire entre deux évaluations."""
     from datasets import Audio, load_dataset
 
-    key = (bench["hf_dataset_id"], bench.get("hf_revision"), bench["hf_split"])
+    # La taille de l'échantillon fait partie de la clé : deux benchmarks sur le
+    # même dépôt (l'un complet, l'autre tiré à N clips) ne doivent pas se
+    # partager un corpus en cache, sans quoi l'évaluation complète tournerait
+    # sur l'échantillon et enregistrerait ce score comme celui du test entier.
+    key = (bench["hf_dataset_id"], bench.get("hf_revision"), bench["hf_split"],
+           bench.get("sample_size"), bench.get("sample_seed"))
     if key in _dataset_cache:
         return _dataset_cache[key]
 
@@ -301,6 +320,82 @@ class Transcriber:
         return "HF Space CPU"
 
 
+class FonasrTranscriber:
+    """Système `fonasr` (liste blanche TRUSTED_RUNNERS), révision figée.
+
+    Décodage complet : faisceau 4-grammes sur syllabes puis rescorage LSTM
+    (lm=True, nlm=True). lm=True et non le défaut : sans le paquet `kenlm`, le
+    défaut retomberait en silence sur du glouton, que le classement afficherait
+    pourtant comme un système avec LM.
+    """
+
+    seq2seq = False
+    architecture = "wav2vec2-bert"
+    decoder_type = "ctc"
+
+    def __init__(self, model_id: str, revision: str):
+        # La garde d'abord, avant tout import ou téléchargement.
+        spec = TRUSTED_RUNNERS[model_id]
+        sha = revision.split(":")[0]
+        if sha != spec["revision"]:
+            raise RuntimeError("Révision non autorisée pour ce modèle.")
+
+        import sys
+        import tempfile
+
+        import torch
+        from huggingface_hub import snapshot_download
+
+        self.torch = torch
+        self.model_id = model_id
+        self.chunk_size = spec["chunk"]
+
+        # local_dir : de vrais fichiers. Dans le cache du Hub, __init__.py est
+        # un lien vers blobs/, et fonasr retrouve ses poids via
+        # Path(__file__).resolve() — il chercherait vocab.json au mauvais endroit.
+        dossier = os.path.join(tempfile.gettempdir(), f"fonasr_{sha[:8]}")
+        snapshot_download(
+            model_id, revision=sha, token=_DATA_TOKEN, local_dir=dossier,
+            allow_patterns=["fonasr/*"],
+            ignore_patterns=["fonasr/tests/*", "fonasr/__pycache__/*"],
+        )
+        os.environ["FONASR_DIR"] = os.path.join(dossier, "fonasr")
+        sys.path.insert(0, dossier)
+        import fonasr
+
+        self.fonasr = fonasr
+        # Chargé ici, dans le processus principal : le créneau GPU est un
+        # processus dérivé, tout ce qu'il chargerait lui-même serait perdu
+        # d'une tranche à l'autre. Mais ce thread n'a pas l'émulation CUDA de
+        # ZeroGPU : fonasr choisit « cuda » dès que torch.cuda.is_available()
+        # et y déplace le modèle, ce qui lève. On masque donc la disponibilité
+        # le temps du chargement (modèle sur CPU) ; le passage sur GPU se fait
+        # dans transcribe(), à l'intérieur du créneau.
+        disponible = torch.cuda.is_available
+        torch.cuda.is_available = lambda: False
+        try:
+            modele = fonasr._load()[0]
+        finally:
+            torch.cuda.is_available = disponible
+        self.model_params = sum(p.numel() for p in modele.parameters())
+        log(f"fonasr {fonasr.__version__} chargé ({self.model_params / 1e6:.0f} M)")
+
+    def transcribe(self, arrays: list) -> list[str]:
+        """Une tranche, depuis un créneau GPU."""
+        modele, fe, units, neww, dev = self.fonasr._state
+        if self.torch.cuda.is_available() and dev != "cuda":
+            self.fonasr._state = (modele.to("cuda"), fe, units, neww, "cuda")
+        return [self.fonasr.transcribe(a, lm=True, nlm=True) for a in arrays]
+
+    def hardware(self) -> str:
+        try:
+            if self.torch.cuda.is_available():
+                return f"HF Space ZeroGPU ({self.torch.cuda.get_device_name(0)})"
+        except Exception:  # noqa: BLE001
+            pass
+        return "HF Space CPU"
+
+
 # Le modèle reste une variable de module : ZeroGPU exécute la fonction
 # décorée dans un processus dérivé, qui hérite de la mémoire sans rien
 # sérialiser. Le passer en argument recopierait tout le modèle à chaque appel.
@@ -325,6 +420,12 @@ def _is_quota_error(exc: Exception) -> bool:
 def check_model(model_id: str) -> str:
     """Révision figée du modèle. Lève si le dépôt est inutilisable."""
     from huggingface_hub import HfApi
+
+    confiance = TRUSTED_RUNNERS.get(model_id)
+    if confiance:
+        # Dépôt privé par décision de ses propriétaires : on ne le sonde pas,
+        # la révision exécutable est celle qui a été relue, pas la dernière.
+        return f"{confiance['revision']}:{confiance['tag']}"
 
     # Sans token : un modèle soumis doit être public pour être vérifiable.
     api = HfApi(token=False)
@@ -371,7 +472,9 @@ def run_job(job: dict) -> None:
         return
 
     global _CURRENT
-    tr = _CURRENT = Transcriber(model_id, revision)
+    tr = _CURRENT = (FonasrTranscriber(model_id, revision)
+                     if model_id in TRUSTED_RUNNERS
+                     else Transcriber(model_id, revision))
     chunk = tr.chunk_size
 
     saved = job.get("progress") or {}
