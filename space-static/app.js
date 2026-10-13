@@ -34,7 +34,9 @@ const LM_VUES = [
   ["No LM", false],
 ];
 
-const avecKenlm = (r) => (r.model_revision || "").includes(":kenlm");
+// Variante avec LM : suffixe « :kenlm-… » (soumissions FonBench), « #kenlm… » (benchmark JML v2.1, externes)
+// ou « + KenLM » dans le nom (systèmes JML v2.1).
+const avecKenlm = (r) => /[:#]kenlm|\+\s*kenlm/i.test(r.model_revision || "");
 
 const SUFFIXE_LM = /:kenlm-[^:]*$/;
 

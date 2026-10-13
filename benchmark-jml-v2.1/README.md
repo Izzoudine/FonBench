@@ -99,3 +99,35 @@ Tableaux complets (IC95, CER) : `resultats/tableaux.md`. Vérifications faites a
 énoncés ; chaque chiffre du journal des modèles externes identique au tableau ; les 106 lignes déjà publiées le 10/10
 inchangées ; aucun ancien modèle JML ; aucune donnée privée ni jeton dans ce dossier ; migration testée deux fois de suite sur
 PostgreSQL avec le schéma FonBench (67 + 65 résultats).
+
+## 7. Ajout du 13/10/2026 : `asrDIL/fonglab-asr-w2vbert` (fonasr 0.8.0)
+
+Migration : `supabase/migrations/20261013120000_jml_v2_1_asrdil.sql` (3 lignes, rejouable). Révision évaluée :
+`0550598179ed0535ca2c6802a8bfcb09a940d580`. Évalué par JML sur le test v2.1 complet avec le protocole ci-dessus.
+
+**Exception au protocole** : ce modèle ne fonctionne qu'avec son propre code (`fonasr` : pièces syllabiques, LM 4-gramme,
+rescorage LSTM). Ce code a été relu avant exécution (aucun appel réseau ni commande système hors ffmpeg), les fichiers
+`.pyc` du dépôt ont été écartés, et `nlm.pt` est chargé en `weights_only=True`. Exception validée par JML le 13/10/2026.
+
+**Contamination (`contamination_flag = true`)** : d'après la fiche du modèle, il a été entraîné sur des données JML
+antérieures qui contiennent la plupart des voix du test ; seules 19 voix y sont déclarées inédites. Sur ses 2 188 clips
+« sans fuite » (liste `splits/test_unseen_voices_texts.txt` du dépôt), 14 locuteurs de notre manifeste.
+
+| % | WER avec tons | CER avec tons | WER sans tons | CER sans tons |
+|---|---|---|---|---|
+| **Test complet (6 382)** | | | | |
+| asrDIL glouton | 16,41 | 6,07 | 11,53 | 4,76 |
+| asrDIL + LM 4-gramme | 14,48 | 5,49 | 10,15 | 4,36 |
+| asrDIL + LM + LSTM (`nlm=True`) | 14,31 | 5,53 | 9,98 | 4,39 |
+| JML vote (piste 2) | 14,19 | 5,37 | 9,67 | 4,21 |
+| **2 188 clips « sans fuite » d'asrDIL** | | | | |
+| asrDIL + LM + LSTM | 14,35 | 5,26 | 9,89 | 4,15 |
+| JML vote (piste 2) | 13,31 | 4,75 | 8,86 | 3,65 |
+
+Test complet, écart apparié par locuteur (JML vote − asrDIL + LM + LSTM) : WER avec tons −0,13 [−0,41 ; +0,18] (p 0,41,
+non significatif) ; WER sans tons −0,31 [−0,55 ; −0,04] (p 0,03). Sur les 2 188 clips, l'écart avec tons est de −1,04 point.
+Le chiffre de 14,05 % déclaré par l'auteur porte sur ces 2 188 clips avec sa propre normalisation : il n'est pas comparable à
+ce benchmark. La migration masque cette ligne déclarée (`is_hidden = true`, réversible) au profit des trois lignes mesurées.
+
+**Site** : `space-static/app.js` reconnaît désormais aussi les variantes avec LM écrites `#kenlm…` ou « + KenLM » ;
+auparavant, le filtre « With LM » n'affichait aucun système de ce benchmark.
