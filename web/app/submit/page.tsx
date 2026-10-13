@@ -90,6 +90,7 @@ async function submitModel(formData: FormData) {
       .select("*")
       .eq("id", benchmarkId)
       .eq("is_active", true)
+      .eq("accepts_submissions", true)   // benchmarks JML v2.1 : résultats importés, pas de soumission
       .single(),
     resolveModel(modelId, hfToken || undefined),
     countRecentSubmissions(user.id, profile.quota_period),
@@ -186,7 +187,7 @@ export default async function SubmitPage(props: PageProps<"/submit">) {
   }
 
   const [{ data: benchmarksData }, used, searchParams] = await Promise.all([
-    supabase.from("benchmarks").select("*").eq("is_active", true).order("id"),
+    supabase.from("benchmarks").select("*").eq("is_active", true).eq("accepts_submissions", true).order("id"),
     countRecentSubmissions(user.id, profile.quota_period),
     props.searchParams,
   ]);

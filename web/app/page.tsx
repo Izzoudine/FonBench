@@ -30,7 +30,9 @@ function formatPct(value: number | null) {
 
 // Métrique de classement : T-WER là où les tons sont annotés (JML),
 // sinon WER_seg (segmental, non biaisé), sinon WER brut en dernier recours.
-function scoreOf(r: Result): number {
+// Un benchmark peut imposer sa métrique (benchmarks.ranking_metric = 'wer' : WER AVEC tons, protocole JML v2.1).
+function scoreOf(r: Result, rankByWer = false): number {
+  if (rankByWer) return r.wer;
   return r.twer ?? r.wer_notone ?? r.wer;
 }
 
@@ -121,7 +123,8 @@ export default async function HomePage(props: PageProps<"/">) {
 
   // Ce benchmark annote-t-il les tons ? (au moins un T-WER présent)
   const toneAnnotated = results.some((r) => r.twer != null);
-  const scoreLabel = toneAnnotated ? "T-WER" : "WER_seg";
+  const rankByWer = activeBenchmark?.ranking_metric === "wer";
+  const scoreLabel = rankByWer ? "WER tonal" : toneAnnotated ? "T-WER" : "WER_seg";
 
   const SORTABLE: {
     key: SortKey;
@@ -132,11 +135,13 @@ export default async function HomePage(props: PageProps<"/">) {
     {
       key: "score",
       label: scoreLabel,
-      hint: toneAnnotated
+      hint: rankByWer
+        ? "WER tonal = WER calculé en gardant les tons (protocole JML v2.1) : une erreur de ton compte comme une erreur de mot"
+        : toneAnnotated
         ? "T-WER = WER_seg + 2·WER_ton — métrique phare : double pénalité sur les erreurs tonales (corpus annoté en tons)"
         : "WER_seg = WER après suppression des tons — justesse phonétique, comparable même sans annotation tonale",
     },
-    { key: "wer", label: "WER" },
+    { key: "wer", label: rankByWer ? "WER_seg" : "WER" },
     { key: "cer", label: "CER" },
     { key: "rtfx", label: "RTFx", hint: "Durée audio / temps de traitement — plus haut = plus rapide (dépend du GPU)" },
     { key: "size", label: "Taille", hiddenSm: true },
@@ -144,14 +149,14 @@ export default async function HomePage(props: PageProps<"/">) {
 
   // Le rang porte sur les modèles affichés, classés par la métrique phare.
   const rankByModel = new Map(
-    [...rows].sort((a, b) => scoreOf(a) - scoreOf(b)).map((r, i) => [r.id, i + 1] as const)
+    [...rows].sort((a, b) => scoreOf(a, rankByWer) - scoreOf(b, rankByWer)).map((r, i) => [r.id, i + 1] as const)
   );
 
   rows = [...rows].sort((a, b) => {
     let diff: number;
     switch (sortKey) {
       case "wer":
-        diff = a.wer - b.wer;
+        diff = rankByWer ? (a.wer_notone ?? 0) - (b.wer_notone ?? 0) : a.wer - b.wer;
         break;
       case "cer":
         diff = a.cer - b.cer;
@@ -164,7 +169,7 @@ export default async function HomePage(props: PageProps<"/">) {
         diff = (a.model_params ?? 0) - (b.model_params ?? 0);
         break;
       default:
-        diff = scoreOf(a) - scoreOf(b);
+        diff = scoreOf(a, rankByWer) - scoreOf(b, rankByWer);
     }
     return desc ? -diff : diff;
   });
@@ -374,10 +379,10 @@ export default async function HomePage(props: PageProps<"/">) {
                     )}
                   </TableCell>
                   <TableCell className="text-right font-semibold tabular-nums">
-                    {formatPct(scoreOf(r))}
+                    {formatPct(scoreOf(r, rankByWer))}
                   </TableCell>
                   <TableCell className="text-right tabular-nums text-muted-foreground">
-                    {formatPct(r.wer)}
+                    {formatPct(rankByWer ? r.wer_notone : r.wer)}
                   </TableCell>
                   <TableCell className="text-right tabular-nums text-muted-foreground">
                     {formatPct(r.cer)}
@@ -397,7 +402,12 @@ export default async function HomePage(props: PageProps<"/">) {
 
       <p className="mt-3 max-w-3xl text-xs text-muted-foreground">
         Classement par <strong>{scoreLabel}</strong>
-        {toneAnnotated ? (
+        {rankByWer ? (
+          <>
+            {" "}: WER en gardant les tons (protocole JML v2.1, IC95 par locuteur
+            dans le rapport) ; WER_seg = même calcul sans les tons.
+          </>
+        ) : toneAnnotated ? (
           <>
             {" "}(= WER_seg + 2·WER_ton) : ce benchmark annote les tons, on
             pénalise doublement l&apos;erreur tonale.

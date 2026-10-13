@@ -622,6 +622,8 @@ def process_one() -> bool:
     model_token = get_secret_token(sub["id"])
     try:
         benchmark = get_benchmark(sub["benchmark_id"])
+        if benchmark.get("accepts_submissions") is False:   # benchmarks JML v2.1 : résultats importés (protocole JML)
+            raise RuntimeError("benchmark fermé aux soumissions : résultats importés, évaluation faite par JML")
         metrics, eval_seconds, extra = evaluate(sub, benchmark, model_token)
         insert_result(sub, metrics, eval_seconds, extra)
         finish(sub["id"], "done")
