@@ -184,7 +184,7 @@ def flag(h: int = 15) -> str:
 
 
 def pct(x) -> str:
-    return "—" if x is None else f"{float(x) * 100:.1f}"
+    return "—" if x is None else f"{float(x) * 100:.2f}"
 
 
 def params_txt(n) -> str:

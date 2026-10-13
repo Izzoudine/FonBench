@@ -90,7 +90,7 @@ async function lire(chemin) {
 
 /* --- mise en forme ----------------------------------------------------- */
 
-const pct = (x) => (x === null || x === undefined ? "—" : (x * 100).toFixed(1));
+const pct = (x) => (x === null || x === undefined ? "—" : (x * 100).toFixed(2));
 
 function taille(n) {
   if (!n) return "—";
