@@ -1,0 +1,1217 @@
+[
+ {
+  "systeme": "JML vote w2v-BERT-cpt + XLS-R-cpt + LLM-1B v2 glouton (API)",
+  "tableau": "A",
+  "piste": 2,
+  "hyp": "hypotheses/bench__vote-llm-glouton__hyp-test.jsonl",
+  "decodage": "vote mot à mot ; CTC faisceau 100 + KenLM ; LLM glouton",
+  "remarque": "réserve CPT ; système de l'API (D-VIT-4)",
+  "depot": "JaimeMaLangue/fon-meilleur-asr",
+  "revision": "main",
+  "chemin": "modele-final-vote-v1"
+ },
+ {
+  "systeme": "JML vote w2v-BERT-cpt + XLS-R-cpt + LLM-1B v2 faisceau 5 + KenLM",
+  "tableau": "A",
+  "piste": 2,
+  "hyp": "hypotheses/bench__vote-llm__hyp-test.jsonl",
+  "decodage": "vote mot à mot ; CTC faisceau 100 + KenLM ; LLM faisceau 5 + KenLM",
+  "remarque": "réserve CPT",
+  "depot": "JaimeMaLangue/fon-meilleur-asr",
+  "revision": "main",
+  "chemin": "modele-final-vote-v1"
+ },
+ {
+  "systeme": "JML w2v-BERT 2.0-cpt (complet)",
+  "tableau": "A",
+  "piste": 1,
+  "hyp": "hypotheses/v21-pilote-w2vbert-cpt__bench-piste1__hyp-test-glouton.jsonl",
+  "decodage": "glouton",
+  "remarque": "réserve CPT",
+  "depot": "JaimeMaLangue/fon-meilleur-asr",
+  "revision": "main",
+  "chemin": "modele-final-vote-v1"
+ },
+ {
+  "systeme": "JML w2v-BERT 2.0-cpt (complet) + KenLM",
+  "tableau": "A",
+  "piste": 2,
+  "hyp": "hypotheses/v21-pilote-w2vbert-cpt__logits-test__hyp-test-kenlm.jsonl",
+  "decodage": "faisceau 100 + KenLM",
+  "remarque": "réserve CPT",
+  "depot": "JaimeMaLangue/fon-meilleur-asr",
+  "revision": "main",
+  "chemin": "modele-final-vote-v1"
+ },
+ {
+  "systeme": "JML MMS-1B-cpt (complet)",
+  "tableau": "A",
+  "piste": 1,
+  "hyp": "hypotheses/v21-pilote-mms1b-cpt__bench-piste1__hyp-test-glouton.jsonl",
+  "decodage": "glouton",
+  "remarque": "réserve CPT",
+  "depot": "JaimeMaLangue/fon-meilleur-asr",
+  "revision": "main",
+  "chemin": "modele-final-vote-v1"
+ },
+ {
+  "systeme": "JML MMS-1B-cpt (complet) + KenLM",
+  "tableau": "A",
+  "piste": 2,
+  "hyp": "hypotheses/v21-pilote-mms1b-cpt__logits-test__hyp-test-kenlm.jsonl",
+  "decodage": "faisceau 100 + KenLM",
+  "remarque": "réserve CPT",
+  "depot": "JaimeMaLangue/fon-meilleur-asr",
+  "revision": "main",
+  "chemin": "modele-final-vote-v1"
+ },
+ {
+  "systeme": "JML XLS-R-1B-cpt (complet)",
+  "tableau": "A",
+  "piste": 1,
+  "hyp": "hypotheses/v21-pilote-xlsr1b-cpt__bench-piste1__hyp-test-glouton.jsonl",
+  "decodage": "glouton",
+  "remarque": "réserve CPT",
+  "depot": "JaimeMaLangue/fon-meilleur-asr",
+  "revision": "main",
+  "chemin": "modele-final-vote-v1"
+ },
+ {
+  "systeme": "JML XLS-R-1B-cpt (complet) + KenLM",
+  "tableau": "A",
+  "piste": 2,
+  "hyp": "hypotheses/v21-pilote-xlsr1b-cpt__logits-test__hyp-test-kenlm.jsonl",
+  "decodage": "faisceau 100 + KenLM",
+  "remarque": "réserve CPT",
+  "depot": "JaimeMaLangue/fon-meilleur-asr",
+  "revision": "main",
+  "chemin": "modele-final-vote-v1"
+ },
+ {
+  "systeme": "JML AfriHuBERT-cpt (complet)",
+  "tableau": "A",
+  "piste": 1,
+  "hyp": "hypotheses/v21-pilote-afrihubert-cpt__bench-piste1__hyp-test-glouton.jsonl",
+  "decodage": "glouton",
+  "remarque": "réserve CPT",
+  "depot": "JaimeMaLangue/fon-meilleur-asr",
+  "revision": "main",
+  "chemin": "modele-final-vote-v1"
+ },
+ {
+  "systeme": "JML AfriHuBERT-cpt (complet) + KenLM",
+  "tableau": "A",
+  "piste": 2,
+  "hyp": "hypotheses/v21-pilote-afrihubert-cpt__logits-test__hyp-test-kenlm.jsonl",
+  "decodage": "faisceau 100 + KenLM",
+  "remarque": "réserve CPT",
+  "depot": "JaimeMaLangue/fon-meilleur-asr",
+  "revision": "main",
+  "chemin": "modele-final-vote-v1"
+ },
+ {
+  "systeme": "JML omniASR LLM-1B v2",
+  "tableau": "A",
+  "piste": 1,
+  "hyp": "hypotheses/omni-llm1b-v2-v21__bench__hyp-test.jsonl",
+  "decodage": "glouton",
+  "remarque": "",
+  "depot": "JaimeMaLangue/fon-meilleur-asr",
+  "revision": "main",
+  "chemin": "modele-final-vote-v1"
+ },
+ {
+  "systeme": "JML omniASR LLM-1B v2 + KenLM",
+  "tableau": "A",
+  "piste": 2,
+  "hyp": "hypotheses/test-llm1bv2-avant99d1__hyp-nbest5-test-fusion.jsonl",
+  "decodage": "faisceau 5 + fusion KenLM",
+  "remarque": "",
+  "depot": "JaimeMaLangue/fon-meilleur-asr",
+  "revision": "main",
+  "chemin": "modele-final-vote-v1"
+ },
+ {
+  "systeme": "Ben50000/whisper-small-fon",
+  "tableau": "A",
+  "piste": 1,
+  "hyp": "hypotheses/bench-externes__Ben50000__whisper-small-fon__hyp-test.jsonl",
+  "decodage": "tel que publié",
+  "remarque": "",
+  "depot": "Ben50000/whisper-small-fon",
+  "revision": "970c1e9f2494f292b4f9abe6dae8bd19601fb61b",
+  "chemin": ""
+ },
+ {
+  "systeme": "JunxWinx/fon-asr-fongbe-v2",
+  "tableau": "A",
+  "piste": 1,
+  "hyp": "hypotheses/bench-externes__JunxWinx__fon-asr-fongbe-v2__hyp-test.jsonl",
+  "decodage": "tel que publié",
+  "remarque": "adaptateur fon indisponible (ValueError)",
+  "depot": "JunxWinx/fon-asr-fongbe-v2",
+  "revision": "493e73b2ed08b21ade42f78f5d30595e265c4542",
+  "chemin": ""
+ },
+ {
+  "systeme": "OctaSpace/wav2vec2-bert-fongbe",
+  "tableau": "A",
+  "piste": 1,
+  "hyp": "hypotheses/bench-externes__OctaSpace__wav2vec2-bert-fongbe__hyp-test.jsonl",
+  "decodage": "tel que publié",
+  "remarque": "adaptateur fon indisponible (OSError)",
+  "depot": "OctaSpace/wav2vec2-bert-fongbe",
+  "revision": "66504505695fbe9494051da03f20de33d39ae426",
+  "chemin": ""
+ },
+ {
+  "systeme": "Paulalex/WhisperSmallFontranscript",
+  "tableau": "A",
+  "piste": 1,
+  "hyp": "hypotheses/bench-externes__Paulalex__WhisperSmallFontranscript__hyp-test.jsonl",
+  "decodage": "tel que publié",
+  "remarque": "",
+  "depot": "Paulalex/WhisperSmallFontranscript",
+  "revision": "ebf8d84966f157b6134a389f75735e9a327b3be3",
+  "chemin": ""
+ },
+ {
+  "systeme": "Professor/mms-300m-fongbe",
+  "tableau": "A",
+  "piste": 1,
+  "hyp": "hypotheses/bench-externes__Professor__mms-300m-fongbe__hyp-test.jsonl",
+  "decodage": "tel que publié",
+  "remarque": "adaptateur fon indisponible (ValueError)",
+  "depot": "Professor/mms-300m-fongbe",
+  "revision": "88839ed38ab62555b82a0912043cd96f5a4f7820",
+  "chemin": ""
+ },
+ {
+  "systeme": "UBC-NLP/Simba-H",
+  "tableau": "A",
+  "piste": 1,
+  "hyp": "hypotheses/bench-externes__UBC-NLP__Simba-H__hyp-test.jsonl",
+  "decodage": "tel que publié",
+  "remarque": "adaptateur fon indisponible (OSError)",
+  "depot": "UBC-NLP/Simba-H",
+  "revision": "1a4231724b6510c6c8fdb367c839040df152a45a",
+  "chemin": ""
+ },
+ {
+  "systeme": "UBC-NLP/Simba-M",
+  "tableau": "A",
+  "piste": 1,
+  "hyp": "hypotheses/bench-externes__UBC-NLP__Simba-M__hyp-test.jsonl",
+  "decodage": "tel que publié",
+  "remarque": "adaptateur fon indisponible (OSError)",
+  "depot": "UBC-NLP/Simba-M",
+  "revision": "f4010586dcdac8a2cf7cbde62bed512156843d7a",
+  "chemin": ""
+ },
+ {
+  "systeme": "UBC-NLP/Simba-S",
+  "tableau": "A",
+  "piste": 1,
+  "hyp": "hypotheses/bench-externes__UBC-NLP__Simba-S__hyp-test.jsonl",
+  "decodage": "tel que publié",
+  "remarque": "",
+  "depot": "UBC-NLP/Simba-S",
+  "revision": "a87c8bf9f24edefe9df2d39fe3cb4163fa241b0f",
+  "chemin": ""
+ },
+ {
+  "systeme": "UBC-NLP/Simba-W",
+  "tableau": "A",
+  "piste": 1,
+  "hyp": "hypotheses/bench-externes__UBC-NLP__Simba-W__hyp-test.jsonl",
+  "decodage": "tel que publié",
+  "remarque": "",
+  "depot": "UBC-NLP/Simba-W",
+  "revision": "2c9c6f54f9e362e5d8a7521575a64ef36df9b9b8",
+  "chemin": ""
+ },
+ {
+  "systeme": "UBC-NLP/Simba-X",
+  "tableau": "A",
+  "piste": 1,
+  "hyp": "hypotheses/bench-externes__UBC-NLP__Simba-X__hyp-test.jsonl",
+  "decodage": "tel que publié",
+  "remarque": "adaptateur fon indisponible (ValueError)",
+  "depot": "UBC-NLP/Simba-X",
+  "revision": "44d070e1cbfaf1ff4072b1ee015e5ce4636c16b2",
+  "chemin": ""
+ },
+ {
+  "systeme": "Zelyanoth/wav2vec2-bert-fon",
+  "tableau": "A",
+  "piste": 1,
+  "hyp": "hypotheses/bench-externes__Zelyanoth__wav2vec2-bert-fon__hyp-test.jsonl",
+  "decodage": "tel que publié",
+  "remarque": "adaptateur fon indisponible (OSError)",
+  "depot": "Zelyanoth/wav2vec2-bert-fon",
+  "revision": "07d2f5a3e944ebd9390541d3b19b310e362c8fd5",
+  "chemin": ""
+ },
+ {
+  "systeme": "Zelyanoth/wav2vec2-bert-fon-colab",
+  "tableau": "A",
+  "piste": 1,
+  "hyp": "hypotheses/bench-externes__Zelyanoth__wav2vec2-bert-fon-colab__hyp-test.jsonl",
+  "decodage": "tel que publié",
+  "remarque": "adaptateur fon indisponible (OSError)",
+  "depot": "Zelyanoth/wav2vec2-bert-fon-colab",
+  "revision": "8b4160f3aff839e1aa8bf375ef6f2cd0c0d6a4ff",
+  "chemin": ""
+ },
+ {
+  "systeme": "aioxlabs/dvoice-fongbe",
+  "tableau": "A",
+  "piste": 1,
+  "hyp": "hypotheses/bench-externes__aioxlabs__dvoice-fongbe__hyp-test.jsonl",
+  "decodage": "tel que publié",
+  "remarque": "SpeechBrain EncoderASR",
+  "depot": "aioxlabs/dvoice-fongbe",
+  "revision": "fe1f698871a1b200486fd79e67be6d9ff5a32c34",
+  "chemin": ""
+ },
+ {
+  "systeme": "amaniopia/whisper-small-fon-v1",
+  "tableau": "A",
+  "piste": 1,
+  "hyp": "hypotheses/bench-externes__amaniopia__whisper-small-fon-v1__hyp-test.jsonl",
+  "decodage": "tel que publié",
+  "remarque": "",
+  "depot": "amaniopia/whisper-small-fon-v1",
+  "revision": "6265c8934781bcc595a583ab2cec8653f0d17151",
+  "chemin": ""
+ },
+ {
+  "systeme": "arnauld-a/griot-full-ewe-turbo",
+  "tableau": "A",
+  "piste": 1,
+  "hyp": "hypotheses/bench-externes__arnauld-a__griot-full-ewe-turbo__hyp-test.jsonl",
+  "decodage": "tel que publié",
+  "remarque": "",
+  "depot": "arnauld-a/griot-full-ewe-turbo",
+  "revision": "a5aea76d63da53c4a70a656a4693fa29fa0a051b",
+  "chemin": ""
+ },
+ {
+  "systeme": "asrDIL/fon-asr-lab-xlsr300m-ctc-v1",
+  "tableau": "A",
+  "piste": 1,
+  "hyp": "hypotheses/bench-externes__asrDIL__fon-asr-lab-xlsr300m-ctc-v1__hyp-test.jsonl",
+  "decodage": "tel que publié",
+  "remarque": "tokeniseur publié dans le sous-dossier ctc-assets/ (assemblé sans exécuter de code); adaptateur fon indisponible (ValueError)",
+  "depot": "asrDIL/fon-asr-lab-xlsr300m-ctc-v1",
+  "revision": "23466ccd75efc6fbf5ac1571f80fd422e9dd36df",
+  "chemin": ""
+ },
+ {
+  "systeme": "asrDIL/fon-asr-lab-xlsr300m-ctc-v2",
+  "tableau": "A",
+  "piste": 1,
+  "hyp": "hypotheses/bench-externes__asrDIL__fon-asr-lab-xlsr300m-ctc-v2__hyp-test.jsonl",
+  "decodage": "tel que publié",
+  "remarque": "tokeniseur publié dans le sous-dossier ctc-assets/ (assemblé sans exécuter de code); adaptateur fon indisponible (ValueError)",
+  "depot": "asrDIL/fon-asr-lab-xlsr300m-ctc-v2",
+  "revision": "6c231f0ebdd901400ee027a6d2d383e99eacfc17",
+  "chemin": ""
+ },
+ {
+  "systeme": "asrDIL/fongbe-asr-v1.1.0",
+  "tableau": "A",
+  "piste": 1,
+  "hyp": "hypotheses/bench-externes__asrDIL__fongbe-asr-v1.1.0__hyp-test.jsonl",
+  "decodage": "tel que publié",
+  "remarque": "poids renommés model-001.safetensors → model.safetensors (réparation FonBench)",
+  "depot": "asrDIL/fongbe-asr-v1.1.0",
+  "revision": "c6ed0d13f703c83871a26b2e236f6b52396e7123",
+  "chemin": ""
+ },
+ {
+  "systeme": "asrDIL/mms-fongbe-finetuned-v4",
+  "tableau": "A",
+  "piste": 1,
+  "hyp": "hypotheses/bench-externes__asrDIL__mms-fongbe-finetuned-v4__hyp-test.jsonl",
+  "decodage": "tel que publié",
+  "remarque": "adaptateur fon indisponible (OSError)",
+  "depot": "asrDIL/mms-fongbe-finetuned-v4",
+  "revision": "0dd95228ac8d8fc95fde77169e9994d9b6a374dd",
+  "chemin": ""
+ },
+ {
+  "systeme": "billfass/fongbe_asr_model",
+  "tableau": "A",
+  "piste": 1,
+  "hyp": "hypotheses/bench-externes__billfass__fongbe_asr_model__hyp-test.jsonl",
+  "decodage": "tel que publié",
+  "remarque": "adaptateur fon indisponible (ValueError)",
+  "depot": "billfass/fongbe_asr_model",
+  "revision": "e6b3e13048ba9cce377cad222832132fca2f2329",
+  "chemin": ""
+ },
+ {
+  "systeme": "bivariant/Griot-ASR-W-0.8-ALL",
+  "tableau": "A",
+  "piste": 1,
+  "hyp": "hypotheses/bench-externes__bivariant__Griot-ASR-W-0.8-ALL__hyp-test.jsonl",
+  "decodage": "tel que publié",
+  "remarque": "adaptateur fon selon la fiche (code du dépôt reproduit, non exécuté); génération {'num_beams': 4, 'repetition_penalty': 1.0, 'no_repeat_ngram_size': 14, 'max_new_tokens': 440, 'length_penalty': 1.2}; Whisper : audio tronqué à 30 s par le extracteur",
+  "depot": "bivariant/Griot-ASR-W-0.8-ALL",
+  "revision": "314a5d8434718bbfe6b08d83d18f850561a4e9fc",
+  "chemin": ""
+ },
+ {
+  "systeme": "chrisjay/fonxlsr",
+  "tableau": "A",
+  "piste": 1,
+  "hyp": "hypotheses/bench-externes__chrisjay__fonxlsr__hyp-test.jsonl",
+  "decodage": "tel que publié",
+  "remarque": "adaptateur fon indisponible (ValueError)",
+  "depot": "chrisjay/fonxlsr",
+  "revision": "e3f3e1398f34c6d5ff2549593ba138aa4a339fa9",
+  "chemin": ""
+ },
+ {
+  "systeme": "facebook/mms-1b-all",
+  "tableau": "A",
+  "piste": 1,
+  "hyp": "hypotheses/bench-externes__facebook__mms-1b-all__hyp-test.jsonl",
+  "decodage": "tel que publié",
+  "remarque": "adaptateur MMS fon",
+  "depot": "facebook/mms-1b-all",
+  "revision": "3d33597edbdaaba14a8e858e2c8caa76e3cec0cd",
+  "chemin": ""
+ },
+ {
+  "systeme": "facebook/mms-1b-l1107",
+  "tableau": "A",
+  "piste": 1,
+  "hyp": "hypotheses/bench-externes__facebook__mms-1b-l1107__hyp-test.jsonl",
+  "decodage": "tel que publié",
+  "remarque": "adaptateur MMS fon",
+  "depot": "facebook/mms-1b-l1107",
+  "revision": "1fdc004dff8c399df6b15f136abfe8e83e073d51",
+  "chemin": ""
+ },
+ {
+  "systeme": "fortunedavis/afrihubert_fongbe_asr",
+  "tableau": "A",
+  "piste": 1,
+  "hyp": "hypotheses/bench-externes__fortunedavis__afrihubert_fongbe_asr__hyp-test.jsonl",
+  "decodage": "tel que publié",
+  "remarque": "SpeechBrain EncoderASR",
+  "depot": "fortunedavis/afrihubert_fongbe_asr",
+  "revision": "da7280c0c56547941e01412ce52779f3495480a9",
+  "chemin": ""
+ },
+ {
+  "systeme": "inesassia/fonbench-mms-1b-fon-ft",
+  "tableau": "A",
+  "piste": 1,
+  "hyp": "hypotheses/bench-externes__inesassia__fonbench-mms-1b-fon-ft__hyp-test.jsonl",
+  "decodage": "tel que publié",
+  "remarque": "adaptateur fon indisponible (OSError)",
+  "depot": "inesassia/fonbench-mms-1b-fon-ft",
+  "revision": "018b00189e60232b3af3161e9295476816a8b660",
+  "chemin": ""
+ },
+ {
+  "systeme": "jemima1999/whisper_fongbe_model",
+  "tableau": "A",
+  "piste": 1,
+  "hyp": "hypotheses/bench-externes__jemima1999__whisper_fongbe_model__hyp-test.jsonl",
+  "decodage": "tel que publié",
+  "remarque": "tokeniseur publié dans le sous-dossier checkpoint-30/ (assemblé sans exécuter de code)",
+  "depot": "jemima1999/whisper_fongbe_model",
+  "revision": "104c852a7f630935f03e2e0f4338156c966d909f",
+  "chemin": ""
+ },
+ {
+  "systeme": "misterkissi/whisper-small-fongbe",
+  "tableau": "A",
+  "piste": 1,
+  "hyp": "hypotheses/bench-externes__misterkissi__whisper-small-fongbe__hyp-test.jsonl",
+  "decodage": "tel que publié",
+  "remarque": "",
+  "depot": "misterkissi/whisper-small-fongbe",
+  "revision": "faaa42a0f0331f23897f2723ade07456d866f63b",
+  "chemin": ""
+ },
+ {
+  "systeme": "omniASR/omniASR_CTC_1B",
+  "tableau": "A",
+  "piste": 1,
+  "hyp": "hypotheses/bench-externes__omniASR__omniASR_CTC_1B__hyp-test.jsonl",
+  "decodage": "tel que publié",
+  "remarque": "omniASR (Meta) tel que publié, langue fon_Latn",
+  "url": "https://github.com/facebookresearch/omnilingual-asr"
+ },
+ {
+  "systeme": "omniASR/omniASR_CTC_1B_v2",
+  "tableau": "A",
+  "piste": 1,
+  "hyp": "hypotheses/bench-externes__omniASR__omniASR_CTC_1B_v2__hyp-test.jsonl",
+  "decodage": "tel que publié",
+  "remarque": "omniASR (Meta) tel que publié, langue fon_Latn",
+  "url": "https://github.com/facebookresearch/omnilingual-asr"
+ },
+ {
+  "systeme": "omniASR/omniASR_CTC_300M",
+  "tableau": "A",
+  "piste": 1,
+  "hyp": "hypotheses/bench-externes__omniASR__omniASR_CTC_300M__hyp-test.jsonl",
+  "decodage": "tel que publié",
+  "remarque": "omniASR (Meta) tel que publié, langue fon_Latn",
+  "url": "https://github.com/facebookresearch/omnilingual-asr"
+ },
+ {
+  "systeme": "omniASR/omniASR_CTC_300M_v2",
+  "tableau": "A",
+  "piste": 1,
+  "hyp": "hypotheses/bench-externes__omniASR__omniASR_CTC_300M_v2__hyp-test.jsonl",
+  "decodage": "tel que publié",
+  "remarque": "omniASR (Meta) tel que publié, langue fon_Latn",
+  "url": "https://github.com/facebookresearch/omnilingual-asr"
+ },
+ {
+  "systeme": "omniASR/omniASR_CTC_3B",
+  "tableau": "A",
+  "piste": 1,
+  "hyp": "hypotheses/bench-externes__omniASR__omniASR_CTC_3B__hyp-test.jsonl",
+  "decodage": "tel que publié",
+  "remarque": "omniASR (Meta) tel que publié, langue fon_Latn",
+  "url": "https://github.com/facebookresearch/omnilingual-asr"
+ },
+ {
+  "systeme": "omniASR/omniASR_CTC_3B_v2",
+  "tableau": "A",
+  "piste": 1,
+  "hyp": "hypotheses/bench-externes__omniASR__omniASR_CTC_3B_v2__hyp-test.jsonl",
+  "decodage": "tel que publié",
+  "remarque": "omniASR (Meta) tel que publié, langue fon_Latn",
+  "url": "https://github.com/facebookresearch/omnilingual-asr"
+ },
+ {
+  "systeme": "omniASR/omniASR_CTC_7B",
+  "tableau": "A",
+  "piste": 1,
+  "hyp": "hypotheses/bench-externes__omniASR__omniASR_CTC_7B__hyp-test.jsonl",
+  "decodage": "tel que publié",
+  "remarque": "omniASR (Meta) tel que publié, langue fon_Latn",
+  "url": "https://github.com/facebookresearch/omnilingual-asr"
+ },
+ {
+  "systeme": "omniASR/omniASR_CTC_7B_v2",
+  "tableau": "A",
+  "piste": 1,
+  "hyp": "hypotheses/bench-externes__omniASR__omniASR_CTC_7B_v2__hyp-test.jsonl",
+  "decodage": "tel que publié",
+  "remarque": "omniASR (Meta) tel que publié, langue fon_Latn",
+  "url": "https://github.com/facebookresearch/omnilingual-asr"
+ },
+ {
+  "systeme": "omniASR/omniASR_LLM_1B",
+  "tableau": "A",
+  "piste": 1,
+  "hyp": "hypotheses/bench-externes__omniASR__omniASR_LLM_1B__hyp-test.jsonl",
+  "decodage": "tel que publié",
+  "remarque": "omniASR (Meta) tel que publié, langue fon_Latn",
+  "url": "https://github.com/facebookresearch/omnilingual-asr"
+ },
+ {
+  "systeme": "omniASR/omniASR_LLM_1B_v2",
+  "tableau": "A",
+  "piste": 1,
+  "hyp": "hypotheses/bench-externes__omniASR__omniASR_LLM_1B_v2__hyp-test.jsonl",
+  "decodage": "tel que publié",
+  "remarque": "omniASR (Meta) tel que publié, langue fon_Latn",
+  "url": "https://github.com/facebookresearch/omnilingual-asr"
+ },
+ {
+  "systeme": "omniASR/omniASR_LLM_300M",
+  "tableau": "A",
+  "piste": 1,
+  "hyp": "hypotheses/bench-externes__omniASR__omniASR_LLM_300M__hyp-test.jsonl",
+  "decodage": "tel que publié",
+  "remarque": "omniASR (Meta) tel que publié, langue fon_Latn",
+  "url": "https://github.com/facebookresearch/omnilingual-asr"
+ },
+ {
+  "systeme": "omniASR/omniASR_LLM_300M_v2",
+  "tableau": "A",
+  "piste": 1,
+  "hyp": "hypotheses/bench-externes__omniASR__omniASR_LLM_300M_v2__hyp-test.jsonl",
+  "decodage": "tel que publié",
+  "remarque": "omniASR (Meta) tel que publié, langue fon_Latn",
+  "url": "https://github.com/facebookresearch/omnilingual-asr"
+ },
+ {
+  "systeme": "omniASR/omniASR_LLM_3B",
+  "tableau": "A",
+  "piste": 1,
+  "hyp": "hypotheses/bench-externes__omniASR__omniASR_LLM_3B__hyp-test.jsonl",
+  "decodage": "tel que publié",
+  "remarque": "omniASR (Meta) tel que publié, langue fon_Latn",
+  "url": "https://github.com/facebookresearch/omnilingual-asr"
+ },
+ {
+  "systeme": "omniASR/omniASR_LLM_3B_v2",
+  "tableau": "A",
+  "piste": 1,
+  "hyp": "hypotheses/bench-externes__omniASR__omniASR_LLM_3B_v2__hyp-test.jsonl",
+  "decodage": "tel que publié",
+  "remarque": "omniASR (Meta) tel que publié, langue fon_Latn",
+  "url": "https://github.com/facebookresearch/omnilingual-asr"
+ },
+ {
+  "systeme": "omniASR/omniASR_LLM_7B",
+  "tableau": "A",
+  "piste": 1,
+  "hyp": "hypotheses/bench-externes__omniASR__omniASR_LLM_7B__hyp-test.jsonl",
+  "decodage": "tel que publié",
+  "remarque": "omniASR (Meta) tel que publié, langue fon_Latn",
+  "url": "https://github.com/facebookresearch/omnilingual-asr"
+ },
+ {
+  "systeme": "omniASR/omniASR_LLM_7B_ZS",
+  "tableau": "A",
+  "piste": 1,
+  "hyp": "hypotheses/bench-externes__omniASR__omniASR_LLM_7B_ZS__hyp-test.jsonl",
+  "decodage": "tel que publié",
+  "remarque": "omniASR (Meta) tel que publié ; carte zéro-shot : 10 exemples audio+texte du train v2.1 en contexte",
+  "url": "https://github.com/facebookresearch/omnilingual-asr"
+ },
+ {
+  "systeme": "omniASR/omniASR_LLM_7B_v2",
+  "tableau": "A",
+  "piste": 1,
+  "hyp": "hypotheses/bench-externes__omniASR__omniASR_LLM_7B_v2__hyp-test.jsonl",
+  "decodage": "tel que publié",
+  "remarque": "omniASR (Meta) tel que publié, langue fon_Latn",
+  "url": "https://github.com/facebookresearch/omnilingual-asr"
+ },
+ {
+  "systeme": "omniASR/omniASR_LLM_Unlimited_1B_v2",
+  "tableau": "A",
+  "piste": 1,
+  "hyp": "hypotheses/bench-externes__omniASR__omniASR_LLM_Unlimited_1B_v2__hyp-test.jsonl",
+  "decodage": "tel que publié",
+  "remarque": "omniASR (Meta) tel que publié, langue fon_Latn",
+  "url": "https://github.com/facebookresearch/omnilingual-asr"
+ },
+ {
+  "systeme": "omniASR/omniASR_LLM_Unlimited_300M_v2",
+  "tableau": "A",
+  "piste": 1,
+  "hyp": "hypotheses/bench-externes__omniASR__omniASR_LLM_Unlimited_300M_v2__hyp-test.jsonl",
+  "decodage": "tel que publié",
+  "remarque": "omniASR (Meta) tel que publié, langue fon_Latn",
+  "url": "https://github.com/facebookresearch/omnilingual-asr"
+ },
+ {
+  "systeme": "omniASR/omniASR_LLM_Unlimited_3B_v2",
+  "tableau": "A",
+  "piste": 1,
+  "hyp": "hypotheses/bench-externes__omniASR__omniASR_LLM_Unlimited_3B_v2__hyp-test.jsonl",
+  "decodage": "tel que publié",
+  "remarque": "omniASR (Meta) tel que publié, langue fon_Latn",
+  "url": "https://github.com/facebookresearch/omnilingual-asr"
+ },
+ {
+  "systeme": "omniASR/omniASR_LLM_Unlimited_7B_v2",
+  "tableau": "A",
+  "piste": 1,
+  "hyp": "hypotheses/bench-externes__omniASR__omniASR_LLM_Unlimited_7B_v2__hyp-test.jsonl",
+  "decodage": "tel que publié",
+  "remarque": "omniASR (Meta) tel que publié, langue fon_Latn",
+  "url": "https://github.com/facebookresearch/omnilingual-asr"
+ },
+ {
+  "systeme": "speechbrain/asr-wav2vec2-dvoice-fongbe",
+  "tableau": "A",
+  "piste": 1,
+  "hyp": "hypotheses/bench-externes__speechbrain__asr-wav2vec2-dvoice-fongbe__hyp-test.jsonl",
+  "decodage": "tel que publié",
+  "remarque": "SpeechBrain EncoderASR",
+  "depot": "speechbrain/asr-wav2vec2-dvoice-fongbe",
+  "revision": "269c16bdd2898666e45de82da0269e122deadd08",
+  "chemin": ""
+ },
+ {
+  "systeme": "whettenr/asr-fon-french-streaming-conformer-without-diacritics",
+  "tableau": "A",
+  "piste": 1,
+  "hyp": "hypotheses/bench-externes__whettenr__asr-fon-french-streaming-conformer-without-diacritics__hyp-test.jsonl",
+  "decodage": "tel que publié",
+  "remarque": "SpeechBrain StreamingASR",
+  "depot": "whettenr/asr-fon-french-streaming-conformer-without-diacritics",
+  "revision": "d6c2d9cef17cadb6a38006bd55cfd03f8d5b18de",
+  "chemin": ""
+ },
+ {
+  "systeme": "whettenr/asr-fon-streaming-conformer-without-diacritics",
+  "tableau": "A",
+  "piste": 1,
+  "hyp": "hypotheses/bench-externes__whettenr__asr-fon-streaming-conformer-without-diacritics__hyp-test.jsonl",
+  "decodage": "tel que publié",
+  "remarque": "SpeechBrain StreamingASR",
+  "depot": "whettenr/asr-fon-streaming-conformer-without-diacritics",
+  "revision": "f21477e58bc7edb934e643020d0deb30c7a17a29",
+  "chemin": ""
+ },
+ {
+  "systeme": "whettenr/asr-fon-with-diacritics",
+  "tableau": "A",
+  "piste": 1,
+  "hyp": "hypotheses/bench-externes__whettenr__asr-fon-with-diacritics__hyp-test.jsonl",
+  "decodage": "tel que publié",
+  "remarque": "SpeechBrain EncoderASR",
+  "depot": "whettenr/asr-fon-with-diacritics",
+  "revision": "68aa773be727df2514de0965e23d504144aebec2",
+  "chemin": ""
+ },
+ {
+  "systeme": "whettenr/asr-fon-with-diacritics-bpe-256",
+  "tableau": "A",
+  "piste": 1,
+  "hyp": "hypotheses/bench-externes__whettenr__asr-fon-with-diacritics-bpe-256__hyp-test.jsonl",
+  "decodage": "tel que publié",
+  "remarque": "SpeechBrain EncoderASR",
+  "depot": "whettenr/asr-fon-with-diacritics-bpe-256",
+  "revision": "a24313e26309e8f53fb21b288c5319d9a648cac8",
+  "chemin": ""
+ },
+ {
+  "systeme": "whettenr/asr-fon-without-diacritics",
+  "tableau": "A",
+  "piste": 1,
+  "hyp": "hypotheses/bench-externes__whettenr__asr-fon-without-diacritics__hyp-test.jsonl",
+  "decodage": "tel que publié",
+  "remarque": "SpeechBrain EncoderASR",
+  "depot": "whettenr/asr-fon-without-diacritics",
+  "revision": "0270f9a86e91af03f2a920db911c30060994eca9",
+  "chemin": ""
+ },
+ {
+  "systeme": "afrihubert",
+  "tableau": "B",
+  "piste": 1,
+  "hyp": "hypotheses/v21-pilote-afrihubert__bench__hyp-test-glouton.jsonl",
+  "decodage": "glouton (CTC)",
+  "remarque": ""
+ },
+ {
+  "systeme": "afrihubert + KenLM",
+  "tableau": "B",
+  "piste": 2,
+  "hyp": "hypotheses/v21-pilote-afrihubert__bench__hyp-test-kenlm.jsonl",
+  "decodage": "faisceau 100 + KenLM",
+  "remarque": ""
+ },
+ {
+  "systeme": "khaya",
+  "tableau": "B",
+  "piste": 1,
+  "hyp": "hypotheses/v21-pilote-khaya__bench__hyp-test-glouton.jsonl",
+  "decodage": "glouton (CTC)",
+  "remarque": ""
+ },
+ {
+  "systeme": "khaya + KenLM",
+  "tableau": "B",
+  "piste": 2,
+  "hyp": "hypotheses/v21-pilote-khaya__bench__hyp-test-kenlm.jsonl",
+  "decodage": "faisceau 100 + KenLM",
+  "remarque": ""
+ },
+ {
+  "systeme": "mhubert147",
+  "tableau": "B",
+  "piste": 1,
+  "hyp": "hypotheses/v21-pilote-mhubert147__bench__hyp-test-glouton.jsonl",
+  "decodage": "glouton (CTC)",
+  "remarque": ""
+ },
+ {
+  "systeme": "mhubert147 + KenLM",
+  "tableau": "B",
+  "piste": 2,
+  "hyp": "hypotheses/v21-pilote-mhubert147__bench__hyp-test-kenlm.jsonl",
+  "decodage": "faisceau 100 + KenLM",
+  "remarque": ""
+ },
+ {
+  "systeme": "mms1b",
+  "tableau": "B",
+  "piste": 1,
+  "hyp": "hypotheses/v21-pilote-mms1b__bench__hyp-test-glouton.jsonl",
+  "decodage": "glouton (CTC)",
+  "remarque": ""
+ },
+ {
+  "systeme": "mms1b + KenLM",
+  "tableau": "B",
+  "piste": 2,
+  "hyp": "hypotheses/v21-pilote-mms1b__bench__hyp-test-kenlm.jsonl",
+  "decodage": "faisceau 100 + KenLM",
+  "remarque": ""
+ },
+ {
+  "systeme": "mms1ball-fon",
+  "tableau": "B",
+  "piste": 1,
+  "hyp": "hypotheses/v21-pilote-mms1ball-fon__bench__hyp-test-glouton.jsonl",
+  "decodage": "glouton (CTC)",
+  "remarque": ""
+ },
+ {
+  "systeme": "mms1ball-fon + KenLM",
+  "tableau": "B",
+  "piste": 2,
+  "hyp": "hypotheses/v21-pilote-mms1ball-fon__bench__hyp-test-kenlm.jsonl",
+  "decodage": "faisceau 100 + KenLM",
+  "remarque": ""
+ },
+ {
+  "systeme": "mms1ball-sans-tons",
+  "tableau": "B",
+  "piste": 1,
+  "hyp": "hypotheses/v21-pilote-mms1ball-sans-tons__bench__hyp-test-glouton.jsonl",
+  "decodage": "glouton (CTC)",
+  "remarque": ""
+ },
+ {
+  "systeme": "mms1ball-sans-tons + KenLM",
+  "tableau": "B",
+  "piste": 2,
+  "hyp": "hypotheses/v21-pilote-mms1ball-sans-tons__bench__hyp-test-kenlm.jsonl",
+  "decodage": "faisceau 100 + KenLM",
+  "remarque": ""
+ },
+ {
+  "systeme": "omniasr-ctc1b-v2",
+  "tableau": "B",
+  "piste": 1,
+  "hyp": "hypotheses/v21-pilote-omniasr-ctc1b-v2__bench__hyp-test-glouton.jsonl",
+  "decodage": "glouton (CTC)",
+  "remarque": ""
+ },
+ {
+  "systeme": "omniasr-ctc1b-v2 + KenLM",
+  "tableau": "B",
+  "piste": 2,
+  "hyp": "hypotheses/v21-pilote-omniasr-ctc1b-v2__bench__hyp-test-kenlm.jsonl",
+  "decodage": "faisceau 100 + KenLM",
+  "remarque": ""
+ },
+ {
+  "systeme": "omniasr-ctc300m-v2",
+  "tableau": "B",
+  "piste": 1,
+  "hyp": "hypotheses/v21-pilote-omniasr-ctc300m-v2__bench__hyp-test-glouton.jsonl",
+  "decodage": "glouton (CTC)",
+  "remarque": ""
+ },
+ {
+  "systeme": "omniasr-ctc300m-v2 + KenLM",
+  "tableau": "B",
+  "piste": 2,
+  "hyp": "hypotheses/v21-pilote-omniasr-ctc300m-v2__bench__hyp-test-kenlm.jsonl",
+  "decodage": "faisceau 100 + KenLM",
+  "remarque": ""
+ },
+ {
+  "systeme": "omniasr-w2v1b",
+  "tableau": "B",
+  "piste": 1,
+  "hyp": "hypotheses/v21-pilote-omniasr-w2v1b__bench__hyp-test-glouton.jsonl",
+  "decodage": "glouton (CTC)",
+  "remarque": ""
+ },
+ {
+  "systeme": "omniasr-w2v1b + KenLM",
+  "tableau": "B",
+  "piste": 2,
+  "hyp": "hypotheses/v21-pilote-omniasr-w2v1b__bench__hyp-test-kenlm.jsonl",
+  "decodage": "faisceau 100 + KenLM",
+  "remarque": ""
+ },
+ {
+  "systeme": "omniasr1b",
+  "tableau": "B",
+  "piste": 1,
+  "hyp": "hypotheses/v21-pilote-omniasr1b__bench__hyp-test-glouton.jsonl",
+  "decodage": "glouton (CTC)",
+  "remarque": ""
+ },
+ {
+  "systeme": "omniasr1b + KenLM",
+  "tableau": "B",
+  "piste": 2,
+  "hyp": "hypotheses/v21-pilote-omniasr1b__bench__hyp-test-kenlm.jsonl",
+  "decodage": "faisceau 100 + KenLM",
+  "remarque": ""
+ },
+ {
+  "systeme": "omniasr300m",
+  "tableau": "B",
+  "piste": 1,
+  "hyp": "hypotheses/v21-pilote-omniasr300m__bench__hyp-test-glouton.jsonl",
+  "decodage": "glouton (CTC)",
+  "remarque": ""
+ },
+ {
+  "systeme": "omniasr300m + KenLM",
+  "tableau": "B",
+  "piste": 2,
+  "hyp": "hypotheses/v21-pilote-omniasr300m__bench__hyp-test-kenlm.jsonl",
+  "decodage": "faisceau 100 + KenLM",
+  "remarque": ""
+ },
+ {
+  "systeme": "omniasr3b-degel05",
+  "tableau": "B",
+  "piste": 1,
+  "hyp": "hypotheses/v21-pilote-omniasr3b-degel05__bench__hyp-test-glouton.jsonl",
+  "decodage": "glouton (CTC)",
+  "remarque": ""
+ },
+ {
+  "systeme": "omniasr3b-degel05 + KenLM",
+  "tableau": "B",
+  "piste": 2,
+  "hyp": "hypotheses/v21-pilote-omniasr3b-degel05__bench__hyp-test-kenlm.jsonl",
+  "decodage": "faisceau 100 + KenLM",
+  "remarque": ""
+ },
+ {
+  "systeme": "qwen3asr-06b",
+  "tableau": "B",
+  "piste": 1,
+  "hyp": "hypotheses/v21-pilote-qwen3asr-06b__bench__hyp-test-faisceau5.jsonl",
+  "decodage": "faisceau 5 (modèle complet)",
+  "remarque": ""
+ },
+ {
+  "systeme": "qwen3asr-17b",
+  "tableau": "B",
+  "piste": 1,
+  "hyp": "hypotheses/v21-pilote-qwen3asr-17b__bench__hyp-test-faisceau5.jsonl",
+  "decodage": "faisceau 5 (modèle complet)",
+  "remarque": ""
+ },
+ {
+  "systeme": "seamless-m4t-v2",
+  "tableau": "B",
+  "piste": 1,
+  "hyp": "hypotheses/v21-pilote-seamless-m4t-v2__bench__hyp-test-faisceau5.jsonl",
+  "decodage": "faisceau 5 (modèle complet)",
+  "remarque": ""
+ },
+ {
+  "systeme": "simba-h",
+  "tableau": "B",
+  "piste": 1,
+  "hyp": "hypotheses/v21-pilote-simba-h__bench__hyp-test-glouton.jsonl",
+  "decodage": "glouton (CTC)",
+  "remarque": ""
+ },
+ {
+  "systeme": "simba-h + KenLM",
+  "tableau": "B",
+  "piste": 2,
+  "hyp": "hypotheses/v21-pilote-simba-h__bench__hyp-test-kenlm.jsonl",
+  "decodage": "faisceau 100 + KenLM",
+  "remarque": ""
+ },
+ {
+  "systeme": "simba-m",
+  "tableau": "B",
+  "piste": 1,
+  "hyp": "hypotheses/v21-pilote-simba-m__bench__hyp-test-glouton.jsonl",
+  "decodage": "glouton (CTC)",
+  "remarque": ""
+ },
+ {
+  "systeme": "simba-m + KenLM",
+  "tableau": "B",
+  "piste": 2,
+  "hyp": "hypotheses/v21-pilote-simba-m__bench__hyp-test-kenlm.jsonl",
+  "decodage": "faisceau 100 + KenLM",
+  "remarque": ""
+ },
+ {
+  "systeme": "simba-s",
+  "tableau": "B",
+  "piste": 1,
+  "hyp": "hypotheses/v21-pilote-simba-s__bench__hyp-test-faisceau5.jsonl",
+  "decodage": "faisceau 5 (modèle complet)",
+  "remarque": ""
+ },
+ {
+  "systeme": "simba-x",
+  "tableau": "B",
+  "piste": 1,
+  "hyp": "hypotheses/v21-pilote-simba-x__bench__hyp-test-glouton.jsonl",
+  "decodage": "glouton (CTC)",
+  "remarque": ""
+ },
+ {
+  "systeme": "simba-x + KenLM",
+  "tableau": "B",
+  "piste": 2,
+  "hyp": "hypotheses/v21-pilote-simba-x__bench__hyp-test-kenlm.jsonl",
+  "decodage": "faisceau 100 + KenLM",
+  "remarque": ""
+ },
+ {
+  "systeme": "ssa-hubert-xl",
+  "tableau": "B",
+  "piste": 1,
+  "hyp": "hypotheses/v21-pilote-ssa-hubert-xl__bench__hyp-test-glouton.jsonl",
+  "decodage": "glouton (CTC)",
+  "remarque": ""
+ },
+ {
+  "systeme": "ssa-hubert-xl + KenLM",
+  "tableau": "B",
+  "piste": 2,
+  "hyp": "hypotheses/v21-pilote-ssa-hubert-xl__bench__hyp-test-kenlm.jsonl",
+  "decodage": "faisceau 100 + KenLM",
+  "remarque": ""
+ },
+ {
+  "systeme": "tetes-hybride",
+  "tableau": "B",
+  "piste": 1,
+  "hyp": "hypotheses/v21-pilote-tetes-hybride__bench__hyp-test-pas005000.jsonl",
+  "decodage": "faisceau (tête)",
+  "remarque": ""
+ },
+ {
+  "systeme": "tetes-transducteur-w2vbert-cpt",
+  "tableau": "B",
+  "piste": 1,
+  "hyp": "hypotheses/v21-pilote-tetes-transducteur-w2vbert-cpt__bench__hyp-test-pas005000.jsonl",
+  "decodage": "faisceau (tête)",
+  "remarque": ""
+ },
+ {
+  "systeme": "tetes-transducteur",
+  "tableau": "B",
+  "piste": 1,
+  "hyp": "hypotheses/v21-pilote-tetes-transducteur__bench__hyp-test-pas005000.jsonl",
+  "decodage": "faisceau (tête)",
+  "remarque": ""
+ },
+ {
+  "systeme": "w2vbert-cpt-bpe256",
+  "tableau": "B",
+  "piste": 1,
+  "hyp": "hypotheses/v21-pilote-w2vbert-cpt-bpe256__bench__hyp-test-glouton.jsonl",
+  "decodage": "glouton (CTC)",
+  "remarque": ""
+ },
+ {
+  "systeme": "w2vbert-cpt-bpe256 + KenLM",
+  "tableau": "B",
+  "piste": 2,
+  "hyp": "hypotheses/v21-pilote-w2vbert-cpt-bpe256__bench__hyp-test-kenlm.jsonl",
+  "decodage": "faisceau 100 + KenLM",
+  "remarque": ""
+ },
+ {
+  "systeme": "w2vbert-cpt-car",
+  "tableau": "B",
+  "piste": 1,
+  "hyp": "hypotheses/v21-pilote-w2vbert-cpt-car__bench__hyp-test-glouton.jsonl",
+  "decodage": "glouton (CTC)",
+  "remarque": ""
+ },
+ {
+  "systeme": "w2vbert-cpt-car + KenLM",
+  "tableau": "B",
+  "piste": 2,
+  "hyp": "hypotheses/v21-pilote-w2vbert-cpt-car__bench__hyp-test-kenlm.jsonl",
+  "decodage": "faisceau 100 + KenLM",
+  "remarque": ""
+ },
+ {
+  "systeme": "w2vbert-cpt-syllabes5",
+  "tableau": "B",
+  "piste": 1,
+  "hyp": "hypotheses/v21-pilote-w2vbert-cpt-syllabes5__bench__hyp-test-glouton.jsonl",
+  "decodage": "glouton (CTC)",
+  "remarque": ""
+ },
+ {
+  "systeme": "w2vbert-cpt-syllabes5 + KenLM",
+  "tableau": "B",
+  "piste": 2,
+  "hyp": "hypotheses/v21-pilote-w2vbert-cpt-syllabes5__bench__hyp-test-kenlm.jsonl",
+  "decodage": "faisceau 100 + KenLM",
+  "remarque": ""
+ },
+ {
+  "systeme": "w2vbert-ewe-farmerline",
+  "tableau": "B",
+  "piste": 1,
+  "hyp": "hypotheses/v21-pilote-w2vbert-ewe-farmerline__bench__hyp-test-glouton.jsonl",
+  "decodage": "glouton (CTC)",
+  "remarque": ""
+ },
+ {
+  "systeme": "w2vbert-ewe-farmerline + KenLM",
+  "tableau": "B",
+  "piste": 2,
+  "hyp": "hypotheses/v21-pilote-w2vbert-ewe-farmerline__bench__hyp-test-kenlm.jsonl",
+  "decodage": "faisceau 100 + KenLM",
+  "remarque": ""
+ },
+ {
+  "systeme": "w2vbert-yoruba-clear",
+  "tableau": "B",
+  "piste": 1,
+  "hyp": "hypotheses/v21-pilote-w2vbert-yoruba-clear__bench__hyp-test-glouton.jsonl",
+  "decodage": "glouton (CTC)",
+  "remarque": ""
+ },
+ {
+  "systeme": "w2vbert-yoruba-clear + KenLM",
+  "tableau": "B",
+  "piste": 2,
+  "hyp": "hypotheses/v21-pilote-w2vbert-yoruba-clear__bench__hyp-test-kenlm.jsonl",
+  "decodage": "faisceau 100 + KenLM",
+  "remarque": ""
+ },
+ {
+  "systeme": "w2vbert",
+  "tableau": "B",
+  "piste": 1,
+  "hyp": "hypotheses/v21-pilote-w2vbert__bench__hyp-test-glouton.jsonl",
+  "decodage": "glouton (CTC)",
+  "remarque": ""
+ },
+ {
+  "systeme": "w2vbert + KenLM",
+  "tableau": "B",
+  "piste": 2,
+  "hyp": "hypotheses/v21-pilote-w2vbert__bench__hyp-test-kenlm.jsonl",
+  "decodage": "faisceau 100 + KenLM",
+  "remarque": ""
+ },
+ {
+  "systeme": "wavlm",
+  "tableau": "B",
+  "piste": 1,
+  "hyp": "hypotheses/v21-pilote-wavlm__bench__hyp-test-glouton.jsonl",
+  "decodage": "glouton (CTC)",
+  "remarque": ""
+ },
+ {
+  "systeme": "wavlm + KenLM",
+  "tableau": "B",
+  "piste": 2,
+  "hyp": "hypotheses/v21-pilote-wavlm__bench__hyp-test-kenlm.jsonl",
+  "decodage": "faisceau 100 + KenLM",
+  "remarque": ""
+ },
+ {
+  "systeme": "xlsr1b",
+  "tableau": "B",
+  "piste": 1,
+  "hyp": "hypotheses/v21-pilote-xlsr1b__bench__hyp-test-glouton.jsonl",
+  "decodage": "glouton (CTC)",
+  "remarque": ""
+ },
+ {
+  "systeme": "xlsr1b + KenLM",
+  "tableau": "B",
+  "piste": 2,
+  "hyp": "hypotheses/v21-pilote-xlsr1b__bench__hyp-test-kenlm.jsonl",
+  "decodage": "faisceau 100 + KenLM",
+  "remarque": ""
+ },
+ {
+  "systeme": "xlsr2b",
+  "tableau": "B",
+  "piste": 1,
+  "hyp": "hypotheses/v21-pilote-xlsr2b__bench__hyp-test-glouton.jsonl",
+  "decodage": "glouton (CTC)",
+  "remarque": ""
+ },
+ {
+  "systeme": "xlsr2b + KenLM",
+  "tableau": "B",
+  "piste": 2,
+  "hyp": "hypotheses/v21-pilote-xlsr2b__bench__hyp-test-kenlm.jsonl",
+  "decodage": "faisceau 100 + KenLM",
+  "remarque": ""
+ },
+ {
+  "systeme": "xlsr300m",
+  "tableau": "B",
+  "piste": 1,
+  "hyp": "hypotheses/v21-pilote-xlsr300m__bench__hyp-test-glouton.jsonl",
+  "decodage": "glouton (CTC)",
+  "remarque": ""
+ },
+ {
+  "systeme": "xlsr300m + KenLM",
+  "tableau": "B",
+  "piste": 2,
+  "hyp": "hypotheses/v21-pilote-xlsr300m__bench__hyp-test-kenlm.jsonl",
+  "decodage": "faisceau 100 + KenLM",
+  "remarque": ""
+ },
+ {
+  "systeme": "omniasr-llm1b-v2",
+  "tableau": "B",
+  "piste": 1,
+  "hyp": "hypotheses/omni-llm1b-v2-v21__bench__hyp-test.jsonl",
+  "decodage": "glouton",
+  "remarque": ""
+ },
+ {
+  "systeme": "omni-llm300m-v21",
+  "tableau": "B",
+  "piste": 1,
+  "hyp": "hypotheses/omni-llm300m-v21__bench__hyp-test.jsonl",
+  "decodage": "glouton (omni_inferer)",
+  "remarque": "base EXCLUE par l'audit de contamination"
+ },
+ {
+  "systeme": "omni-llm300m-v21-g7",
+  "tableau": "B",
+  "piste": 1,
+  "hyp": "hypotheses/omni-llm300m-v21-g7__bench__hyp-test.jsonl",
+  "decodage": "glouton (omni_inferer)",
+  "remarque": "base EXCLUE par l'audit de contamination"
+ },
+ {
+  "systeme": "omni-llm300m-v2-v21",
+  "tableau": "B",
+  "piste": 1,
+  "hyp": "hypotheses/omni-llm300m-v2-v21__bench__hyp-test.jsonl",
+  "decodage": "glouton (omni_inferer)",
+  "remarque": ""
+ },
+ {
+  "systeme": "omni-llm1b-v21-e",
+  "tableau": "B",
+  "piste": 1,
+  "hyp": "hypotheses/omni-llm1b-v21-e__bench__hyp-test.jsonl",
+  "decodage": "glouton (omni_inferer)",
+  "remarque": ""
+ },
+ {
+  "systeme": "omni-ctc300m-v21",
+  "tableau": "B",
+  "piste": 1,
+  "hyp": "hypotheses/omni-ctc300m-v21__bench__hyp-test.jsonl",
+  "decodage": "glouton (omni_inferer)",
+  "remarque": ""
+ }
+]

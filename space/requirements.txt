@@ -1,0 +1,21 @@
+# ZeroGPU : ne PAS forcer les roues CPU de PyTorch (pas d'index /whl/cpu),
+# sinon le GPU alloué reste inutilisable. Et la version doit figurer dans la
+# liste acceptée par ZeroGPU : 2.8.0, 2.9.1, 2.10.0, 2.11.0.
+torch==2.8.0
+spaces
+
+# transformers 5 et non 4 : le Space embarque gradio 6, qui exige
+# huggingface_hub 1.x — or transformers 4.x le plafonne sous 1.0. C'est
+# aussi la version qui a produit les scores déjà au classement.
+transformers>=5.0
+datasets>=3.0
+av>=12.0
+# jiwer 4 : même version que celle ayant calculé les scores existants.
+# Un changement majeur ici décalerait le classement.
+jiwer>=4.0,<5
+pandas
+requests
+
+# fonasr (modèle de la liste blanche de evaluator.py) : décodage en faisceau
+# avec LM 4-grammes. Pas de roue précompilée : compilé à la construction.
+kenlm
