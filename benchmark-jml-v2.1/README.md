@@ -131,3 +131,12 @@ ce benchmark. La migration masque cette ligne déclarée (`is_hidden = true`, r�
 
 **Site** : `space-static/app.js` reconnaît désormais aussi les variantes avec LM écrites `#kenlm…` ou « + KenLM » ;
 auparavant, le filtre « With LM » n'affichait aucun système de ce benchmark.
+
+## 8. Nom définitif du vote JML (14/10/2026)
+
+Le meilleur système JML s'appelle désormais **`JaimeMaLangue/fon-best-asr-rover3-w2vb_xlsr_omni-v1`** (dépôt privé, révision
+`c81cbb36813b42c0bda66733d6ef92a401517b8a`) : vote mot à mot de type ROVER entre trois systèmes (w2v-BERT 2.0-cpt, XLS-R 1B-cpt,
+omniASR LLM-1B v2). Les fichiers sont ceux de `JaimeMaLangue/fon-meilleur-asr/modele-final-vote-v1` (empreintes SHA-256
+vérifiées) : seuls le nom et le lien changent, les chiffres sont identiques (14,19 % et 14,22 % de WER avec tons).
+Migration : `supabase/migrations/20261014120000_jml_v2_1_rover3.sql` (rejouable). Les autres lignes JML (modèles seuls) gardent
+leur lien vers `JaimeMaLangue/fon-meilleur-asr`.
