@@ -223,8 +223,15 @@ def avec_kenlm(r: dict) -> bool:
     La variante est marquée dans la révision (« <sha>:kenlm-a0.6-b100 »)
     plutôt que par une colonne dédiée : c'est déjà l'identité exacte de la
     configuration évaluée, et ça évite une migration de schéma.
+
+    Trois écritures coexistent : « :kenlm-… » (soumissions FonBench),
+    « #kenlm… » (lignes importées du benchmark JML v2.1) et « + KenLM » dans
+    le nom d'un système JML v2.1. Même règle que `avecKenlm` du Space statique.
     """
-    return ":kenlm" in (r.get("model_revision") or "")
+    return bool(_AVEC_LM.search(r.get("model_revision") or ""))
+
+
+_AVEC_LM = re.compile(r"[:#]kenlm|\+\s*kenlm", re.IGNORECASE)
 
 
 LM_VUES = {"All decoding": None, "With LM": True, "No LM": False}
