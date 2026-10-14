@@ -501,6 +501,10 @@ def submit(model_id: str, hf_username: str, contact: str, note: str,
 FINE_TUNING = """
 ## The FonBench fine-tuning runs
 
+> These four runs and their scores belong to the former test set (JML test v1.0,
+> 2,555 utterances). They are not comparable with the ranking of the current
+> benchmark.
+
 Four pretrained models were fine-tuned on Fon under strictly identical
 conditions, so that any gap between them comes from the starting model
 alone.
@@ -566,55 +570,43 @@ flattering and false picture of what fine-tuning guarantees.
 REPRODUIRE = """
 ## Reproduce every number
 
-A leaderboard nobody can check is just a poster. Everything needed to
-recompute any row is published in the **Files** tab of this Space, under
-`repro/` — no server of ours involved, no key, no hidden step.
+A leaderboard nobody can check is just a poster. The scoring code of the
+current benchmark is published in the **Files** tab of this Space, so any row
+can be recomputed from a model's outputs.
 
 | File | What it is |
 |---|---|
-| `repro/fonbench_eval.py` | The scoring code: normalisation, WER/CER/MER/WIL, tone stripping, WER_ton, T-WER. The whole definition of every metric. Runs its own self-tests. |
-| `repro/evaluate.py` | Standalone evaluation. Loads a model from the Hub, transcribes a corpus, prints the metrics as JSON. |
-| `repro/train_ctc.py` | The fine-tuning script that produced the `fonbench/*` models. |
-| `repro/README.md` | Full instructions and reference values. |
+| `jml_v21/texte.py`, `jml_v21/metriques.py` | The scoring code of **JML Fon v2.1**: text normalisation, WER and CER with and without tones. Copied **unchanged** from the JML reference code (`benchmark-jml-v2.1/code/`); `jml_v21/SOURCE.txt` gives the commit and the SHA-256 of each file. |
+| `evaluator.py` | The code that evaluates each submission on this Space. |
+| `repro/` | Standalone scripts of the previous protocol (see below). |
+
+### Recomputing a score
 
 ```
-pip install torch transformers "datasets>=3" av jiwer huggingface_hub
-python evaluate.py --model chrisjay/fonxlsr --dataset alaleye/fon --split test
+cd jml_v21
+python -c "import metriques as m; print(m.evaluer(['mǐ ná yi'], ['mi ná yi'], tons=True))"
 ```
 
-### Checking a row of this leaderboard
+This prints WER 33.3 and CER 10.0 (with tones, one word out of three is wrong).
+With `tons=False` both are 0.0. Errors are summed over the whole corpus (not
+averaged per utterance), after both texts are normalised the same way: lower
+case, punctuation and digits removed. A tone mark counts as a character. The
+test set, `JMLdata/fon-test-v2-1` (revision
+`7f247395d423177a0ba89803a8b033e3f07fc4cc`), is private: its owner can grant
+access, and its `transcription` column holds the references.
 
-The main test set is private — a test set that circulates stops being a
-test set. It is not secret: request access to `JMLdata/fon-test-v1` and you
-can recompute any row yourself.
+**Checked:** applied to the published outputs of four models, this code
+returns exactly the scores that JML imported (WER, WER without tones, CER and
+CER without tones).
 
-```
-export HF_TOKEN=hf_...
-python evaluate.py --model chrisjay/fonxlsr \
-  --dataset JMLdata/fon-test-v1 --split test \
-  --revision b1c2db22604e76763cd850c2b473e80bd84b4059 --batch 16
-```
+### The previous protocol
 
-On an L4 this returns, for `chrisjay/fonxlsr`:
-
-| Metric | Leaderboard | `evaluate.py` |
-|---|---|---|
-| WER_seg | 0.6932 | **0.6932** |
-| WER_ton | 0.4568 | **0.4568** |
-| T-WER | 1.6068 | **1.6068** |
-| WER | 0.8730 | 0.8729 |
-| CER | 0.4214 | 0.4215 |
-
-### Why some figures differ in the fourth decimal
-
-CTC inference pads every utterance in a batch to the longest one, and that
-padding shifts a handful of output tokens. Measured on `chrisjay/fonxlsr`,
-same corpus revision: WER_seg is 0.6930 at `--batch 4`, 0.6932 at `--batch
-16` and 0.6932 at `--batch 32`. **Expect agreement within ±0.0002, not
-bit-identity.** A larger gap means something real
-differs — check the corpus revision, the model revision and the batch size
-first. We would rather document this than quietly round the published
-figures to three decimals.
+The scripts in `repro/` and their reference values belong to the former test
+set (JML test v1.0, 2,555 utterances), which is no longer ranked. They use
+FonBench's own text normalisation, which is **not** the one used by the
+current benchmark: on the same outputs of four models, the two scorers differ
+by up to 6.5 points of CER. Do not compare their figures with the current
+leaderboard.
 
 RTFx is a hardware measurement and only reproduces on the same GPU; the
 hardware is recorded with every score.
@@ -640,28 +632,46 @@ while saying nothing about their real ability to transcribe an unseen
 voice. We measured it: one of the test sets we were using shared **83% of
 its utterances** with the training split of a public dataset.
 
-The main test set (**2,555 utterances, 4.98 hours, 45 speakers**) is
-therefore not distributed. Its speakers are disjoint from training
-speakers, and a temporal cutoff separates the transcripts. Only aggregate
-scores are made public: nobody — not even through this Space — can download
-its audio or its transcriptions.
+The test set of the current benchmark, **JML Fon v2.1**, holds **6,382
+utterances, 13.97 hours and 60 speakers**. It is therefore not distributed:
+only aggregate scores are made public, and nobody — not even through this
+Space — can download its audio or its transcriptions. Its clips, speakers and
+sentences are disjoint from the v2.1 training data (checked on the published
+identifier lists); 259 of its clips come from the former official test, none
+of them in the v2.1 training data. A model whose training predates v2.1 may
+still have heard some of its voices: such rows carry a **⚠ contamination**
+mark, and their scores are not comparable.
 
 ### The protocol
 
 - **Pinned revision.** Every score is tied to the exact commit hash of the
   repository evaluated. Republishing a model under the same name does not
   change a score already obtained.
-- **Shared normalisation.** The same normalisation and scoring code for
-  every model, tones included. It is open: `fonbench_eval.py`.
-- **No arbitrary code.** Models are loaded with `trust_remote_code=False`,
-  so custom code shipped in a repository is never executed.
+- **One scorer for every row.** WER and CER, with and without tones, come from
+  the JML reference code (`jml_v21/` in the Files tab, copied unchanged). The
+  rows imported from JML and the rows evaluated here are scored by the same
+  code. The ranking is on the **WER with tones**.
+- **No arbitrary code, with two documented exceptions.** Models are loaded
+  with `trust_remote_code=False`, so custom code shipped in a repository is
+  never executed. The exceptions are pinned to a revision that was reviewed
+  before being allowed: `asrDIL/fonglab-asr-w2vbert`, whose own decoding
+  package is executed (syllable units, language model and rescoring), and two
+  private `Fongbe-ASR` repositories in standard transformers format, read with
+  an access token and run without any repository code.
+- **Where a row comes from.** Evaluated on this Space; imported from JML
+  (computed by JML with its own pipeline); or outputs supplied by the authors
+  and scored here (stated in the row's revision text, as for
+  `Fongbe-ASR/DePal-asr-fon-omni-v1`).
 - **No duplicate work.** A (model, revision, corpus) triple is never
   re-evaluated: the existing score is reused.
 
 ### Submitting a model
 
-The repository must be **public** on the Hub. Recognised architectures:
-wav2vec2, wav2vec2-BERT, HuBERT, MMS, Whisper. No account required.
+The repository must be **public** on the Hub. CTC models are supported
+(wav2vec2, wav2vec2-BERT, HuBERT, MMS); a run takes about 3 to 10 minutes of
+GPU. Whisper and other encoder-decoder models **cannot be evaluated on this
+Space at the moment** (a GPU-allocation error, fix pending). No account
+required.
 """
 
 
@@ -762,8 +772,10 @@ def build_ui() -> gr.Blocks:
                 gr.Markdown(
                     "The repository must be **public** and must not rely on "
                     "custom code: `trust_remote_code` is disabled. Both "
-                    "`safetensors` and `.bin` weights are accepted. No account "
-                    "required.", elem_classes="fb-note")
+                    "`safetensors` and `.bin` weights are accepted. CTC models "
+                    "only for now: Whisper and other encoder-decoder models "
+                    "currently fail on this Space (a GPU-allocation error). "
+                    "No account required.", elem_classes="fb-note")
                 s_model = gr.Textbox(label="Hugging Face model ID",
                                      placeholder="organisation/model-name")
                 with gr.Row():
