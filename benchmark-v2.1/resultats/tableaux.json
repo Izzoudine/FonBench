@@ -1,0 +1,2530 @@
+{
+ "manifeste": "split-v2.1/test.jsonl (privé JML)",
+ "sha256_manifeste": "7d72bc7c2397be4229b12903b9d2ab3c260f316f22d9c6240f456cd3752028b7",
+ "enonces": 6382,
+ "lignes": [
+  {
+   "systeme": "JML vote w2v-BERT-cpt + XLS-R-cpt + LLM-1B v2 glouton (API)",
+   "tableau": "A",
+   "piste": 2,
+   "hyp": "hypotheses/bench__vote-llm-glouton__hyp-test.jsonl",
+   "decodage": "vote mot à mot ; CTC faisceau 100 + KenLM ; LLM glouton",
+   "remarque": "réserve CPT ; système de l'API (D-VIT-4)",
+   "locuteurs": 60,
+   "WER": 9.691622467020263,
+   "CER": 4.202002852454491,
+   "WER_ic95": [
+    8.62157986272873,
+    10.919550601764525
+   ],
+   "WER_tonal": 14.224636202910377,
+   "CER_tonal": 5.365295092167107,
+   "WER_tonal_ic95": [
+    13.025692469699617,
+    15.520461343899838
+   ],
+   "marques_tonales": 77119,
+   "statut": "OK",
+   "sha256_hyp": "2f28026059eeb32e2a352ae6661870f7cf76cb80c241ba5fdfb9f1f8606cca59"
+  },
+  {
+   "systeme": "JML vote w2v-BERT-cpt + XLS-R-cpt + LLM-1B v2 faisceau 5 + KenLM",
+   "tableau": "A",
+   "piste": 2,
+   "hyp": "hypotheses/bench__vote-llm__hyp-test.jsonl",
+   "decodage": "vote mot à mot ; CTC faisceau 100 + KenLM ; LLM faisceau 5 + KenLM",
+   "remarque": "réserve CPT",
+   "locuteurs": 60,
+   "WER": 9.667822657418741,
+   "CER": 4.2092325758189855,
+   "WER_ic95": [
+    8.608918755304408,
+    10.879424781491947
+   ],
+   "WER_tonal": 14.185536515707874,
+   "CER_tonal": 5.370355100113194,
+   "WER_tonal_ic95": [
+    13.000014518776087,
+    15.465261058504511
+   ],
+   "marques_tonales": 77108,
+   "statut": "OK",
+   "sha256_hyp": "36992e114a95b4eedd0b6489f4bbded5b805a93da03989b934d9830ae5e4748a"
+  },
+  {
+   "systeme": "JML w2v-BERT 2.0-cpt (complet)",
+   "tableau": "A",
+   "piste": 1,
+   "hyp": "hypotheses/v21-pilote-w2vbert-cpt__bench-piste1__hyp-test-glouton.jsonl",
+   "decodage": "glouton",
+   "remarque": "réserve CPT",
+   "locuteurs": 60,
+   "WER": 11.368659050727594,
+   "CER": 4.579043880039172,
+   "WER_ic95": [
+    10.087419768045708,
+    12.874501813654653
+   ],
+   "WER_tonal": 16.32751937984496,
+   "CER_tonal": 5.79445872907593,
+   "WER_tonal_ic95": [
+    14.933941705436807,
+    17.919537416427787
+   ],
+   "marques_tonales": 76720,
+   "statut": "OK",
+   "sha256_hyp": "6938c30e4194fe3d172f986080f0eeef204864d2606addb2c55db57f9fc758a7"
+  },
+  {
+   "systeme": "JML w2v-BERT 2.0-cpt (complet) + KenLM",
+   "tableau": "A",
+   "piste": 2,
+   "hyp": "hypotheses/v21-pilote-w2vbert-cpt__logits-test__hyp-test-kenlm.jsonl",
+   "decodage": "faisceau 100 + KenLM",
+   "remarque": "réserve CPT",
+   "locuteurs": 60,
+   "WER": 10.275567795457636,
+   "CER": 4.458767573157132,
+   "WER_ic95": [
+    9.154046399428763,
+    11.566773647365249
+   ],
+   "WER_tonal": 14.99813001495988,
+   "CER_tonal": 5.649592575656489,
+   "WER_tonal_ic95": [
+    13.808095913619935,
+    16.332270142184292
+   ],
+   "marques_tonales": 76571,
+   "statut": "OK",
+   "sha256_hyp": "a1685cf75086556523100dc935269275323557cc40354f2b174554a44aaf9e22"
+  },
+  {
+   "systeme": "JML MMS-1B-cpt (complet)",
+   "tableau": "A",
+   "piste": 1,
+   "hyp": "hypotheses/v21-pilote-mms1b-cpt__bench-piste1__hyp-test-glouton.jsonl",
+   "decodage": "glouton",
+   "remarque": "réserve CPT",
+   "locuteurs": 60,
+   "WER": 11.765605875152998,
+   "CER": 4.7054544976547215,
+   "WER_ic95": [
+    10.488823029175386,
+    13.252705628450103
+   ],
+   "WER_tonal": 16.755915952672378,
+   "CER_tonal": 5.961064175893372,
+   "WER_tonal_ic95": [
+    15.310214405296845,
+    18.370502210717444
+   ],
+   "marques_tonales": 77345,
+   "statut": "OK",
+   "sha256_hyp": "500bb6e448ddf7ab3a30a0edca753597af25e9b3fd6e16544516b72e4fb620a8"
+  },
+  {
+   "systeme": "JML MMS-1B-cpt (complet) + KenLM",
+   "tableau": "A",
+   "piste": 2,
+   "hyp": "hypotheses/v21-pilote-mms1b-cpt__logits-test__hyp-test-kenlm.jsonl",
+   "decodage": "faisceau 100 + KenLM",
+   "remarque": "réserve CPT",
+   "locuteurs": 60,
+   "WER": 10.424316605467157,
+   "CER": 4.469721699466972,
+   "WER_ic95": [
+    9.28374005247411,
+    11.736244641650577
+   ],
+   "WER_tonal": 15.097579219366246,
+   "CER_tonal": 5.682014108051784,
+   "WER_tonal_ic95": [
+    13.826995121427268,
+    16.515785136183975
+   ],
+   "marques_tonales": 76997,
+   "statut": "OK",
+   "sha256_hyp": "987915418cea4dc8b74a67c26fe2d6b16135c0844d2c4648de68784e3edc6de8"
+  },
+  {
+   "systeme": "JML XLS-R-1B-cpt (complet)",
+   "tableau": "A",
+   "piste": 1,
+   "hyp": "hypotheses/v21-pilote-xlsr1b-cpt__bench-piste1__hyp-test-glouton.jsonl",
+   "decodage": "glouton",
+   "remarque": "réserve CPT",
+   "locuteurs": 60,
+   "WER": 11.899904800761593,
+   "CER": 4.77249375067094,
+   "WER_ic95": [
+    10.603389810631825,
+    13.410366476260792
+   ],
+   "WER_tonal": 17.011763905888753,
+   "CER_tonal": 6.055705065255362,
+   "WER_tonal_ic95": [
+    15.575884661105983,
+    18.615196019753473
+   ],
+   "marques_tonales": 77974,
+   "statut": "OK",
+   "sha256_hyp": "3ec732a3e8cabac0faa11c3c495c2ff502a9800091c4c875074af878bc1a26b7"
+  },
+  {
+   "systeme": "JML XLS-R-1B-cpt (complet) + KenLM",
+   "tableau": "A",
+   "piste": 2,
+   "hyp": "hypotheses/v21-pilote-xlsr1b-cpt__logits-test__hyp-test-kenlm.jsonl",
+   "decodage": "faisceau 100 + KenLM",
+   "remarque": "réserve CPT",
+   "locuteurs": 60,
+   "WER": 10.562015503875969,
+   "CER": 4.527340403856729,
+   "WER_ic95": [
+    9.425079533764965,
+    11.880445701817134
+   ],
+   "WER_tonal": 15.354277165782674,
+   "CER_tonal": 5.769158689345497,
+   "WER_tonal_ic95": [
+    14.083329917377952,
+    16.76356088638061
+   ],
+   "marques_tonales": 77571,
+   "statut": "OK",
+   "sha256_hyp": "fa896583c882c465b6dcf3e78cee5d03c186750d51fb38493b9aba8edf06e5d9"
+  },
+  {
+   "systeme": "JML AfriHuBERT-cpt (complet)",
+   "tableau": "A",
+   "piste": 1,
+   "hyp": "hypotheses/v21-pilote-afrihubert-cpt__bench-piste1__hyp-test-glouton.jsonl",
+   "decodage": "glouton",
+   "remarque": "réserve CPT",
+   "locuteurs": 60,
+   "WER": 15.406126750985992,
+   "CER": 6.140445044243716,
+   "WER_ic95": [
+    13.784521654748888,
+    17.32140585935611
+   ],
+   "WER_tonal": 21.02373181014552,
+   "CER_tonal": 7.559651871453309,
+   "WER_tonal_ic95": [
+    19.283021427086133,
+    22.981745328580715
+   ],
+   "marques_tonales": 76745,
+   "statut": "OK",
+   "sha256_hyp": "00f27016c7d5c2617d42b699dfc25c65f3bfb47f09412f97d3e80f6ed83c969c"
+  },
+  {
+   "systeme": "JML AfriHuBERT-cpt (complet) + KenLM",
+   "tableau": "A",
+   "piste": 2,
+   "hyp": "hypotheses/v21-pilote-afrihubert-cpt__logits-test__hyp-test-kenlm.jsonl",
+   "decodage": "faisceau 100 + KenLM",
+   "remarque": "réserve CPT",
+   "locuteurs": 60,
+   "WER": 12.635998912008704,
+   "CER": 5.588576160753995,
+   "WER_ic95": [
+    11.278953756572767,
+    14.214678056660672
+   ],
+   "WER_tonal": 17.61440908472732,
+   "CER_tonal": 6.890981191763057,
+   "WER_tonal_ic95": [
+    16.181510218849088,
+    19.20044367103353
+   ],
+   "marques_tonales": 76672,
+   "statut": "OK",
+   "sha256_hyp": "335cbb5476ab5d98dbaef76c6af5c715cf5702706146b1a7e409ae12cca23325"
+  },
+  {
+   "systeme": "JML omniASR LLM-1B v2",
+   "tableau": "A",
+   "piste": 1,
+   "hyp": "hypotheses/omni-llm1b-v2-v21__bench__hyp-test.jsonl",
+   "decodage": "glouton",
+   "remarque": "",
+   "locuteurs": 60,
+   "WER": 11.573507411940705,
+   "CER": 5.036488194738076,
+   "WER_ic95": [
+    10.304554645270626,
+    13.074130185961794
+   ],
+   "WER_tonal": 16.30031959744322,
+   "CER_tonal": 6.289964692388998,
+   "WER_tonal_ic95": [
+    14.946330017440694,
+    17.83878384731193
+   ],
+   "marques_tonales": 77821,
+   "statut": "OK",
+   "sha256_hyp": "985101633c6df1007f41fca538b97697cd46db92c2ad7ca89b2c462792c7d3b6"
+  },
+  {
+   "systeme": "JML omniASR LLM-1B v2 + KenLM",
+   "tableau": "A",
+   "piste": 2,
+   "hyp": "hypotheses/test-llm1bv2-avant99d1__hyp-nbest5-test-fusion.jsonl",
+   "decodage": "faisceau 5 + fusion KenLM",
+   "remarque": "",
+   "locuteurs": 60,
+   "WER": 11.403508771929825,
+   "CER": 5.010636456646854,
+   "WER_ic95": [
+    10.12824203368882,
+    12.907428740232021
+   ],
+   "WER_tonal": 16.083571331429347,
+   "CER_tonal": 6.249484628820306,
+   "WER_tonal_ic95": [
+    14.716835681012972,
+    17.63369178959697
+   ],
+   "marques_tonales": 77817,
+   "statut": "OK",
+   "sha256_hyp": "530fb524fa2a98bc5827484a043a216a2d685c3aa56a6e6a60bf488e16273a6b"
+  },
+  {
+   "systeme": "Ben50000/whisper-small-fon",
+   "tableau": "A",
+   "piste": 1,
+   "hyp": "hypotheses/bench-externes__Ben50000__whisper-small-fon__hyp-test.jsonl",
+   "decodage": "tel que publié",
+   "remarque": "",
+   "locuteurs": 60,
+   "WER": 71.1546307629539,
+   "CER": 35.46025952516053,
+   "WER_ic95": [
+    65.68217095717492,
+    76.54425987164424
+   ],
+   "WER_tonal": 97.17207262341901,
+   "CER_tonal": 43.28443241703461,
+   "WER_tonal_ic95": [
+    92.81440565356071,
+    101.39655184481774
+   ],
+   "marques_tonales": 1600,
+   "statut": "OK",
+   "sha256_hyp": "13c10164b9f348682f741fa2cc799c0fa49ad96245394561ca4a9ba5d415a258"
+  },
+  {
+   "systeme": "JunxWinx/fon-asr-fongbe-v2",
+   "tableau": "A",
+   "piste": 1,
+   "hyp": "hypotheses/bench-externes__JunxWinx__fon-asr-fongbe-v2__hyp-test.jsonl",
+   "decodage": "tel que publié",
+   "remarque": "adaptateur fon indisponible (ValueError)",
+   "locuteurs": 60,
+   "WER": 56.12420100639195,
+   "CER": 21.657622209710176,
+   "WER_ic95": [
+    53.12738007502582,
+    59.09547180160233
+   ],
+   "WER_tonal": 83.59258125934993,
+   "CER_tonal": 31.632920786512642,
+   "WER_tonal_ic95": [
+    82.13731948436187,
+    85.02843033850706
+   ],
+   "marques_tonales": 139,
+   "statut": "OK",
+   "sha256_hyp": "81368d33f7063acb6b0787dd9c85af54cb4e0eb040e881c324ac432cc30c6e71"
+  },
+  {
+   "systeme": "OctaSpace/wav2vec2-bert-fongbe",
+   "tableau": "A",
+   "piste": 1,
+   "hyp": "hypotheses/bench-externes__OctaSpace__wav2vec2-bert-fongbe__hyp-test.jsonl",
+   "decodage": "tel que publié",
+   "remarque": "adaptateur fon indisponible (OSError)",
+   "locuteurs": 60,
+   "WER": 100.0,
+   "CER": 100.0,
+   "WER_ic95": [
+    100.0,
+    100.0
+   ],
+   "WER_tonal": null,
+   "CER_tonal": null,
+   "WER_tonal_ic95": null,
+   "marques_tonales": 0,
+   "statut": "OK",
+   "sha256_hyp": "38fc6654d0a6e404027ed3bcebc1c77a07753fad4aeac941c7ad5bb9f1e12382"
+  },
+  {
+   "systeme": "Paulalex/WhisperSmallFontranscript",
+   "tableau": "A",
+   "piste": 1,
+   "hyp": "hypotheses/bench-externes__Paulalex__WhisperSmallFontranscript__hyp-test.jsonl",
+   "decodage": "tel que publié",
+   "remarque": "",
+   "locuteurs": 60,
+   "WER": 87.06140350877193,
+   "CER": 50.40409771956998,
+   "WER_ic95": [
+    81.52292001994559,
+    92.77270228686709
+   ],
+   "WER_tonal": 108.30698354413164,
+   "CER_tonal": 57.25211583295227,
+   "WER_tonal_ic95": [
+    103.75117638770213,
+    113.06993921601168
+   ],
+   "marques_tonales": 19109,
+   "statut": "OK",
+   "sha256_hyp": "721a6306fdb5390ff3dcbf75f4854f971eed06732bd608a22b140f7ebd5c68bd"
+  },
+  {
+   "systeme": "Professor/mms-300m-fongbe",
+   "tableau": "A",
+   "piste": 1,
+   "hyp": "hypotheses/bench-externes__Professor__mms-300m-fongbe__hyp-test.jsonl",
+   "decodage": "tel que publié",
+   "remarque": "adaptateur fon indisponible (ValueError)",
+   "locuteurs": 60,
+   "WER": 54.61376308989528,
+   "CER": 20.740761837576596,
+   "WER_ic95": [
+    51.60523494353074,
+    57.5987361184034
+   ],
+   "WER_tonal": 83.01373589011288,
+   "CER_tonal": 30.93763821318001,
+   "WER_tonal_ic95": [
+    81.58825990385482,
+    84.38355067189339
+   ],
+   "marques_tonales": 1153,
+   "statut": "OK",
+   "sha256_hyp": "5c179bc484db5e930b66868a179b513d71b62419c873883cdf887b0b5701fb02"
+  },
+  {
+   "systeme": "UBC-NLP/Simba-H",
+   "tableau": "A",
+   "piste": 1,
+   "hyp": "hypotheses/bench-externes__UBC-NLP__Simba-H__hyp-test.jsonl",
+   "decodage": "tel que publié",
+   "remarque": "adaptateur fon indisponible (OSError)",
+   "locuteurs": 60,
+   "WER": 84.53777369781042,
+   "CER": 38.18915147146779,
+   "WER_ic95": [
+    82.41374139317843,
+    86.53850171671097
+   ],
+   "WER_tonal": 93.88004895960832,
+   "CER_tonal": 46.022271531270846,
+   "WER_tonal_ic95": [
+    93.07719417054786,
+    94.62384238755952
+   ],
+   "marques_tonales": 4503,
+   "statut": "OK",
+   "sha256_hyp": "f26034bb16e90718c2a43bffd7c2bce63ddafbac6e5eec055d5153e03c35ab45"
+  },
+  {
+   "systeme": "UBC-NLP/Simba-M",
+   "tableau": "A",
+   "piste": 1,
+   "hyp": "hypotheses/bench-externes__UBC-NLP__Simba-M__hyp-test.jsonl",
+   "decodage": "tel que publié",
+   "remarque": "adaptateur fon indisponible (OSError)",
+   "locuteurs": 60,
+   "WER": 78.09822521419828,
+   "CER": 34.30898084999639,
+   "WER_ic95": [
+    74.3964978267814,
+    81.69712690029603
+   ],
+   "WER_tonal": 90.78182374541004,
+   "CER_tonal": 42.906243674990066,
+   "WER_tonal_ic95": [
+    89.38403070716414,
+    92.1324153587382
+   ],
+   "marques_tonales": 4864,
+   "statut": "OK",
+   "sha256_hyp": "811fc99c79c9f5c03f8beb1c8267a9120323298b610258e06b2fda53bef9b0a2"
+  },
+  {
+   "systeme": "UBC-NLP/Simba-S",
+   "tableau": "A",
+   "piste": 1,
+   "hyp": "hypotheses/bench-externes__UBC-NLP__Simba-S__hyp-test.jsonl",
+   "decodage": "tel que publié",
+   "remarque": "",
+   "locuteurs": 60,
+   "WER": 78.67452060383516,
+   "CER": 38.293653836463655,
+   "WER_ic95": [
+    74.47189782105059,
+    83.07571481231115
+   ],
+   "WER_tonal": 96.11638106895145,
+   "CER_tonal": 45.987226291051655,
+   "WER_tonal_ic95": [
+    93.60855822915127,
+    99.02989018192858
+   ],
+   "marques_tonales": 457,
+   "statut": "OK",
+   "sha256_hyp": "4297476aa7f21cb422315875974798c998e6ebf37f41243f743b60ae49db7272"
+  },
+  {
+   "systeme": "UBC-NLP/Simba-W",
+   "tableau": "A",
+   "piste": 1,
+   "hyp": "hypotheses/bench-externes__UBC-NLP__Simba-W__hyp-test.jsonl",
+   "decodage": "tel que publié",
+   "remarque": "",
+   "locuteurs": 60,
+   "WER": 84.1170270637835,
+   "CER": 51.40355220407975,
+   "WER_ic95": [
+    81.87838987157754,
+    86.30828699199684
+   ],
+   "WER_tonal": 94.17159662722698,
+   "CER_tonal": 57.62468234394561,
+   "WER_tonal_ic95": [
+    93.20291189536702,
+    95.1844765381626
+   ],
+   "marques_tonales": 6676,
+   "statut": "OK",
+   "sha256_hyp": "a904c235b96271fd8a0fd1d18a160c1bd9585b9cae5e6fc5fa24a2d9bf4fdca1"
+  },
+  {
+   "systeme": "UBC-NLP/Simba-X",
+   "tableau": "A",
+   "piste": 1,
+   "hyp": "hypotheses/bench-externes__UBC-NLP__Simba-X__hyp-test.jsonl",
+   "decodage": "tel que publié",
+   "remarque": "adaptateur fon indisponible (ValueError)",
+   "locuteurs": 60,
+   "WER": 95.23833809329525,
+   "CER": 51.829667717532516,
+   "WER_ic95": [
+    93.83049039784011,
+    96.37042117090391
+   ],
+   "WER_tonal": 97.98466612267102,
+   "CER_tonal": 58.29354043133757,
+   "WER_tonal_ic95": [
+    97.38338660955313,
+    98.47431236759115
+   ],
+   "marques_tonales": 21,
+   "statut": "OK",
+   "sha256_hyp": "c9b8e1a4468ba37ee8fb4c3b4825ce4f992c1e8390a9c7666cc91ca35163175c"
+  },
+  {
+   "systeme": "Zelyanoth/wav2vec2-bert-fon",
+   "tableau": "A",
+   "piste": 1,
+   "hyp": "hypotheses/bench-externes__Zelyanoth__wav2vec2-bert-fon__hyp-test.jsonl",
+   "decodage": "tel que publié",
+   "remarque": "adaptateur fon indisponible (OSError)",
+   "locuteurs": 60,
+   "WER": 52.70637834897321,
+   "CER": 18.63318793556345,
+   "WER_ic95": [
+    49.19558065200335,
+    56.27258630454319
+   ],
+   "WER_tonal": null,
+   "CER_tonal": null,
+   "WER_tonal_ic95": null,
+   "marques_tonales": 0,
+   "statut": "OK",
+   "sha256_hyp": "79172234abba8b1eae798394f793f9ffbe9d3171af56453fd367af54c2cb21e1"
+  },
+  {
+   "systeme": "Zelyanoth/wav2vec2-bert-fon-colab",
+   "tableau": "A",
+   "piste": 1,
+   "hyp": "hypotheses/bench-externes__Zelyanoth__wav2vec2-bert-fon-colab__hyp-test.jsonl",
+   "decodage": "tel que publié",
+   "remarque": "adaptateur fon indisponible (OSError)",
+   "locuteurs": 60,
+   "WER": 56.786345709234325,
+   "CER": 21.7448170551365,
+   "WER_ic95": [
+    53.462161381971775,
+    60.024150763787596
+   ],
+   "WER_tonal": 84.5454236366109,
+   "CER_tonal": 31.834009250444158,
+   "WER_tonal_ic95": [
+    83.0148249649332,
+    85.96892080015502
+   ],
+   "marques_tonales": 265,
+   "statut": "OK",
+   "sha256_hyp": "b89aa8f1e857f70f1fa4c309821b37a4d82bd640c9fb3ad5c6c5250c09418640"
+  },
+  {
+   "systeme": "amaniopia/whisper-small-fon-v1",
+   "tableau": "A",
+   "piste": 1,
+   "hyp": "hypotheses/bench-externes__amaniopia__whisper-small-fon-v1__hyp-test.jsonl",
+   "decodage": "tel que publié",
+   "remarque": "",
+   "locuteurs": 60,
+   "WER": 138.84298925608596,
+   "CER": 147.02650241319404,
+   "WER_ic95": [
+    128.69028147021,
+    152.176579410636
+   ],
+   "WER_tonal": 138.9857881136951,
+   "CER_tonal": 136.14850935914063,
+   "WER_tonal_ic95": [
+    128.83188412731542,
+    152.32198434223795
+   ],
+   "marques_tonales": 22481,
+   "statut": "OK",
+   "sha256_hyp": "548f435ece084b41976c44e68f9ad4b9879a671ffb43f09003584e36c9c3a14d"
+  },
+  {
+   "systeme": "arnauld-a/griot-full-ewe-turbo",
+   "tableau": "A",
+   "piste": 1,
+   "hyp": "hypotheses/bench-externes__arnauld-a__griot-full-ewe-turbo__hyp-test.jsonl",
+   "decodage": "tel que publié",
+   "remarque": "",
+   "locuteurs": 60,
+   "WER": 101.12369101047192,
+   "CER": 61.23575689726563,
+   "WER_ic95": [
+    98.44463712207596,
+    104.32234159739313
+   ],
+   "WER_tonal": 104.99881000951993,
+   "CER_tonal": 65.79303443054296,
+   "WER_tonal_ic95": [
+    102.4113110627795,
+    108.09353016065968
+   ],
+   "marques_tonales": 233,
+   "statut": "OK",
+   "sha256_hyp": "0dd0cf4ed4448d7612a4372f9559e9becc2533219ce7f2749e3a2ccfe2137596"
+  },
+  {
+   "systeme": "asrDIL/fon-asr-lab-xlsr300m-ctc-v1",
+   "tableau": "A",
+   "piste": 1,
+   "hyp": "hypotheses/bench-externes__asrDIL__fon-asr-lab-xlsr300m-ctc-v1__hyp-test.jsonl",
+   "decodage": "tel que publié",
+   "remarque": "tokeniseur publié dans le sous-dossier ctc-assets/ (assemblé sans exécuter de code); adaptateur fon indisponible (ValueError)",
+   "locuteurs": 60,
+   "WER": 100.0,
+   "CER": 100.0,
+   "WER_ic95": [
+    100.0,
+    100.0
+   ],
+   "WER_tonal": null,
+   "CER_tonal": null,
+   "WER_tonal_ic95": null,
+   "marques_tonales": 0,
+   "statut": "OK",
+   "sha256_hyp": "38fc6654d0a6e404027ed3bcebc1c77a07753fad4aeac941c7ad5bb9f1e12382"
+  },
+  {
+   "systeme": "asrDIL/fon-asr-lab-xlsr300m-ctc-v2",
+   "tableau": "A",
+   "piste": 1,
+   "hyp": "hypotheses/bench-externes__asrDIL__fon-asr-lab-xlsr300m-ctc-v2__hyp-test.jsonl",
+   "decodage": "tel que publié",
+   "remarque": "tokeniseur publié dans le sous-dossier ctc-assets/ (assemblé sans exécuter de code); adaptateur fon indisponible (ValueError)",
+   "locuteurs": 60,
+   "WER": 72.12702298381613,
+   "CER": 27.883947604223035,
+   "WER_ic95": [
+    69.94095437118956,
+    74.3507625661998
+   ],
+   "WER_tonal": 79.23721610227118,
+   "CER_tonal": 31.824826273060516,
+   "WER_tonal_ic95": [
+    77.35154633721706,
+    81.24782333251663
+   ],
+   "marques_tonales": 73325,
+   "statut": "OK",
+   "sha256_hyp": "3a8cc1447e26d5f74d9e73a2705d8e213ddfa28c2d1daecfd8a97fd6b240aaa6"
+  },
+  {
+   "systeme": "asrDIL/fongbe-asr-v1.1.0",
+   "tableau": "A",
+   "piste": 1,
+   "hyp": "hypotheses/bench-externes__asrDIL__fongbe-asr-v1.1.0__hyp-test.jsonl",
+   "decodage": "tel que publié",
+   "remarque": "poids renommés model-001.safetensors → model.safetensors (réparation FonBench)",
+   "locuteurs": 60,
+   "WER": 72.48232014143886,
+   "CER": 32.10763962677101,
+   "WER_ic95": [
+    70.1228820335304,
+    74.80046684050258
+   ],
+   "WER_tonal": 90.6764245886033,
+   "CER_tonal": 41.12830680889662,
+   "WER_tonal_ic95": [
+    89.75844199361383,
+    91.51322691528918
+   ],
+   "marques_tonales": 12568,
+   "statut": "OK",
+   "sha256_hyp": "16aaaa69f11fa816854fcc1b5dae0356e434a0be769340a7c3b029a2034c9b3b"
+  },
+  {
+   "systeme": "asrDIL/mms-fongbe-finetuned-v4",
+   "tableau": "A",
+   "piste": 1,
+   "hyp": "hypotheses/bench-externes__asrDIL__mms-fongbe-finetuned-v4__hyp-test.jsonl",
+   "decodage": "tel que publié",
+   "remarque": "adaptateur fon indisponible (OSError)",
+   "locuteurs": 60,
+   "WER": 39.4702842377261,
+   "CER": 13.856093451842375,
+   "WER_ic95": [
+    36.72546781259216,
+    42.35074778886558
+   ],
+   "WER_tonal": 50.86529307765538,
+   "CER_tonal": 17.56291276546301,
+   "WER_tonal_ic95": [
+    48.18672633866446,
+    53.66146684617508
+   ],
+   "marques_tonales": 66001,
+   "statut": "OK",
+   "sha256_hyp": "c8e54baa26388d49fd9f1f65fabb8e1b3f534083c47d8cff049319a86a4c3f14"
+  },
+  {
+   "systeme": "billfass/fongbe_asr_model",
+   "tableau": "A",
+   "piste": 1,
+   "hyp": "hypotheses/bench-externes__billfass__fongbe_asr_model__hyp-test.jsonl",
+   "decodage": "tel que publié",
+   "remarque": "adaptateur fon indisponible (ValueError)",
+   "locuteurs": 60,
+   "WER": 64.34278525771794,
+   "CER": 26.680965452876443,
+   "WER_ic95": [
+    60.93959511036249,
+    67.61200174729954
+   ],
+   "WER_tonal": 84.78087175302598,
+   "CER_tonal": 36.48453136830111,
+   "WER_tonal_ic95": [
+    83.4180222362255,
+    86.04903745817558
+   ],
+   "marques_tonales": 3,
+   "statut": "OK",
+   "sha256_hyp": "436500389480fce07fef3fbd2586d60604332e672525bfc57ed8df9436e5388f"
+  },
+  {
+   "systeme": "bivariant/Griot-ASR-W-0.8-ALL",
+   "tableau": "A",
+   "piste": 1,
+   "hyp": "hypotheses/bench-externes__bivariant__Griot-ASR-W-0.8-ALL__hyp-test.jsonl",
+   "decodage": "tel que publié",
+   "remarque": "adaptateur fon selon la fiche (code du dépôt reproduit, non exécuté); génération {'num_beams': 4, 'repetition_penalty': 1.0, 'no_repeat_ngram_size': 14, 'max_new_tokens': 440, 'length_penalty': 1.2}; Whisper : audio tronqué à 30 s par le extracteur",
+   "locuteurs": 60,
+   "WER": 46.98082415340677,
+   "CER": 19.671200944683854,
+   "WER_ic95": [
+    44.17705154831014,
+    50.122422450487285
+   ],
+   "WER_tonal": 55.44675642594859,
+   "CER_tonal": 23.197700132684652,
+   "WER_tonal_ic95": [
+    52.86414717157448,
+    58.38020848130318
+   ],
+   "marques_tonales": 82722,
+   "statut": "OK",
+   "sha256_hyp": "dc5ed1f17c015f351d651fdf1b76f7506516182fe188d40c16d40b0114cbff7f"
+  },
+  {
+   "systeme": "chrisjay/fonxlsr",
+   "tableau": "A",
+   "piste": 1,
+   "hyp": "hypotheses/bench-externes__chrisjay__fonxlsr__hyp-test.jsonl",
+   "decodage": "tel que publié",
+   "remarque": "adaptateur fon indisponible (ValueError)",
+   "locuteurs": 60,
+   "WER": 64.47538419692643,
+   "CER": 26.822930929851967,
+   "WER_ic95": [
+    61.77016850435749,
+    67.10690609170358
+   ],
+   "WER_tonal": 86.58880728954168,
+   "CER_tonal": 35.97290834264125,
+   "WER_tonal_ic95": [
+    85.35615284328115,
+    87.84310818620136
+   ],
+   "marques_tonales": 61,
+   "statut": "OK",
+   "sha256_hyp": "559bb0c06055c1aeca23fa8b144f238a7eb1efb5feb48bdfb440fe4afdd68904"
+  },
+  {
+   "systeme": "facebook/mms-1b-all",
+   "tableau": "A",
+   "piste": 1,
+   "hyp": "hypotheses/bench-externes__facebook__mms-1b-all__hyp-test.jsonl",
+   "decodage": "tel que publié",
+   "remarque": "adaptateur MMS fon",
+   "locuteurs": 60,
+   "WER": 53.09737522099823,
+   "CER": 18.5407351095084,
+   "WER_ic95": [
+    49.637944261427926,
+    56.65902859422892
+   ],
+   "WER_tonal": 61.36780905752754,
+   "CER_tonal": 21.74753933687659,
+   "WER_tonal_ic95": [
+    58.31439490004214,
+    64.52610781405343
+   ],
+   "marques_tonales": 66797,
+   "statut": "OK",
+   "sha256_hyp": "373ce2c30ab09f05dba4a6bfbe27583c19e423775e443d5ad16e81bd5122d7bf"
+  },
+  {
+   "systeme": "facebook/mms-1b-l1107",
+   "tableau": "A",
+   "piste": 1,
+   "hyp": "hypotheses/bench-externes__facebook__mms-1b-l1107__hyp-test.jsonl",
+   "decodage": "tel que publié",
+   "remarque": "adaptateur MMS fon",
+   "locuteurs": 60,
+   "WER": 46.400278797769616,
+   "CER": 16.247379225280373,
+   "WER_ic95": [
+    43.20588462089396,
+    49.7497061666971
+   ],
+   "WER_tonal": 54.97756017951856,
+   "CER_tonal": 19.326044423121612,
+   "WER_tonal_ic95": [
+    52.04090378586622,
+    58.081489784868445
+   ],
+   "marques_tonales": 72389,
+   "statut": "OK",
+   "sha256_hyp": "a3e5de11b9045f5c7769e0ce5bf87a7626e26cf39137d4c22d336bf6940c9edf"
+  },
+  {
+   "systeme": "inesassia/fonbench-mms-1b-fon-ft",
+   "tableau": "A",
+   "piste": 1,
+   "hyp": "hypotheses/bench-externes__inesassia__fonbench-mms-1b-fon-ft__hyp-test.jsonl",
+   "decodage": "tel que publié",
+   "remarque": "adaptateur fon indisponible (OSError)",
+   "locuteurs": 60,
+   "WER": 55.2359581123351,
+   "CER": 22.125582485666527,
+   "WER_ic95": [
+    51.91879232010548,
+    58.5994466832031
+   ],
+   "WER_tonal": null,
+   "CER_tonal": null,
+   "WER_tonal_ic95": null,
+   "marques_tonales": 0,
+   "statut": "OK",
+   "sha256_hyp": "6180c775090d48adf61c002803fd1b11630e7f170c7dabfec8cccf13111fc67b"
+  },
+  {
+   "systeme": "jemima1999/whisper_fongbe_model",
+   "tableau": "A",
+   "piste": 1,
+   "hyp": "hypotheses/bench-externes__jemima1999__whisper_fongbe_model__hyp-test.jsonl",
+   "decodage": "tel que publié",
+   "remarque": "tokeniseur publié dans le sous-dossier checkpoint-30/ (assemblé sans exécuter de code)",
+   "locuteurs": 60,
+   "WER": 62.493200054399566,
+   "CER": 24.794445819795857,
+   "WER_ic95": [
+    59.58878742036335,
+    65.46658098683149
+   ],
+   "WER_tonal": 91.4108187134503,
+   "CER_tonal": 34.001754136087975,
+   "WER_tonal_ic95": [
+    89.7030087627405,
+    93.20164540375667
+   ],
+   "marques_tonales": 1941,
+   "statut": "OK",
+   "sha256_hyp": "959d8155b61e5b1a84eeab15d3b30c65119551f05b10a201999df69f64c351e0"
+  },
+  {
+   "systeme": "misterkissi/whisper-small-fongbe",
+   "tableau": "A",
+   "piste": 1,
+   "hyp": "hypotheses/bench-externes__misterkissi__whisper-small-fongbe__hyp-test.jsonl",
+   "decodage": "tel que publié",
+   "remarque": "",
+   "locuteurs": 60,
+   "WER": 58.76767985856113,
+   "CER": 25.602203093883436,
+   "WER_ic95": [
+    55.811121808397786,
+    61.702531187766894
+   ],
+   "WER_tonal": 88.04484564123487,
+   "CER_tonal": 35.33441030292581,
+   "WER_tonal_ic95": [
+    86.45286191089525,
+    89.72089697879929
+   ],
+   "marques_tonales": 7064,
+   "statut": "OK",
+   "sha256_hyp": "6689e54a6613de3fffa10f993bcccc72100a86cb29571b368dff0ddcd2c0133c"
+  },
+  {
+   "systeme": "whettenr/asr-fon-with-diacritics",
+   "tableau": "A",
+   "piste": 1,
+   "hyp": "hypotheses/bench-externes__whettenr__asr-fon-with-diacritics__hyp-test.jsonl",
+   "decodage": "tel que publié",
+   "remarque": "SpeechBrain EncoderASR",
+   "locuteurs": 60,
+   "WER": 48.21076431388549,
+   "CER": 20.358243746836997,
+   "WER_ic95": [
+    44.1229157867794,
+    52.50344261157262
+   ],
+   "WER_tonal": 70.2672378620971,
+   "CER_tonal": 28.05849369185676,
+   "WER_tonal_ic95": [
+    67.74776167306857,
+    72.93229703656675
+   ],
+   "marques_tonales": 41400,
+   "statut": "OK",
+   "sha256_hyp": "bea70b4a243359a103900bb8c036d48e4d412c243d4ad2192d07d3fee066d63c"
+  },
+  {
+   "systeme": "whettenr/asr-fon-with-diacritics-bpe-256",
+   "tableau": "A",
+   "piste": 1,
+   "hyp": "hypotheses/bench-externes__whettenr__asr-fon-with-diacritics-bpe-256__hyp-test.jsonl",
+   "decodage": "tel que publié",
+   "remarque": "SpeechBrain EncoderASR",
+   "locuteurs": 60,
+   "WER": 48.84400924792602,
+   "CER": 23.59759797918278,
+   "WER_ic95": [
+    44.749939322305174,
+    53.1198816373734
+   ],
+   "WER_tonal": 69.54304365565075,
+   "CER_tonal": 30.654465175900867,
+   "WER_tonal_ic95": [
+    67.00808294660662,
+    72.18212255559888
+   ],
+   "marques_tonales": 41419,
+   "statut": "OK",
+   "sha256_hyp": "4335cf8f33408dfe17676b0fecfd953bc34c323e711d67ac527ec25a2683da28"
+  },
+  {
+   "systeme": "whettenr/asr-fon-without-diacritics",
+   "tableau": "A",
+   "piste": 1,
+   "hyp": "hypotheses/bench-externes__whettenr__asr-fon-without-diacritics__hyp-test.jsonl",
+   "decodage": "tel que publié",
+   "remarque": "SpeechBrain EncoderASR",
+   "locuteurs": 60,
+   "WER": 47.0046239630083,
+   "CER": 19.748537076431322,
+   "WER_ic95": [
+    42.86829447071463,
+    51.310286699430335
+   ],
+   "WER_tonal": null,
+   "CER_tonal": null,
+   "WER_tonal_ic95": null,
+   "marques_tonales": 0,
+   "statut": "OK",
+   "sha256_hyp": "391b78f52f6f59fd191c1c290ec89f979e5a2baf229511fc62c6bfb18301c257"
+  },
+  {
+   "systeme": "afrihubert",
+   "tableau": "B",
+   "piste": 1,
+   "hyp": "hypotheses/v21-pilote-afrihubert__bench__hyp-test-glouton.jsonl",
+   "decodage": "glouton (CTC)",
+   "remarque": "",
+   "locuteurs": 60,
+   "WER": 24.42200462396301,
+   "CER": 9.296547916634717,
+   "WER_ic95": [
+    22.2208744530297,
+    26.782103685714777
+   ],
+   "WER_tonal": 31.293349653202775,
+   "CER_tonal": 11.061177370145204,
+   "WER_tonal_ic95": [
+    29.0409882707809,
+    33.68563906792734
+   ],
+   "marques_tonales": 76766,
+   "statut": "OK",
+   "sha256_hyp": "98ef9227e6fa97e6fa2ee9826804fecc96230e3561e8575ddb8fe4a53bc72900"
+  },
+  {
+   "systeme": "afrihubert + KenLM",
+   "tableau": "B",
+   "piste": 2,
+   "hyp": "hypotheses/v21-pilote-afrihubert__bench__hyp-test-kenlm.jsonl",
+   "decodage": "faisceau 100 + KenLM",
+   "remarque": "",
+   "locuteurs": 60,
+   "WER": 16.275669794641644,
+   "CER": 7.605888061974065,
+   "WER_ic95": [
+    14.675896573227272,
+    18.033820038970244
+   ],
+   "WER_tonal": 21.606827145382837,
+   "CER_tonal": 8.970831865306337,
+   "WER_tonal_ic95": [
+    19.939836857523574,
+    23.38651000067726
+   ],
+   "marques_tonales": 75690,
+   "statut": "OK",
+   "sha256_hyp": "f1cd01f3c36e9d657a3bea72149825337229822c8b178ec0481337396f486663"
+  },
+  {
+   "systeme": "khaya",
+   "tableau": "B",
+   "piste": 1,
+   "hyp": "hypotheses/v21-pilote-khaya__bench__hyp-test-glouton.jsonl",
+   "decodage": "glouton (CTC)",
+   "remarque": "",
+   "locuteurs": 60,
+   "WER": 20.286787705698355,
+   "CER": 7.987748905135075,
+   "WER_ic95": [
+    17.954484169774183,
+    22.742778028545708
+   ],
+   "WER_tonal": 26.56143750849993,
+   "CER_tonal": 9.573160218592344,
+   "WER_tonal_ic95": [
+    24.19131374153264,
+    29.07852299280507
+   ],
+   "marques_tonales": 78180,
+   "statut": "OK",
+   "sha256_hyp": "17601408406119e7bf866bb94c30302f9423debaa8332322ccd8e429235256f1"
+  },
+  {
+   "systeme": "khaya + KenLM",
+   "tableau": "B",
+   "piste": 2,
+   "hyp": "hypotheses/v21-pilote-khaya__bench__hyp-test-kenlm.jsonl",
+   "decodage": "faisceau 100 + KenLM",
+   "remarque": "",
+   "locuteurs": 60,
+   "WER": 15.304977560179518,
+   "CER": 7.254917855006802,
+   "WER_ic95": [
+    13.498518488591388,
+    17.19816797542316
+   ],
+   "WER_tonal": 20.625084999320006,
+   "CER_tonal": 8.598827577418122,
+   "WER_tonal_ic95": [
+    18.800229538323016,
+    22.477523693887033
+   ],
+   "marques_tonales": 75447,
+   "statut": "OK",
+   "sha256_hyp": "8d4dccab57a4a94ef7b8483826fcc08eaab49737836a0938c5783215adbb34c4"
+  },
+  {
+   "systeme": "mhubert147",
+   "tableau": "B",
+   "piste": 1,
+   "hyp": "hypotheses/v21-pilote-mhubert147__bench__hyp-test-glouton.jsonl",
+   "decodage": "glouton (CTC)",
+   "remarque": "",
+   "locuteurs": 60,
+   "WER": 26.06844145246838,
+   "CER": 9.935173480498369,
+   "WER_ic95": [
+    23.86027794361398,
+    28.495787538772888
+   ],
+   "WER_tonal": 32.84798721610227,
+   "CER_tonal": 11.705297640911851,
+   "WER_tonal_ic95": [
+    30.57613462822481,
+    35.31898178526574
+   ],
+   "marques_tonales": 76240,
+   "statut": "OK",
+   "sha256_hyp": "52f554df36306458457d07907c105585985efbcbba5ba080f50c058c3c65de33"
+  },
+  {
+   "systeme": "mhubert147 + KenLM",
+   "tableau": "B",
+   "piste": 2,
+   "hyp": "hypotheses/v21-pilote-mhubert147__bench__hyp-test-kenlm.jsonl",
+   "decodage": "faisceau 100 + KenLM",
+   "remarque": "",
+   "locuteurs": 60,
+   "WER": 16.747416020671835,
+   "CER": 7.954886526205557,
+   "WER_ic95": [
+    15.044581478914283,
+    18.638460448815376
+   ],
+   "WER_tonal": 22.11342309261526,
+   "CER_tonal": 9.342836153194552,
+   "WER_tonal_ic95": [
+    20.388053090326217,
+    23.960881090728627
+   ],
+   "marques_tonales": 75740,
+   "statut": "OK",
+   "sha256_hyp": "b31a08672b24f1a4bfa0c3fe9e88e484699285b7c0bc79d79883ae8a878f58d3"
+  },
+  {
+   "systeme": "mms1b",
+   "tableau": "B",
+   "piste": 1,
+   "hyp": "hypotheses/v21-pilote-mms1b__bench__hyp-test-glouton.jsonl",
+   "decodage": "glouton (CTC)",
+   "remarque": "",
+   "locuteurs": 60,
+   "WER": 17.594009247926017,
+   "CER": 7.014146158716527,
+   "WER_ic95": [
+    15.883256627795696,
+    19.48884298268891
+   ],
+   "WER_tonal": 23.42921256629947,
+   "CER_tonal": 8.45883402424306,
+   "WER_tonal_ic95": [
+    21.60234294406281,
+    25.464208215361772
+   ],
+   "marques_tonales": 74862,
+   "statut": "OK",
+   "sha256_hyp": "da9243771b2e9fb3d9577a0b043689783037b95e66d27eb818614c66b16efc68"
+  },
+  {
+   "systeme": "mms1b + KenLM",
+   "tableau": "B",
+   "piste": 2,
+   "hyp": "hypotheses/v21-pilote-mms1b__bench__hyp-test-kenlm.jsonl",
+   "decodage": "faisceau 100 + KenLM",
+   "remarque": "",
+   "locuteurs": 60,
+   "WER": 13.445192438460492,
+   "CER": 6.253929792813655,
+   "WER_ic95": [
+    12.107611862314021,
+    14.944447169578382
+   ],
+   "WER_tonal": 18.268053855569157,
+   "CER_tonal": 7.5171103231658405,
+   "WER_tonal_ic95": [
+    16.863609184209906,
+    19.80324455188149
+   ],
+   "marques_tonales": 75125,
+   "statut": "OK",
+   "sha256_hyp": "a9620f367685050d651c4295648112419737a1f319670897725c5d9c31c95ff7"
+  },
+  {
+   "systeme": "mms1ball-fon",
+   "tableau": "B",
+   "piste": 1,
+   "hyp": "hypotheses/v21-pilote-mms1ball-fon__bench__hyp-test-glouton.jsonl",
+   "decodage": "glouton (CTC)",
+   "remarque": "",
+   "locuteurs": 60,
+   "WER": 20.54093567251462,
+   "CER": 8.013819725752494,
+   "WER_ic95": [
+    18.62785972897106,
+    22.56594834460641
+   ],
+   "WER_tonal": 26.856385148918807,
+   "CER_tonal": 9.570723918470154,
+   "WER_tonal_ic95": [
+    24.810878480497344,
+    29.009148073746847
+   ],
+   "marques_tonales": 75220,
+   "statut": "OK",
+   "sha256_hyp": "70f66f51aa379a36aa5a00315265e3955508f53af993e6194d15416bf4028dde"
+  },
+  {
+   "systeme": "mms1ball-fon + KenLM",
+   "tableau": "B",
+   "piste": 2,
+   "hyp": "hypotheses/v21-pilote-mms1ball-fon__bench__hyp-test-kenlm.jsonl",
+   "decodage": "faisceau 100 + KenLM",
+   "remarque": "",
+   "locuteurs": 60,
+   "WER": 14.654732762137902,
+   "CER": 6.862760133114543,
+   "WER_ic95": [
+    13.086477401982547,
+    16.306963445791254
+   ],
+   "WER_tonal": 19.75214198286414,
+   "CER_tonal": 8.18540618745268,
+   "WER_tonal_ic95": [
+    18.133812579662532,
+    21.42362965014587
+   ],
+   "marques_tonales": 75121,
+   "statut": "OK",
+   "sha256_hyp": "da112c438fa44e9913e4e9f4958d831f313a99102ac27d1558213dfe956962b0"
+  },
+  {
+   "systeme": "mms1ball-sans-tons",
+   "tableau": "B",
+   "piste": 1,
+   "hyp": "hypotheses/v21-pilote-mms1ball-sans-tons__bench__hyp-test-glouton.jsonl",
+   "decodage": "glouton (CTC)",
+   "remarque": "",
+   "locuteurs": 60,
+   "WER": 21.446178430572555,
+   "CER": 8.174188134928546,
+   "WER_ic95": [
+    19.436878427283297,
+    23.588850382005912
+   ],
+   "WER_tonal": null,
+   "CER_tonal": null,
+   "WER_tonal_ic95": null,
+   "marques_tonales": 0,
+   "statut": "OK",
+   "sha256_hyp": "ae9df954d5b2bad17eb7e2916f6b6ade5a45830cd7524d6349a66f0bd1f753bc"
+  },
+  {
+   "systeme": "mms1ball-sans-tons + KenLM",
+   "tableau": "B",
+   "piste": 2,
+   "hyp": "hypotheses/v21-pilote-mms1ball-sans-tons__bench__hyp-test-kenlm.jsonl",
+   "decodage": "faisceau 100 + KenLM",
+   "remarque": "",
+   "locuteurs": 60,
+   "WER": 15.597375220998233,
+   "CER": 7.0973975186713085,
+   "WER_ic95": [
+    14.171556200111736,
+    17.160379009256285
+   ],
+   "WER_tonal": null,
+   "CER_tonal": null,
+   "WER_tonal_ic95": null,
+   "marques_tonales": 0,
+   "statut": "OK",
+   "sha256_hyp": "1bad82720a1f28ba414fe9e04262299f6a352cd803ec9da5784acb2d337f85e6"
+  },
+  {
+   "systeme": "omniasr-ctc1b-v2",
+   "tableau": "B",
+   "piste": 1,
+   "hyp": "hypotheses/v21-pilote-omniasr-ctc1b-v2__bench__hyp-test-glouton.jsonl",
+   "decodage": "glouton (CTC)",
+   "remarque": "",
+   "locuteurs": 60,
+   "WER": 20.14143886848905,
+   "CER": 7.720030058122594,
+   "WER_ic95": [
+    18.150349787888295,
+    22.248304370318326
+   ],
+   "WER_tonal": 26.038691690466475,
+   "CER_tonal": 9.22589374732944,
+   "WER_tonal_ic95": [
+    23.97544582576149,
+    28.197941347952266
+   ],
+   "marques_tonales": 77714,
+   "statut": "OK",
+   "sha256_hyp": "3f1c9d28b266072b83722c58e416e76fbfaef62cef5de350aa98cbe3da7d5f7c"
+  },
+  {
+   "systeme": "omniasr-ctc1b-v2 + KenLM",
+   "tableau": "B",
+   "piste": 2,
+   "hyp": "hypotheses/v21-pilote-omniasr-ctc1b-v2__bench__hyp-test-kenlm.jsonl",
+   "decodage": "faisceau 100 + KenLM",
+   "remarque": "",
+   "locuteurs": 60,
+   "WER": 14.443934448524411,
+   "CER": 6.661204209013493,
+   "WER_ic95": [
+    12.891515617086732,
+    16.06588028438112
+   ],
+   "WER_tonal": 19.54049367605059,
+   "CER_tonal": 7.985629577433114,
+   "WER_tonal_ic95": [
+    17.916007720544116,
+    21.20614011312519
+   ],
+   "marques_tonales": 75825,
+   "statut": "OK",
+   "sha256_hyp": "eb505ef3271acba6781fca56cdf33a0636c5de6b0cbfa4561e4db69537b4e155"
+  },
+  {
+   "systeme": "omniasr-ctc300m-v2",
+   "tableau": "B",
+   "piste": 1,
+   "hyp": "hypotheses/v21-pilote-omniasr-ctc300m-v2__bench__hyp-test-glouton.jsonl",
+   "decodage": "glouton (CTC)",
+   "remarque": "",
+   "locuteurs": 60,
+   "WER": 23.27281381748946,
+   "CER": 8.941853306722109,
+   "WER_ic95": [
+    21.133101734166367,
+    25.591254786168065
+   ],
+   "WER_tonal": 29.294165646674827,
+   "CER_tonal": 10.492582403166441,
+   "WER_tonal_ic95": [
+    27.080112100290428,
+    31.67888439655352
+   ],
+   "marques_tonales": 74970,
+   "statut": "OK",
+   "sha256_hyp": "800c3436ce34e33bcd282ed4578b6ca9c3bb3c4530474e7b43a2b7524e4ec774"
+  },
+  {
+   "systeme": "omniasr-ctc300m-v2 + KenLM",
+   "tableau": "B",
+   "piste": 2,
+   "hyp": "hypotheses/v21-pilote-omniasr-ctc300m-v2__bench__hyp-test-kenlm.jsonl",
+   "decodage": "faisceau 100 + KenLM",
+   "remarque": "",
+   "locuteurs": 60,
+   "WER": 15.191928464572284,
+   "CER": 7.191383922409733,
+   "WER_ic95": [
+    13.656148796871316,
+    16.90417304991558
+   ],
+   "WER_tonal": 20.309737522099823,
+   "CER_tonal": 8.522365235121702,
+   "WER_tonal_ic95": [
+    18.6970836382153,
+    22.048500859127092
+   ],
+   "marques_tonales": 74733,
+   "statut": "OK",
+   "sha256_hyp": "9a9e7a04237e80a6491e4f837c10e0bef594c8f7fc669a9b3e6f5993e0ac4135"
+  },
+  {
+   "systeme": "omniasr-w2v1b",
+   "tableau": "B",
+   "piste": 1,
+   "hyp": "hypotheses/v21-pilote-omniasr-w2v1b__bench__hyp-test-glouton.jsonl",
+   "decodage": "glouton (CTC)",
+   "remarque": "",
+   "locuteurs": 60,
+   "WER": 18.67265061879505,
+   "CER": 7.239801160699224,
+   "WER_ic95": [
+    16.77547878325614,
+    20.734541841910747
+   ],
+   "WER_tonal": 24.390554875560994,
+   "CER_tonal": 8.670229911768454,
+   "WER_tonal_ic95": [
+    22.44361321555717,
+    26.534003579960576
+   ],
+   "marques_tonales": 76511,
+   "statut": "OK",
+   "sha256_hyp": "b3ce2d53e5b873d7eade810bf6ca4e902227a70583adb81d6bda343bcc78676b"
+  },
+  {
+   "systeme": "omniasr-w2v1b + KenLM",
+   "tableau": "B",
+   "piste": 2,
+   "hyp": "hypotheses/v21-pilote-omniasr-w2v1b__bench__hyp-test-kenlm.jsonl",
+   "decodage": "faisceau 100 + KenLM",
+   "remarque": "",
+   "locuteurs": 60,
+   "WER": 14.053787569699443,
+   "CER": 6.547062212864964,
+   "WER_ic95": [
+    12.585528814927159,
+    15.760938017705964
+   ],
+   "WER_tonal": 19.062797497620018,
+   "CER_tonal": 7.831205631226621,
+   "WER_tonal_ic95": [
+    17.501385887874054,
+    20.799818388066704
+   ],
+   "marques_tonales": 75663,
+   "statut": "OK",
+   "sha256_hyp": "35133ce5102e80613f4761c985133835179e26100b1040359b4e28628dfc5d53"
+  },
+  {
+   "systeme": "omniasr1b",
+   "tableau": "B",
+   "piste": 1,
+   "hyp": "hypotheses/v21-pilote-omniasr1b__bench__hyp-test-glouton.jsonl",
+   "decodage": "glouton (CTC)",
+   "remarque": "",
+   "locuteurs": 60,
+   "WER": 20.256187950496397,
+   "CER": 7.9178615792782985,
+   "WER_ic95": [
+    18.288556047069946,
+    22.412430594967017
+   ],
+   "WER_tonal": 26.513837889296887,
+   "CER_tonal": 9.493137129963493,
+   "WER_tonal_ic95": [
+    24.399859624714786,
+    28.801290617825515
+   ],
+   "marques_tonales": 73773,
+   "statut": "OK",
+   "sha256_hyp": "1af944c49cbc1823aaaa8f97fbc4413cc6666c5db452224c8d48df206cf107a7"
+  },
+  {
+   "systeme": "omniasr1b + KenLM",
+   "tableau": "B",
+   "piste": 2,
+   "hyp": "hypotheses/v21-pilote-omniasr1b__bench__hyp-test-kenlm.jsonl",
+   "decodage": "faisceau 100 + KenLM",
+   "remarque": "",
+   "locuteurs": 60,
+   "WER": 14.426934584523323,
+   "CER": 6.806675006408164,
+   "WER_ic95": [
+    12.916446202122225,
+    16.11010417416775
+   ],
+   "WER_tonal": 19.51159390724874,
+   "CER_tonal": 8.134806107991814,
+   "WER_tonal_ic95": [
+    17.90331939257058,
+    21.25495247547835
+   ],
+   "marques_tonales": 74091,
+   "statut": "OK",
+   "sha256_hyp": "12bf5d5825b8fc872b16d2e5e1ef8dd2d10b678bd7389045fc29fe0bcf78978b"
+  },
+  {
+   "systeme": "omniasr300m",
+   "tableau": "B",
+   "piste": 1,
+   "hyp": "hypotheses/v21-pilote-omniasr300m__bench__hyp-test-glouton.jsonl",
+   "decodage": "glouton (CTC)",
+   "remarque": "",
+   "locuteurs": 60,
+   "WER": 22.317421460628314,
+   "CER": 8.540494118729585,
+   "WER_ic95": [
+    20.359846166653625,
+    24.523288109648153
+   ],
+   "WER_tonal": 28.75951992384061,
+   "CER_tonal": 10.198914534591713,
+   "WER_tonal_ic95": [
+    26.665659424475834,
+    31.07323043012448
+   ],
+   "marques_tonales": 73740,
+   "statut": "OK",
+   "sha256_hyp": "7d43a61445149ace4cfefa3c0be4912bdd11c123249025d11f4215e630eeb210"
+  },
+  {
+   "systeme": "omniasr300m + KenLM",
+   "tableau": "B",
+   "piste": 2,
+   "hyp": "hypotheses/v21-pilote-omniasr300m__bench__hyp-test-kenlm.jsonl",
+   "decodage": "faisceau 100 + KenLM",
+   "remarque": "",
+   "locuteurs": 60,
+   "WER": 15.216578267373862,
+   "CER": 7.113609625609871,
+   "WER_ic95": [
+    13.66749925018959,
+    17.006680743544983
+   ],
+   "WER_tonal": 20.442336461308308,
+   "CER_tonal": 8.485820733288856,
+   "WER_tonal_ic95": [
+    18.81079787918719,
+    22.269659078180283
+   ],
+   "marques_tonales": 74012,
+   "statut": "OK",
+   "sha256_hyp": "4ebc82e2de481df822c75ba1ba7a6fc7a34571bc1136d970518d99db80a307c5"
+  },
+  {
+   "systeme": "omniasr3b-degel05",
+   "tableau": "B",
+   "piste": 1,
+   "hyp": "hypotheses/v21-pilote-omniasr3b-degel05__bench__hyp-test-glouton.jsonl",
+   "decodage": "glouton (CTC)",
+   "remarque": "",
+   "locuteurs": 60,
+   "WER": 21.979124167006663,
+   "CER": 7.907783783073246,
+   "WER_ic95": [
+    19.864802664260633,
+    24.283488894092468
+   ],
+   "WER_tonal": 27.960526315789473,
+   "CER_tonal": 9.408054033388556,
+   "WER_tonal_ic95": [
+    25.802372151135348,
+    30.291903900864945
+   ],
+   "marques_tonales": 76382,
+   "statut": "OK",
+   "sha256_hyp": "16c560534ddb25691b32916afd1a0fd819185cc47439c2c255625a376e9df8ea"
+  },
+  {
+   "systeme": "omniasr3b-degel05 + KenLM",
+   "tableau": "B",
+   "piste": 2,
+   "hyp": "hypotheses/v21-pilote-omniasr3b-degel05__bench__hyp-test-kenlm.jsonl",
+   "decodage": "faisceau 100 + KenLM",
+   "remarque": "",
+   "locuteurs": 60,
+   "WER": 13.71549027607779,
+   "CER": 6.120289451833611,
+   "WER_ic95": [
+    12.31727901213321,
+    15.325522766829044
+   ],
+   "WER_tonal": 18.959948320413435,
+   "CER_tonal": 7.476255444193734,
+   "WER_tonal_ic95": [
+    17.507463571368625,
+    20.56222168990817
+   ],
+   "marques_tonales": 75682,
+   "statut": "OK",
+   "sha256_hyp": "08302f423f6edea4fccca63df1bbe6a92205539f7b388e86dde1276659aca9ac"
+  },
+  {
+   "systeme": "qwen3asr-06b",
+   "tableau": "B",
+   "piste": 1,
+   "hyp": "hypotheses/v21-pilote-qwen3asr-06b__bench__hyp-test-faisceau5.jsonl",
+   "decodage": "faisceau 5 (modèle complet)",
+   "remarque": "",
+   "locuteurs": 60,
+   "WER": 13.175744594043248,
+   "CER": 5.999136814846785,
+   "WER_ic95": [
+    11.70264481890347,
+    14.888259885365336
+   ],
+   "WER_tonal": 18.082755337957295,
+   "CER_tonal": 7.340759675859639,
+   "WER_tonal_ic95": [
+    16.532697785664826,
+    19.832897592626537
+   ],
+   "marques_tonales": 77717,
+   "statut": "OK",
+   "sha256_hyp": "4ced9b76489d8c2d5032b2136f585d18ab569b273d492a1e33f43d1eeab89312"
+  },
+  {
+   "systeme": "qwen3asr-17b",
+   "tableau": "B",
+   "piste": 1,
+   "hyp": "hypotheses/v21-pilote-qwen3asr-17b__bench__hyp-test-faisceau5.jsonl",
+   "decodage": "faisceau 5 (modèle complet)",
+   "remarque": "",
+   "locuteurs": 60,
+   "WER": 12.570549435604516,
+   "CER": 5.578279282022745,
+   "WER_ic95": [
+    11.187332000161405,
+    14.168036101470733
+   ],
+   "WER_tonal": 17.47841017271862,
+   "CER_tonal": 6.906723438706437,
+   "WER_tonal_ic95": [
+    16.02265797816436,
+    19.127864553349724
+   ],
+   "marques_tonales": 77649,
+   "statut": "OK",
+   "sha256_hyp": "c33601918df991810b8632ec05f36176f55a1b650bf82641410997e6eb473296"
+  },
+  {
+   "systeme": "seamless-m4t-v2",
+   "tableau": "B",
+   "piste": 1,
+   "hyp": "hypotheses/v21-pilote-seamless-m4t-v2__bench__hyp-test-faisceau5.jsonl",
+   "decodage": "faisceau 5 (modèle complet)",
+   "remarque": "",
+   "locuteurs": 60,
+   "WER": 18.454202366381068,
+   "CER": 7.525265692333645,
+   "WER_ic95": [
+    16.814615492598474,
+    20.20673236540046
+   ],
+   "WER_tonal": 23.990208078335375,
+   "CER_tonal": 9.16461142887128,
+   "WER_tonal_ic95": [
+    22.314194948138308,
+    25.751695122586
+   ],
+   "marques_tonales": 78382,
+   "statut": "OK",
+   "sha256_hyp": "fb76aab713d3e3293ece538bb65932a171005f740362567ed56d49429fec80d2"
+  },
+  {
+   "systeme": "simba-h",
+   "tableau": "B",
+   "piste": 1,
+   "hyp": "hypotheses/v21-pilote-simba-h__bench__hyp-test-glouton.jsonl",
+   "decodage": "glouton (CTC)",
+   "remarque": "",
+   "locuteurs": 60,
+   "WER": 30.391506867945058,
+   "CER": 11.697692403751569,
+   "WER_ic95": [
+    27.847915781272167,
+    33.03705957766528
+   ],
+   "WER_tonal": 37.4031007751938,
+   "CER_tonal": 13.623790283285482,
+   "WER_tonal_ic95": [
+    34.8958673137567,
+    40.0418621122443
+   ],
+   "marques_tonales": 74009,
+   "statut": "OK",
+   "sha256_hyp": "52e46a2c785b35a2efe94385a0f6da07d1fdf970dff4f380bb5481038fb49abb"
+  },
+  {
+   "systeme": "simba-h + KenLM",
+   "tableau": "B",
+   "piste": 2,
+   "hyp": "hypotheses/v21-pilote-simba-h__bench__hyp-test-kenlm.jsonl",
+   "decodage": "faisceau 100 + KenLM",
+   "remarque": "",
+   "locuteurs": 60,
+   "WER": 18.913198694410443,
+   "CER": 9.52921355945571,
+   "WER_ic95": [
+    17.004116815473708,
+    20.950471863140145
+   ],
+   "WER_tonal": 24.839351285189718,
+   "CER_tonal": 11.037376592028426,
+   "WER_tonal_ic95": [
+    22.91805116527996,
+    26.782247255538977
+   ],
+   "marques_tonales": 73676,
+   "statut": "OK",
+   "sha256_hyp": "6173da15e9b6d290bbb7dd6da3ca7b322c03747acab9efe80faacc9cdc575220"
+  },
+  {
+   "systeme": "simba-m",
+   "tableau": "B",
+   "piste": 1,
+   "hyp": "hypotheses/v21-pilote-simba-m__bench__hyp-test-glouton.jsonl",
+   "decodage": "glouton (CTC)",
+   "remarque": "",
+   "locuteurs": 60,
+   "WER": 20.022439820481438,
+   "CER": 7.600849163871539,
+   "WER_ic95": [
+    18.228706755367067,
+    22.068997168815564
+   ],
+   "WER_tonal": 26.114341085271317,
+   "CER_tonal": 9.128066927038434,
+   "WER_tonal_ic95": [
+    24.19365989792647,
+    28.24987427796485
+   ],
+   "marques_tonales": 75630,
+   "statut": "OK",
+   "sha256_hyp": "7956866c8832a5bc213a3459ff8a6df6faa2fbdd7f5912c73446ac49166fd027"
+  },
+  {
+   "systeme": "simba-m + KenLM",
+   "tableau": "B",
+   "piste": 2,
+   "hyp": "hypotheses/v21-pilote-simba-m__bench__hyp-test-kenlm.jsonl",
+   "decodage": "faisceau 100 + KenLM",
+   "remarque": "",
+   "locuteurs": 60,
+   "WER": 14.151536787705698,
+   "CER": 6.483747362794091,
+   "WER_ic95": [
+    12.78241895337197,
+    15.692208678652712
+   ],
+   "WER_tonal": 19.19029647762818,
+   "CER_tonal": 7.805343368391068,
+   "WER_tonal_ic95": [
+    17.733855889855544,
+    20.797888887984744
+   ],
+   "marques_tonales": 75313,
+   "statut": "OK",
+   "sha256_hyp": "f18d11c7ab9c9cbfa155e3d87dc0e5c2422c0e89215f377cc9d782a4314a8968"
+  },
+  {
+   "systeme": "simba-s",
+   "tableau": "B",
+   "piste": 1,
+   "hyp": "hypotheses/v21-pilote-simba-s__bench__hyp-test-faisceau5.jsonl",
+   "decodage": "faisceau 5 (modèle complet)",
+   "remarque": "",
+   "locuteurs": 60,
+   "WER": 17.27781177750578,
+   "CER": 7.143623931698832,
+   "WER_ic95": [
+    15.647052666258244,
+    18.993068776058745
+   ],
+   "WER_tonal": 22.80701754385965,
+   "CER_tonal": 8.790733063965996,
+   "WER_tonal_ic95": [
+    21.16204555624277,
+    24.527406631582764
+   ],
+   "marques_tonales": 78204,
+   "statut": "OK",
+   "sha256_hyp": "4357e681c600d02bed95ff43cc9478e38333f91dc0c1356cc3deca589a4e1f49"
+  },
+  {
+   "systeme": "simba-x",
+   "tableau": "B",
+   "piste": 1,
+   "hyp": "hypotheses/v21-pilote-simba-x__bench__hyp-test-glouton.jsonl",
+   "decodage": "glouton (CTC)",
+   "remarque": "",
+   "locuteurs": 60,
+   "WER": 28.501971984224127,
+   "CER": 10.985674193611992,
+   "WER_ic95": [
+    26.036201135695126,
+    31.131092461787638
+   ],
+   "WER_tonal": 35.243268053855566,
+   "CER_tonal": 12.698183644555057,
+   "WER_tonal_ic95": [
+    32.66122768578725,
+    37.96090812935246
+   ],
+   "marques_tonales": 72704,
+   "statut": "OK",
+   "sha256_hyp": "a38712edf6372a75608d8d24feecbc38f2d0ebe33b6e76e7c74c3030dd12150d"
+  },
+  {
+   "systeme": "simba-x + KenLM",
+   "tableau": "B",
+   "piste": 2,
+   "hyp": "hypotheses/v21-pilote-simba-x__bench__hyp-test-kenlm.jsonl",
+   "decodage": "faisceau 100 + KenLM",
+   "remarque": "",
+   "locuteurs": 60,
+   "WER": 18.264653882768936,
+   "CER": 9.051394569820506,
+   "WER_ic95": [
+    16.38393094147992,
+    20.33357472587628
+   ],
+   "WER_tonal": 23.627260981912144,
+   "CER_tonal": 10.474591263802576,
+   "WER_tonal_ic95": [
+    21.69773342602428,
+    25.686936549653268
+   ],
+   "marques_tonales": 72757,
+   "statut": "OK",
+   "sha256_hyp": "bc58fb2f6692ec53bf81d88e100a3161e801c005155974d49403434589ae8a97"
+  },
+  {
+   "systeme": "ssa-hubert-xl",
+   "tableau": "B",
+   "piste": 1,
+   "hyp": "hypotheses/v21-pilote-ssa-hubert-xl__bench__hyp-test-glouton.jsonl",
+   "decodage": "glouton (CTC)",
+   "remarque": "",
+   "locuteurs": 60,
+   "WER": 51.78583571331429,
+   "CER": 17.926208623526396,
+   "WER_ic95": [
+    49.53725715888604,
+    54.11783641251369
+   ],
+   "WER_tonal": 60.44131646946824,
+   "CER_tonal": 20.856228307558528,
+   "WER_tonal_ic95": [
+    58.261728252217104,
+    62.66670984035548
+   ],
+   "marques_tonales": 69407,
+   "statut": "OK",
+   "sha256_hyp": "2753de50c504e54f3be27e5cf7f2fec0ead0fbdc24bd4b37df5ba24e57e7599d"
+  },
+  {
+   "systeme": "ssa-hubert-xl + KenLM",
+   "tableau": "B",
+   "piste": 2,
+   "hyp": "hypotheses/v21-pilote-ssa-hubert-xl__bench__hyp-test-kenlm.jsonl",
+   "decodage": "faisceau 100 + KenLM",
+   "remarque": "",
+   "locuteurs": 60,
+   "WER": 25.555895552835576,
+   "CER": 11.576539766764743,
+   "WER_ic95": [
+    23.284882525269655,
+    28.035512345398793
+   ],
+   "WER_tonal": 31.842445260437916,
+   "CER_tonal": 13.428324050405175,
+   "WER_tonal_ic95": [
+    29.568562050007742,
+    34.28967783138408
+   ],
+   "marques_tonales": 72615,
+   "statut": "OK",
+   "sha256_hyp": "1c88f267120bc546826e588bd3fbb205ba3ed9acda40760d896d69a41b6aba76"
+  },
+  {
+   "systeme": "tetes-hybride",
+   "tableau": "B",
+   "piste": 1,
+   "hyp": "hypotheses/v21-pilote-tetes-hybride__bench__hyp-test-pas005000.jsonl",
+   "decodage": "faisceau (tête)",
+   "remarque": "",
+   "locuteurs": 60,
+   "WER": 17.231912144702843,
+   "CER": 7.016556066504692,
+   "WER_ic95": [
+    15.563668701551565,
+    19.115333796756506
+   ],
+   "WER_tonal": 22.89966680266558,
+   "CER_tonal": 8.46483107069768,
+   "WER_tonal_ic95": [
+    21.06749598891469,
+    24.934552766382392
+   ],
+   "marques_tonales": 77813,
+   "statut": "OK",
+   "sha256_hyp": "d84fa281aafe48ebbbf10800d233f1682a99a039468d953893cdec5ea4ff0c50"
+  },
+  {
+   "systeme": "tetes-transducteur-w2vbert-cpt",
+   "tableau": "B",
+   "piste": 1,
+   "hyp": "hypotheses/v21-pilote-tetes-transducteur-w2vbert-cpt__bench__hyp-test-pas005000.jsonl",
+   "decodage": "faisceau (tête)",
+   "remarque": "",
+   "locuteurs": 60,
+   "WER": 13.078845369237046,
+   "CER": 5.654300918613032,
+   "WER_ic95": [
+    11.73738565281503,
+    14.634812525963728
+   ],
+   "WER_tonal": 18.43890248878009,
+   "CER_tonal": 7.0892585401689665,
+   "WER_tonal_ic95": [
+    16.942395606738987,
+    20.088497444676133
+   ],
+   "marques_tonales": 73673,
+   "statut": "OK",
+   "sha256_hyp": "3843f58ec53ca576b362619dd2e276964b5a989a38f78cdc05c662346a321a15"
+  },
+  {
+   "systeme": "tetes-transducteur",
+   "tableau": "B",
+   "piste": 1,
+   "hyp": "hypotheses/v21-pilote-tetes-transducteur__bench__hyp-test-pas005000.jsonl",
+   "decodage": "faisceau (tête)",
+   "remarque": "",
+   "locuteurs": 60,
+   "WER": 15.688324493404053,
+   "CER": 6.882915725524648,
+   "WER_ic95": [
+    14.193617935933775,
+    17.41288434340369
+   ],
+   "WER_tonal": 21.23453012375901,
+   "CER_tonal": 8.41516802974535,
+   "WER_tonal_ic95": [
+    19.62928442007151,
+    23.05886021011941
+   ],
+   "marques_tonales": 72084,
+   "statut": "OK",
+   "sha256_hyp": "26996602988b12295ac7f21395ba34280c8cab2be6e947ba677b5ddb1e50cc09"
+  },
+  {
+   "systeme": "w2vbert-cpt-bpe256",
+   "tableau": "B",
+   "piste": 1,
+   "hyp": "hypotheses/v21-pilote-w2vbert-cpt-bpe256__bench__hyp-test-glouton.jsonl",
+   "decodage": "glouton (CTC)",
+   "remarque": "",
+   "locuteurs": 60,
+   "WER": 18.585101319189448,
+   "CER": 7.800871510289211,
+   "WER_ic95": [
+    17.026544799187967,
+    20.364994598041495
+   ],
+   "WER_tonal": 23.849109207126343,
+   "CER_tonal": 9.405242917862953,
+   "WER_tonal_ic95": [
+    22.22851002614277,
+    25.67007529049785
+   ],
+   "marques_tonales": 75042,
+   "statut": "OK",
+   "sha256_hyp": "d75157eb5ce630dd23e4f552ebf205c73394644ec3b24dfaebb745f19a68854d"
+  },
+  {
+   "systeme": "w2vbert-cpt-bpe256 + KenLM",
+   "tableau": "B",
+   "piste": 2,
+   "hyp": "hypotheses/v21-pilote-w2vbert-cpt-bpe256__bench__hyp-test-kenlm.jsonl",
+   "decodage": "faisceau 100 + KenLM",
+   "remarque": "",
+   "locuteurs": 60,
+   "WER": 13.810689514483885,
+   "CER": 6.711155024986362,
+   "WER_ic95": [
+    12.436158324591311,
+    15.413647350187444
+   ],
+   "WER_tonal": 18.755099959200326,
+   "CER_tonal": 8.05197190383736,
+   "WER_tonal_ic95": [
+    17.302709672723818,
+    20.41607803124771
+   ],
+   "marques_tonales": 74698,
+   "statut": "OK",
+   "sha256_hyp": "066175edb2a6334b13445d896ca999ec91a1b9c509e00d57fd10f56aa0bd5f2c"
+  },
+  {
+   "systeme": "w2vbert-cpt-car",
+   "tableau": "B",
+   "piste": 1,
+   "hyp": "hypotheses/v21-pilote-w2vbert-cpt-car__bench__hyp-test-glouton.jsonl",
+   "decodage": "glouton (CTC)",
+   "remarque": "",
+   "locuteurs": 60,
+   "WER": 15.176628586971304,
+   "CER": 5.943708935718996,
+   "WER_ic95": [
+    13.64314409489165,
+    16.975050519870777
+   ],
+   "WER_tonal": 20.91918264653883,
+   "CER_tonal": 7.409350894684368,
+   "WER_tonal_ic95": [
+    19.233863202181254,
+    22.816508590107556
+   ],
+   "marques_tonales": 75639,
+   "statut": "OK",
+   "sha256_hyp": "0fd1b4cefd8b1ee3bc524110fda3b3ec37813cb7ddc0593de851333ffd7c1a4b"
+  },
+  {
+   "systeme": "w2vbert-cpt-car + KenLM",
+   "tableau": "B",
+   "piste": 2,
+   "hyp": "hypotheses/v21-pilote-w2vbert-cpt-car__bench__hyp-test-kenlm.jsonl",
+   "decodage": "faisceau 100 + KenLM",
+   "remarque": "",
+   "locuteurs": 60,
+   "WER": 12.347851217190263,
+   "CER": 5.687820545121141,
+   "WER_ic95": [
+    11.09831622038159,
+    13.80434971664607
+   ],
+   "WER_tonal": 17.378960968312253,
+   "CER_tonal": 6.9844976349148045,
+   "WER_tonal_ic95": [
+    16.004552900302397,
+    18.895992017024906
+   ],
+   "marques_tonales": 75213,
+   "statut": "OK",
+   "sha256_hyp": "1a315abb8dc840b9f311901a94b975c4d24461c437b49f9813c5fe273acc9a97"
+  },
+  {
+   "systeme": "w2vbert-cpt-syllabes5",
+   "tableau": "B",
+   "piste": 1,
+   "hyp": "hypotheses/v21-pilote-w2vbert-cpt-syllabes5__bench__hyp-test-glouton.jsonl",
+   "decodage": "glouton (CTC)",
+   "remarque": "",
+   "locuteurs": 60,
+   "WER": 17.276961784305726,
+   "CER": 7.270034549314381,
+   "WER_ic95": [
+    15.680629097604369,
+    19.09079819630944
+   ],
+   "WER_tonal": 23.143614851081193,
+   "CER_tonal": 8.852202790125864,
+   "WER_tonal_ic95": [
+    21.388039726837032,
+    25.102128344510955
+   ],
+   "marques_tonales": 76604,
+   "statut": "OK",
+   "sha256_hyp": "3129928271f572b66287becad93323c4e458453babfc607179578d89b7545d1b"
+  },
+  {
+   "systeme": "w2vbert-cpt-syllabes5 + KenLM",
+   "tableau": "B",
+   "piste": 2,
+   "hyp": "hypotheses/v21-pilote-w2vbert-cpt-syllabes5__bench__hyp-test-kenlm.jsonl",
+   "decodage": "faisceau 100 + KenLM",
+   "remarque": "",
+   "locuteurs": 60,
+   "WER": 14.314735482116143,
+   "CER": 7.041531474491126,
+   "WER_ic95": [
+    12.89874419574636,
+    15.931504082391633
+   ],
+   "WER_tonal": 19.370495036039713,
+   "CER_tonal": 8.3758124123869,
+   "WER_tonal_ic95": [
+    17.859517780936596,
+    21.059094595771793
+   ],
+   "marques_tonales": 75617,
+   "statut": "OK",
+   "sha256_hyp": "09f9f2c25ef2f31ce7bfbd946c3da372e7be58769f46b711b6425e250b334fc7"
+  },
+  {
+   "systeme": "w2vbert-ewe-farmerline",
+   "tableau": "B",
+   "piste": 1,
+   "hyp": "hypotheses/v21-pilote-w2vbert-ewe-farmerline__bench__hyp-test-glouton.jsonl",
+   "decodage": "glouton (CTC)",
+   "remarque": "",
+   "locuteurs": 60,
+   "WER": 19.954440364477083,
+   "CER": 7.672270067411693,
+   "WER_ic95": [
+    17.691491286707354,
+    22.36593051054142
+   ],
+   "WER_tonal": 26.10329117367061,
+   "CER_tonal": 9.215211508332146,
+   "WER_tonal_ic95": [
+    23.78386243070548,
+    28.545925236486212
+   ],
+   "marques_tonales": 77853,
+   "statut": "OK",
+   "sha256_hyp": "dcb6565081342365b002f9d5c528c789e97040501d45834e7a3d2058d8e14239"
+  },
+  {
+   "systeme": "w2vbert-ewe-farmerline + KenLM",
+   "tableau": "B",
+   "piste": 2,
+   "hyp": "hypotheses/v21-pilote-w2vbert-ewe-farmerline__bench__hyp-test-kenlm.jsonl",
+   "decodage": "faisceau 100 + KenLM",
+   "remarque": "",
+   "locuteurs": 60,
+   "WER": 15.124779001767985,
+   "CER": 7.138146868543912,
+   "WER_ic95": [
+    13.410516122708104,
+    16.957658971544753
+   ],
+   "WER_tonal": 20.619135046919624,
+   "CER_tonal": 8.512620034632944,
+   "WER_tonal_ic95": [
+    18.907615307693572,
+    22.405884361379314
+   ],
+   "marques_tonales": 75143,
+   "statut": "OK",
+   "sha256_hyp": "c98a7f7418c3bcb9cb76c42f108dfe58550ab6958d07216e4a2e181eaca3487c"
+  },
+  {
+   "systeme": "w2vbert-yoruba-clear",
+   "tableau": "B",
+   "piste": 1,
+   "hyp": "hypotheses/v21-pilote-w2vbert-yoruba-clear__bench__hyp-test-glouton.jsonl",
+   "decodage": "glouton (CTC)",
+   "remarque": "",
+   "locuteurs": 60,
+   "WER": 22.46277029783762,
+   "CER": 8.538303293467616,
+   "WER_ic95": [
+    20.02826316189522,
+    24.9837092974329
+   ],
+   "WER_tonal": 28.56062151502788,
+   "CER_tonal": 10.101087714300707,
+   "WER_tonal_ic95": [
+    26.105424501886397,
+    31.13024367994734
+   ],
+   "marques_tonales": 77369,
+   "statut": "OK",
+   "sha256_hyp": "efb2efab069527ff76b70d268a33cca3f737d873f282574d1b3e26d53381de2c"
+  },
+  {
+   "systeme": "w2vbert-yoruba-clear + KenLM",
+   "tableau": "B",
+   "piste": 2,
+   "hyp": "hypotheses/v21-pilote-w2vbert-yoruba-clear__bench__hyp-test-kenlm.jsonl",
+   "decodage": "faisceau 100 + KenLM",
+   "remarque": "",
+   "locuteurs": 60,
+   "WER": 15.568475452196383,
+   "CER": 7.400169569875277,
+   "WER_ic95": [
+    13.786339833184787,
+    17.437970040569798
+   ],
+   "WER_tonal": 20.801033591731265,
+   "CER_tonal": 8.737696684382941,
+   "WER_tonal_ic95": [
+    18.923137795767882,
+    22.693829204293493
+   ],
+   "marques_tonales": 74924,
+   "statut": "OK",
+   "sha256_hyp": "2cf7276aec10482d7253341a8710ef1184f2823929240ef8957cc53f6a4bf67b"
+  },
+  {
+   "systeme": "w2vbert",
+   "tableau": "B",
+   "piste": 1,
+   "hyp": "hypotheses/v21-pilote-w2vbert__bench__hyp-test-glouton.jsonl",
+   "decodage": "glouton (CTC)",
+   "remarque": "",
+   "locuteurs": 60,
+   "WER": 21.299129606963145,
+   "CER": 7.951381205786408,
+   "WER_ic95": [
+    19.214179743292934,
+    23.51710027410826
+   ],
+   "WER_tonal": 27.560179518563853,
+   "CER_tonal": 9.580281711257205,
+   "WER_tonal_ic95": [
+    25.38669204215659,
+    29.85167310724674
+   ],
+   "marques_tonales": 73825,
+   "statut": "OK",
+   "sha256_hyp": "246ba7c7532fa404ef3f3e9cd80e90013f0eed8f24e09849c9c31ff59267dbe0"
+  },
+  {
+   "systeme": "w2vbert + KenLM",
+   "tableau": "B",
+   "piste": 2,
+   "hyp": "hypotheses/v21-pilote-w2vbert__bench__hyp-test-kenlm.jsonl",
+   "decodage": "faisceau 100 + KenLM",
+   "remarque": "",
+   "locuteurs": 60,
+   "WER": 14.754181966544268,
+   "CER": 6.705458879305246,
+   "WER_ic95": [
+    13.171896825409368,
+    16.47144340213832
+   ],
+   "WER_tonal": 20.063239494084048,
+   "CER_tonal": 8.106320137332364,
+   "WER_tonal_ic95": [
+    18.398903612076488,
+    21.812557138590133
+   ],
+   "marques_tonales": 74513,
+   "statut": "OK",
+   "sha256_hyp": "db0a49bd112657593e5bc248efe275a4fbf75666e872877ff0f8bd4831b6d083"
+  },
+  {
+   "systeme": "wavlm",
+   "tableau": "B",
+   "piste": 1,
+   "hyp": "hypotheses/v21-pilote-wavlm__bench__hyp-test-glouton.jsonl",
+   "decodage": "glouton (CTC)",
+   "remarque": "",
+   "locuteurs": 60,
+   "WER": 26.18999048007616,
+   "CER": 9.82300322708561,
+   "WER_ic95": [
+    23.888052341542224,
+    28.644130456442422
+   ],
+   "WER_tonal": 33.11488508091935,
+   "CER_tonal": 11.62415010607276,
+   "WER_tonal_ic95": [
+    30.72347468605716,
+    35.652428190451786
+   ],
+   "marques_tonales": 75244,
+   "statut": "OK",
+   "sha256_hyp": "6a34783306d3571824fdd7eb3aaa3b10d0329497baa3e8f1586c69917fc6686c"
+  },
+  {
+   "systeme": "wavlm + KenLM",
+   "tableau": "B",
+   "piste": 2,
+   "hyp": "hypotheses/v21-pilote-wavlm__bench__hyp-test-kenlm.jsonl",
+   "decodage": "faisceau 100 + KenLM",
+   "remarque": "",
+   "locuteurs": 60,
+   "WER": 16.438868489052087,
+   "CER": 7.601725493976326,
+   "WER_ic95": [
+    14.789023447618343,
+    18.297751567427557
+   ],
+   "WER_tonal": 21.696076431388548,
+   "CER_tonal": 8.97907780418144,
+   "WER_tonal_ic95": [
+    19.980920106871082,
+    23.57220311766415
+   ],
+   "marques_tonales": 75763,
+   "statut": "OK",
+   "sha256_hyp": "3bffb44258204226bc9cb4c7b2e07b44308e786acf17f4d02160e36a8b927a23"
+  },
+  {
+   "systeme": "xlsr1b",
+   "tableau": "B",
+   "piste": 1,
+   "hyp": "hypotheses/v21-pilote-xlsr1b__bench__hyp-test-glouton.jsonl",
+   "decodage": "glouton (CTC)",
+   "remarque": "",
+   "locuteurs": 60,
+   "WER": 18.76019991840065,
+   "CER": 7.38965360861783,
+   "WER_ic95": [
+    16.96831420196156,
+    20.700056412312826
+   ],
+   "WER_tonal": 24.688052495580035,
+   "CER_tonal": 8.861385767509502,
+   "WER_tonal_ic95": [
+    22.81807683716907,
+    26.702761606965705
+   ],
+   "marques_tonales": 76793,
+   "statut": "OK",
+   "sha256_hyp": "96fe21346177789cc8da28434204c716d0e515df9cf35d3519674180b0f8f6d7"
+  },
+  {
+   "systeme": "xlsr1b + KenLM",
+   "tableau": "B",
+   "piste": 2,
+   "hyp": "hypotheses/v21-pilote-xlsr1b__bench__hyp-test-kenlm.jsonl",
+   "decodage": "faisceau 100 + KenLM",
+   "remarque": "",
+   "locuteurs": 60,
+   "WER": 13.848939208486332,
+   "CER": 6.410573799044362,
+   "WER_ic95": [
+    12.466209473353434,
+    15.383170168493942
+   ],
+   "WER_tonal": 18.8953488372093,
+   "CER_tonal": 7.696272085997646,
+   "WER_tonal_ic95": [
+    17.440932214018265,
+    20.45832017442195
+   ],
+   "marques_tonales": 76081,
+   "statut": "OK",
+   "sha256_hyp": "79cb9fe89f14a474d7bd37b742edfc1405363d133fb6d185deb22130090ef001"
+  },
+  {
+   "systeme": "xlsr2b",
+   "tableau": "B",
+   "piste": 1,
+   "hyp": "hypotheses/v21-pilote-xlsr2b__bench__hyp-test-glouton.jsonl",
+   "decodage": "glouton (CTC)",
+   "remarque": "",
+   "locuteurs": 60,
+   "WER": 19.764891880864955,
+   "CER": 7.737118495165944,
+   "WER_ic95": [
+    17.960088051551402,
+    21.78905467684302
+   ],
+   "WER_tonal": 25.295797633618932,
+   "CER_tonal": 9.130315819458916,
+   "WER_tonal_ic95": [
+    23.417162882904844,
+    27.41243885954714
+   ],
+   "marques_tonales": 77331,
+   "statut": "OK",
+   "sha256_hyp": "c5be02d91aaa8e77e43f05b1d183da8389fca9407949a6299e4af5685765b965"
+  },
+  {
+   "systeme": "xlsr2b + KenLM",
+   "tableau": "B",
+   "piste": 2,
+   "hyp": "hypotheses/v21-pilote-xlsr2b__bench__hyp-test-kenlm.jsonl",
+   "decodage": "faisceau 100 + KenLM",
+   "remarque": "",
+   "locuteurs": 60,
+   "WER": 14.237386100911193,
+   "CER": 6.5455286351815865,
+   "WER_ic95": [
+    12.79975984700918,
+    15.87644571981347
+   ],
+   "WER_tonal": 19.276995784033726,
+   "CER_tonal": 7.857255301763881,
+   "WER_tonal_ic95": [
+    17.750209560617826,
+    20.961731650404463
+   ],
+   "marques_tonales": 76591,
+   "statut": "OK",
+   "sha256_hyp": "91b1d5f2f7f91c42e1d7bcaddba0d470b9f4996b96c121947b7fb6d65071802a"
+  },
+  {
+   "systeme": "xlsr300m",
+   "tableau": "B",
+   "piste": 1,
+   "hyp": "hypotheses/v21-pilote-xlsr300m__bench__hyp-test-glouton.jsonl",
+   "decodage": "glouton (CTC)",
+   "remarque": "",
+   "locuteurs": 60,
+   "WER": 21.413028695770432,
+   "CER": 8.158633275568574,
+   "WER_ic95": [
+    19.49860778963831,
+    23.569859109628098
+   ],
+   "WER_tonal": 27.515979872161022,
+   "CER_tonal": 9.71277895636399,
+   "WER_tonal_ic95": [
+    25.48029782964173,
+    29.784113255586085
+   ],
+   "marques_tonales": 77821,
+   "statut": "OK",
+   "sha256_hyp": "6ee316b9d058615a56e2341bf47ac049630fea42a25295336b99bbdfb82bbbb8"
+  },
+  {
+   "systeme": "xlsr300m + KenLM",
+   "tableau": "B",
+   "piste": 2,
+   "hyp": "hypotheses/v21-pilote-xlsr300m__bench__hyp-test-kenlm.jsonl",
+   "decodage": "faisceau 100 + KenLM",
+   "remarque": "",
+   "locuteurs": 60,
+   "WER": 14.470284237726098,
+   "CER": 6.543337809919619,
+   "WER_ic95": [
+    12.987355812510799,
+    16.17688728476515
+   ],
+   "WER_tonal": 19.435094519243847,
+   "CER_tonal": 7.831018223524914,
+   "WER_tonal_ic95": [
+    17.905165833827535,
+    21.148178766219413
+   ],
+   "marques_tonales": 76812,
+   "statut": "OK",
+   "sha256_hyp": "fdb30b410564410d609e396ef1deff1a07f1fc1d48873a43e5fc4e4b74ea3818"
+  },
+  {
+   "systeme": "omniasr-llm1b-v2",
+   "tableau": "B",
+   "piste": 1,
+   "hyp": "hypotheses/omni-llm1b-v2-v21__bench__hyp-test.jsonl",
+   "decodage": "glouton",
+   "remarque": "",
+   "locuteurs": 60,
+   "WER": 11.573507411940705,
+   "CER": 5.036488194738076,
+   "WER_ic95": [
+    10.304554645270626,
+    13.074130185961794
+   ],
+   "WER_tonal": 16.30031959744322,
+   "CER_tonal": 6.289964692388998,
+   "WER_tonal_ic95": [
+    14.946330017440694,
+    17.83878384731193
+   ],
+   "marques_tonales": 77821,
+   "statut": "OK",
+   "sha256_hyp": "985101633c6df1007f41fca538b97697cd46db92c2ad7ca89b2c462792c7d3b6"
+  },
+  {
+   "systeme": "omni-llm300m-v21",
+   "tableau": "B",
+   "piste": 1,
+   "hyp": "hypotheses/omni-llm300m-v21__bench__hyp-test.jsonl",
+   "decodage": "glouton (omni_inferer)",
+   "remarque": "base EXCLUE par l'audit de contamination",
+   "locuteurs": 60,
+   "WER": 12.67764857881137,
+   "CER": 5.564696165398544,
+   "WER_ic95": [
+    11.219449508547191,
+    14.384370509077218
+   ],
+   "WER_tonal": 17.452910376716986,
+   "CER_tonal": 6.833259619637329,
+   "WER_tonal_ic95": [
+    15.931084844636594,
+    19.17700682774996
+   ],
+   "marques_tonales": 77001,
+   "statut": "OK",
+   "sha256_hyp": "c8f09dcfa91d790d5593b4f39d7bf3325f16c9645a772a71431daa4aef050a84"
+  },
+  {
+   "systeme": "omni-llm300m-v21-g7",
+   "tableau": "B",
+   "piste": 1,
+   "hyp": "hypotheses/omni-llm300m-v21-g7__bench__hyp-test.jsonl",
+   "decodage": "glouton (omni_inferer)",
+   "remarque": "base EXCLUE par l'audit de contamination",
+   "locuteurs": 60,
+   "WER": 12.721848225214199,
+   "CER": 5.668322200289627,
+   "WER_ic95": [
+    11.288064010314043,
+    14.406580993493538
+   ],
+   "WER_tonal": 17.451210390316877,
+   "CER_tonal": 6.93989460190856,
+   "WER_tonal_ic95": [
+    15.936104999023584,
+    19.1900782085386
+   ],
+   "marques_tonales": 77495,
+   "statut": "OK",
+   "sha256_hyp": "c69c4fe9c51520937436945b14ca26c8f108c7c95faa896422d707f0644e0eb8"
+  },
+  {
+   "systeme": "omni-llm300m-v2-v21",
+   "tableau": "B",
+   "piste": 1,
+   "hyp": "hypotheses/omni-llm300m-v2-v21__bench__hyp-test.jsonl",
+   "decodage": "glouton (omni_inferer)",
+   "remarque": "",
+   "locuteurs": 60,
+   "WER": 12.406500747994016,
+   "CER": 5.419663533056267,
+   "WER_ic95": [
+    11.012052159269455,
+    14.027435016896966
+   ],
+   "WER_tonal": 17.095063239494085,
+   "CER_tonal": 6.677711227220594,
+   "WER_tonal_ic95": [
+    15.63250732266727,
+    18.749125675568976
+   ],
+   "marques_tonales": 76952,
+   "statut": "OK",
+   "sha256_hyp": "522f135e9866aa062276e1490ef40fa6c5eaaf76332a6441b21fa1e2068880e3"
+  },
+  {
+   "systeme": "omni-llm1b-v21-e",
+   "tableau": "B",
+   "piste": 1,
+   "hyp": "hypotheses/omni-llm1b-v21-e__bench__hyp-test.jsonl",
+   "decodage": "glouton (omni_inferer)",
+   "remarque": "",
+   "locuteurs": 60,
+   "WER": 11.755405956752346,
+   "CER": 5.101555705018524,
+   "WER_ic95": [
+    10.445135652462849,
+    13.349037677006852
+   ],
+   "WER_tonal": 16.49156806745546,
+   "CER_tonal": 6.357993688108606,
+   "WER_tonal_ic95": [
+    15.097096676972804,
+    18.123693827334872
+   ],
+   "marques_tonales": 77615,
+   "statut": "OK",
+   "sha256_hyp": "f3e2aa950bc96fd457918a3731dbdbf89ee213152d95ca8aa91234e2a6306f02"
+  },
+  {
+   "systeme": "omni-ctc300m-v21",
+   "tableau": "B",
+   "piste": 1,
+   "hyp": "hypotheses/omni-ctc300m-v21__bench__hyp-test.jsonl",
+   "decodage": "glouton (omni_inferer)",
+   "remarque": "",
+   "locuteurs": 60,
+   "WER": 26.208690330477356,
+   "CER": 9.23958645982355,
+   "WER_ic95": [
+    24.062728307420024,
+    28.547603013219902
+   ],
+   "WER_tonal": 32.8828369373045,
+   "CER_tonal": 10.986401697164146,
+   "WER_tonal_ic95": [
+    30.654683875875442,
+    35.27485953646426
+   ],
+   "marques_tonales": 75713,
+   "statut": "OK",
+   "sha256_hyp": "550667497c3d292d5e99df4425c15ebb83ad8ed77b56af81f06f3659759f5b79"
+  }
+ ]
+}
