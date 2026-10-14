@@ -15,6 +15,14 @@ import {
 } from "@/components/ui/card";
 import type { Benchmark, Profile } from "@/lib/types";
 
+// Le formulaire de ce site envoyait les demandes à un serveur d'évaluation (le L4)
+// qui n'est plus disponible : sa dernière évaluation date du 13 août. Une demande
+// serait acceptée puis resterait en file sans jamais être évaluée. Les soumissions
+// se font sur le Space Hugging Face, qui évalue. Repasser à `true` seulement si
+// un évaluateur est de nouveau branché sur la table `submissions`.
+const SOUMISSIONS_OUVERTES = false;
+const URL_SPACE = "https://huggingface.co/spaces/Kimyayd/FonBench";
+
 const QUOTA_WINDOW_MS: Record<Profile["quota_period"], number> = {
   day: 24 * 3600 * 1000,
   week: 7 * 24 * 3600 * 1000,
@@ -60,6 +68,7 @@ async function countRecentSubmissions(
 
 async function submitModel(formData: FormData) {
   "use server";
+  if (!SOUMISSIONS_OUVERTES) redirect("/submit");
 
   const supabase = await createClient();
   const {
@@ -150,6 +159,50 @@ async function submitModel(formData: FormData) {
 }
 
 export default async function SubmitPage(props: PageProps<"/submit">) {
+  if (!SOUMISSIONS_OUVERTES) {
+    return (
+      <main className="mx-auto w-full max-w-2xl flex-1 px-4 py-10">
+        <Card>
+          <CardHeader>
+            <CardTitle>Soumettre un modèle</CardTitle>
+            <CardDescription>
+              Les soumissions se font sur le Space Hugging Face de FonBench.
+            </CardDescription>
+          </CardHeader>
+          <CardContent className="space-y-4 text-sm">
+            <p>
+              L&apos;évaluation automatique tourne sur le Space{" "}
+              <a
+                href={URL_SPACE}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="font-medium underline underline-offset-2"
+              >
+                Kimyayd/FonBench
+              </a>
+              , sans compte. Elle accepte les modèles publics au format
+              transformers (CTC : wav2vec2, wav2vec2-BERT, HuBERT, MMS) sur le
+              benchmark JML Fon v2.1. Les modèles Whisper ne sont pas encore pris
+              en charge.
+            </p>
+            <p className="text-muted-foreground">
+              Le formulaire de ce site est suspendu : le serveur d&apos;évaluation
+              auquel il envoyait les demandes n&apos;est plus disponible.
+            </p>
+            <a
+              href={URL_SPACE}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex h-9 items-center rounded-md bg-primary px-4 text-sm font-medium text-primary-foreground hover:bg-primary/90"
+            >
+              Ouvrir le Space et soumettre
+            </a>
+          </CardContent>
+        </Card>
+      </main>
+    );
+  }
+
   const supabase = await createClient();
   const {
     data: { user },
