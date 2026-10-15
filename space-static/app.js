@@ -368,6 +368,8 @@ them.</p>`;
 
 const FINE_TUNING = `
 <h3>The FonBench fine-tuning runs</h3>
+<p><i>These four runs and their scores belong to the former test set (JML test v1.0, 2,555
+utterances). They are not comparable with the ranking of the current benchmark.</i></p>
 <p>Four pretrained models were fine-tuned on Fon under strictly identical
 conditions, so that any gap between them comes from the starting model alone.</p>
 <p><b>The data.</b> The training corpus holds 44,225 utterances, of which
@@ -428,18 +430,30 @@ models were trained on them. Their WER on that data then looks remarkable —
 while saying nothing about their real ability to transcribe an unseen voice. We
 measured it: one of the test sets we were using shared <b>83% of its
 utterances</b> with the training split of a public dataset.</p>
-<p>The main test set (<b>2,555 utterances, 4.98 hours, 45 speakers</b>) is
-therefore not distributed. Only aggregate scores are made public. It is not
-secret, though: request access to <code>JMLdata/fon-test-v1</code> and you can
-recompute any row yourself.</p>
+<p>The test set of the current benchmark, <b>JML Fon v2.1</b>, holds
+<b>6,382 utterances, 13.97 hours and 60 speakers</b>. It is therefore not
+distributed: only aggregate scores are made public. Its clips, speakers and
+sentences are disjoint from the v2.1 training data (checked on the published
+identifier lists); 259 of its clips come from the former official test, none of
+them in the v2.1 training data. A model whose training predates v2.1 may still
+have heard some of its voices: such rows carry a <b>⚠ contamination</b> mark.</p>
 <h3>The protocol</h3>
 <ul>
 <li><b>Pinned revision.</b> Every score is tied to the exact commit hash of the
  repository evaluated.</li>
-<li><b>Shared normalisation.</b> The same scoring code for every model, tones
- included. It is open: <code>fonbench_eval.py</code>.</li>
-<li><b>No arbitrary code.</b> Models are loaded with
- <code>trust_remote_code=False</code>.</li>
+<li><b>One scorer for every row.</b> WER and CER, with and without tones, come
+ from the JML reference code (<code>jml_v21/</code> in the files of the
+ <a href="${EVALUATEUR}" target="_blank" rel="noopener">evaluator Space</a>,
+ copied unchanged). Imported and evaluated rows use the same code. The ranking
+ is on the <b>WER with tones</b>.</li>
+<li><b>No arbitrary code, with two documented exceptions.</b> Models are loaded
+ with <code>trust_remote_code=False</code>. The exceptions are pinned to a
+ reviewed revision: <code>asrDIL/fonglab-asr-w2vbert</code>, whose own decoding
+ package is executed, and two private <code>Fongbe-ASR</code> repositories in
+ standard format, read with a token and run without any repository code.</li>
+<li><b>Where a row comes from.</b> Evaluated on the evaluator Space; imported
+ from JML (computed by JML); or outputs supplied by the authors and scored here
+ (stated in the row's revision text).</li>
 <li><b>No duplicate work.</b> A (model, revision, corpus) triple is never
  re-evaluated.</li>
 </ul>
@@ -450,11 +464,12 @@ submissions, but cannot execute Python. Evaluation runs on
 which holds the GPU and the read access to the private test set. Both read and
 write the same database, so what you see here is live, not a copy.</p>
 <h3>Verify any number</h3>
-<p>Scoring code, a standalone evaluator and one script per evaluated model:
-<a href="https://github.com/Izzoudine/EvalScripts" target="_blank" rel="noopener">
-github.com/Izzoudine/EvalScripts</a>. Expect agreement within ±0.0002 — CTC
-padding depends on batch composition, and we would rather document that than
-round the published figures to three decimals.</p>`;
+<p>The scoring code of the current benchmark is published, unchanged, in the
+files of the <a href="${EVALUATEUR}" target="_blank" rel="noopener">evaluator
+Space</a> (<code>jml_v21/</code>, with the commit and SHA-256 of the JML
+reference code). Applied to the published outputs of four models, it returns
+exactly the scores that JML imported. The scripts of the previous protocol use
+another text normalisation and do not reproduce the current rows.</p>`;
 
 /* --- démarrage --------------------------------------------------------- */
 

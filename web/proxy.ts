@@ -33,7 +33,11 @@ export async function proxy(request: NextRequest) {
   } = await supabase.auth.getUser();
 
   const path = request.nextUrl.pathname;
-  const needsAuth = ["/submit", "/submissions", "/admin", "/complete-profile", "/profile"].some(
+  // /submit n'est plus ici : tant que le formulaire est fermé, la page renvoie vers
+  // le Space et doit rester lisible sans compte. Quand il est ouvert, la page
+  // exige elle-même la connexion (redirect vers /login dans SubmitPage et dans
+  // l'action serveur), donc la protection ne dépend pas de cette liste.
+  const needsAuth = ["/submissions", "/admin", "/complete-profile", "/profile"].some(
     (p) => path === p || path.startsWith(`${p}/`)
   );
 

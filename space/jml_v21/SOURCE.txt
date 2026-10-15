@@ -1,0 +1,9 @@
+Fichiers copies SANS modification depuis le depot FonBench, branche benchmark-jml-v2.1,
+dossier benchmark-jml-v2.1/code/, commit 8da7cdb627af1f23622472ca6adc3422de4e0368 :
+
+  texte.py       sha256 51603b4eb60201135819bac33eecfb104e9333dc678139f8312902539b49d53f
+  metriques.py   sha256 dfac0f61912596e384b5686f48b2b9a3cc1632189d7a84488bbd868554450fc5
+
+C'est le code de scoring avec lequel les 68 lignes importees du benchmark jml-v2-1 ont ete calculees.
+Le Space l'utilise pour tout benchmark classe sur le WER (benchmarks.ranking_metric = 'wer'),
+afin que les nouvelles evaluations soient comparables aux lignes importees.

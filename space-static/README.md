@@ -25,29 +25,33 @@ holds the GPU and the read access to the private test set.
 
 ## Metrics
 
-Fon is written with tones (á, ɔ́, ě…) that change the meaning of words, but
-corpora don't follow the same convention — some mark no tone at all. A raw
-WER is therefore not comparable from one corpus to the next.
+The current benchmark, **JML Fon v2.1**, reports four numbers per model.
+Fon is written with tones (á, ɔ́, ě…) that change the meaning of words, so
+each error rate is given with and without tones:
 
-- **WER_seg** — word errors with tones stripped. Comparable everywhere.
-- **WER_ton** — errors on tone marks alone. Not computed when the corpus
-  doesn't annotate tones, so the figure is never misleading.
-- **T-WER** = `WER_seg + 2 × WER_ton` — the headline metric.
-- **RTFx** — seconds of audio per second of compute. Higher is faster;
-  hardware-dependent, so only compare at equal hardware.
+- **WER** — word errors, **tones included**: a wrong tone makes the word wrong.
+  This is the ranking metric.
+- **WER (no tones)** — the same word errors after stripping tone marks.
+  Phonetic accuracy.
+- **CER** — character errors, tones included. A tone mark counts as a character.
+- **CER (no tones)** — the same character errors after stripping tone marks.
+
+Errors are summed over the whole corpus, after both texts are normalised the
+same way (lower case, punctuation and digits removed). The scoring code is the
+JML reference code, published unchanged in `jml_v21/` of the evaluator Space.
 
 ## Test set
 
-2,555 utterances, 4.98 hours, 45 speakers, **not published** — a test set
-that circulates stops being a test set. Its 45 speakers are strictly
-disjoint from the 471 training speakers, verified, zero in common. It is
-not secret: request access to `JMLdata/fon-test-v1` and you can recompute
-any row yourself.
+The test set of the current benchmark (**6,382 utterances, 13.97 hours, 60
+speakers**) is **not published** — a test set that circulates stops being a
+test set. Its clips, speakers and sentences are disjoint from the v2.1 training
+data. It is not secret: the group that owns it can grant access to
+`JMLdata/fon-test-v2-1`.
 
 ## Verify any number
 
-Scoring code, a standalone evaluator and one script per evaluated model:
-[github.com/Izzoudine/EvalScripts](https://github.com/Izzoudine/EvalScripts).
-Expect agreement within ±0.0002 — CTC padding depends on batch composition,
-and we would rather document that than round the published figures to three
-decimals.
+The scoring code is the JML reference code, published unchanged in `jml_v21/`
+of the evaluator Space
+([Kimyayd/FonBench](https://huggingface.co/spaces/Kimyayd/FonBench)), with the
+commit and the SHA-256 of each file. Applied to the published outputs of four
+models, it returns exactly the scores that JML imported.

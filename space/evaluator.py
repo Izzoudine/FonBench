@@ -117,6 +117,22 @@ TRUSTED_RUNNERS = {
     },
 }
 
+# DÉPÔTS PRIVÉS AU FORMAT TRANSFORMERS STANDARD — second type d'exception, bien
+# plus restreint que TRUSTED_RUNNERS : ici AUCUN code de dépôt n'est exécuté
+# (trust_remote_code reste False, les poids sont des .safetensors). La seule
+# dérogation est l'accès : le dépôt est privé, on le lit avec le jeton de
+# lecture, et uniquement à la révision figée ci-dessous.
+TRUSTED_PRIVATE_STANDARD = {
+    "Fongbe-ASR/DePal-asr-fon-mms1b": "e660bbcbb2f575f30dc22df43626da8047f6efe5",
+    "Fongbe-ASR/DePal-asr-fon-mms1b-ref": "a82940ac2545bf5a3227297c0c5f1b684734974e",
+}
+
+
+def _acces(model_id: str):
+    """Jeton de lecture pour un dépôt privé de la liste blanche, rien sinon."""
+    return _DATA_TOKEN if model_id in TRUSTED_PRIVATE_STANDARD else None
+
+
 _state = {"message": "démarrage…", "model": None, "done": 0, "total": 0}
 
 
@@ -226,7 +242,8 @@ class Transcriber:
         self.model_id = model_id
 
         cfg = AutoConfig.from_pretrained(
-            model_id, revision=revision, trust_remote_code=False
+            model_id, revision=revision, trust_remote_code=False,
+            token=_acces(model_id),
         )
         self.architecture = cfg.model_type
         self.seq2seq = cfg.model_type in SEQ2SEQ_TYPES or any(
@@ -270,10 +287,12 @@ class Transcriber:
         from transformers import AutoModelForCTC, AutoProcessor
 
         self.processor = AutoProcessor.from_pretrained(
-            model_id, revision=revision, trust_remote_code=False
+            model_id, revision=revision, trust_remote_code=False,
+            token=_acces(model_id),
         )
         self.model = AutoModelForCTC.from_pretrained(
             model_id, revision=revision, trust_remote_code=False,
+            token=_acces(model_id),
         ).eval()
         self.pipe = None
 
@@ -308,7 +327,20 @@ class Transcriber:
             with torch.inference_mode():
                 logits = self.model(**inputs).logits
             ids = torch.argmax(logits, dim=-1).cpu()
-            out.extend(t.strip() for t in self.processor.batch_decode(ids))
+            # Les énoncés d'un lot sont complétés par du remplissage : les trames
+            # qui en sortent ne correspondent à aucun son et ne doivent pas être
+            # décodées. On coupe chaque ligne à sa longueur réelle, comme le fait
+            # le runtime de référence des modèles évalués (r[:n]).
+            lignes = ids.tolist()
+            masque = inputs.get("attention_mask")
+            sortie = getattr(self.model, "_get_feat_extract_output_lengths", None)
+            if masque is not None and sortie is not None:
+                try:
+                    reels = sortie(masque.sum(-1).cpu()).tolist()
+                    lignes = [l[:int(n)] for l, n in zip(lignes, reels)]
+                except Exception:  # noqa: BLE001 — repli : comportement d'origine
+                    pass
+            out.extend(t.strip() for t in self.processor.batch_decode(lignes))
         return out
 
     def hardware(self) -> str:
@@ -415,11 +447,57 @@ def _is_quota_error(exc: Exception) -> bool:
                                     "exceeded your"))
 
 
+# --- scoring de référence JML v2.1 --------------------------------------
+# Les lignes importées du benchmark jml-v2-1 ont été calculées avec le code de
+# jml_v21/ (copié sans modification, voir SOURCE.txt). Le scorer de FonBench
+# normalise autrement (chiffres et lettres hors alphabet conservés, pas de
+# correction d'homoglyphes) et gonfle les erreurs jusqu'à plusieurs points :
+# mesuré sur les sorties publiées de 4 modèles, il s'écarte de +0,0 à +6,5 pts.
+# Pour qu'une nouvelle évaluation soit comparable aux lignes importées, tout
+# benchmark classé sur le WER (ranking_metric = 'wer') est noté avec ce code.
+JML_KEYS = ("jt_ew", "jt_w", "jt_ec", "jt_c",     # avec tons : erreurs/total mots, erreurs/total caractères
+            "js_ew", "js_w", "js_ec", "js_c")     # sans tons
+
+
+def _jml():
+    import sys
+    dossier = os.path.join(os.path.dirname(os.path.abspath(__file__)), "jml_v21")
+    if dossier not in sys.path:
+        sys.path.insert(0, dossier)
+    import metriques
+    return metriques
+
+
+def jml_accumuler(counters: dict, refs: list, hyps: list) -> None:
+    m = _jml()
+    for r, h in zip(refs, hyps):
+        for pre, tons in (("jt", True), ("js", False)):
+            c = m.compter(r, h, tons=tons)
+            counters[pre + "_ew"] += c.erreurs_mots
+            counters[pre + "_w"] += c.mots
+            counters[pre + "_ec"] += c.erreurs_car
+            counters[pre + "_c"] += c.car
+
+
+def jml_finaliser(counters: dict, metrics: dict) -> dict:
+    """Remplace WER, CER, WER sans tons et CER sans tons par ceux du code JML.
+    Mêmes définitions que `metriques.evaluer` : cumul sur le corpus, max(n, 1)."""
+    taux = lambda e, n: round(e / max(n, 1), 6)
+    metrics["wer"] = taux(counters["jt_ew"], counters["jt_w"])
+    metrics["cer"] = taux(counters["jt_ec"], counters["jt_c"])
+    metrics["wer_seg"] = taux(counters["js_ew"], counters["js_w"])
+    metrics["cer_seg"] = taux(counters["js_ec"], counters["js_c"])
+    return metrics
+
+
 # --- une évaluation -----------------------------------------------------
 
 def check_model(model_id: str) -> str:
     """Révision figée du modèle. Lève si le dépôt est inutilisable."""
     from huggingface_hub import HfApi
+
+    if model_id in TRUSTED_PRIVATE_STANDARD:
+        return TRUSTED_PRIVATE_STANDARD[model_id]
 
     confiance = TRUSTED_RUNNERS.get(model_id)
     if confiance:
@@ -479,7 +557,9 @@ def run_job(job: dict) -> None:
 
     saved = job.get("progress") or {}
     counters = saved.get("counters") or fe.new_counters()
-    counters = {k: int(counters.get(k, 0)) for k in fe.COUNTER_KEYS}
+    jml = bench.get("ranking_metric") == "wer"
+    counters = {k: int(counters.get(k, 0))
+                for k in fe.COUNTER_KEYS + (JML_KEYS if jml else ())}
     next_chunk = int(saved.get("next_chunk") or 0)
     audio_s = float(saved.get("audio_seconds") or 0.0)
     compute_s = float(saved.get("compute_seconds") or 0.0)
@@ -521,6 +601,8 @@ def run_job(job: dict) -> None:
             compute_s += time.time() - t0
             audio_s += sum(len(a) for a in arrays) / 16000.0
             fe.accumulate(counters, refs, hyps)
+            if jml:
+                jml_accumuler(counters, refs, hyps)
 
         done = min((ci + 1) * chunk, total)
         _state.update(message="évaluation", done=done, total=total)
@@ -539,6 +621,8 @@ def run_job(job: dict) -> None:
         raise RuntimeError("Aucune transcription exploitable produite.")
 
     metrics = fe.finalize(counters)
+    if jml:
+        jml_finaliser(counters, metrics)
     rtfx = round(audio_s / compute_s, 3) if compute_s else None
     rpc("space_finish", {
         "p_token": SPACE_TOKEN, "p_id": rid, "p_status": "done",
