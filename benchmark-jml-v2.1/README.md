@@ -140,3 +140,19 @@ omniASR LLM-1B v2). Les fichiers sont ceux de `JaimeMaLangue/fon-meilleur-asr/mo
 vérifiées) : seuls le nom et le lien changent, les chiffres sont identiques (14,19 % et 14,22 % de WER avec tons).
 Migration : `supabase/migrations/20261014120000_jml_v2_1_rover3.sql` (rejouable). Les autres lignes JML (modèles seuls) gardent
 leur lien vers `JaimeMaLangue/fon-meilleur-asr`.
+
+## 9. Trois ensembles rover3 supplémentaires (19/10/2026)
+
+Migration : `supabase/migrations/20261019120000_jml_v2_1_rover3_ensembles.sql` (3 lignes, rejouable). Même vote mot à mot à
+trois systèmes (`inference/vote.py`) que `JaimeMaLangue/fon-best-asr-rover3-w2vb_xlsr_omni-v1` ; valeurs recalculées le 15/10
+depuis les hypothèses archivées du test v2.1 et recoupées par une mesure indépendante du 09/10.
+
+| Modèle | WER avec tons | CER avec tons | WER sans tons | CER sans tons |
+|---|---|---|---|---|
+| `JaimeMaLangue/fon-asr-rover3-w2vb_mms_omni-v1` (w2v-BERT-cpt + MMS-1B-cpt + omniASR LLM) | 14,15 | 5,37 | 9,64 | 4,21 |
+| `JaimeMaLangue/fon-asr-rover3-w2vb_mms_xlsr-v1` (w2v-BERT-cpt + MMS-1B-cpt + XLS-R-cpt) | 14,29 | 5,37 | 9,74 | 4,20 |
+| `JaimeMaLangue/fon-asr-rover3-w2vb_xlsr_afrihubert-v1` (w2v-BERT-cpt + XLS-R-cpt + AfriHuBERT-cpt) | 14,69 | 5,59 | 10,04 | 4,41 |
+
+Les deux ensembles qui contiennent MMS-1B sont sous **licence non commerciale** (celle de MMS) : c'est pourquoi le système de
+l'API et le modèle nommé « best » n'utilisent pas MMS, bien que `w2vb_mms_omni` soit légèrement meilleur (14,15 contre 14,19).
+Les fichiers de ces ensembles sont dans le dépôt privé `JaimeMaLangue/fon-meilleur-asr`, dossier `modele-final-vote-v1`.
