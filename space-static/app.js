@@ -110,8 +110,8 @@ function categorie(r) {
 }
 
 /* Certains noms du classement ne sont pas des dépôts Hugging Face : les
- * cartes omniASR (dépôts publics « facebook/omniASR-… », ou code seulement
- * pour les v2) et les pilotes JML v2.1 (aucun dépôt de modèle : on renvoie
+ * cartes omniASR (dépôts publics « facebook/omniASR-… » ; les v2 ne sont
+ * publiées que sur le GitHub d'origine) et les pilotes JML v2.1 (aucun dépôt de modèle : on renvoie
  * vers leurs hypothèses du test, dans l'archive privée JML). Sans cette
  * table, le lien https://huggingface.co/<nom> mène à une page 404. */
 const ARCHIVE_JML = "https://huggingface.co/JaimeMaLangue/fon-meilleur-asr/blob/main/benchmark-v2.1/hypotheses/";
