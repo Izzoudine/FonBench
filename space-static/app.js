@@ -109,9 +109,43 @@ function categorie(r) {
   return "base";
 }
 
+/* Certains noms du classement ne sont pas des dépôts Hugging Face : les
+ * cartes omniASR (dépôts publics « facebook/omniASR-… », ou code seulement
+ * pour les v2) et les pilotes JML v2.1 (aucun dépôt de modèle : on renvoie
+ * vers leurs hypothèses du test, dans l'archive privée JML). Sans cette
+ * table, le lien https://huggingface.co/<nom> mène à une page 404. */
+const ARCHIVE_JML = "https://huggingface.co/JaimeMaLangue/fon-meilleur-asr/blob/main/benchmark-v2.1/hypotheses/";
+const PILOTES_HYP = {
+  "omni-ctc300m-v21": "omni-ctc300m-v21__bench__hyp-test.jsonl",
+  "omni-llm1b-v21-e": "omni-llm1b-v21-e__bench__hyp-test.jsonl",
+  "omni-llm300m-v2-v21": "omni-llm300m-v2-v21__bench__hyp-test.jsonl",
+  "omni-llm300m-v21": "omni-llm300m-v21__bench__hyp-test.jsonl",
+  "omni-llm300m-v21-g7": "omni-llm300m-v21-g7__bench__hyp-test.jsonl",
+  "omniasr-llm1b-v2": "omni-llm1b-v2-v21__bench__hyp-test.jsonl",
+  "qwen3asr-06b": "v21-pilote-qwen3asr-06b__bench__hyp-test-faisceau5.jsonl",
+  "qwen3asr-17b": "v21-pilote-qwen3asr-17b__bench__hyp-test-faisceau5.jsonl",
+  "seamless-m4t-v2": "v21-pilote-seamless-m4t-v2__bench__hyp-test-faisceau5.jsonl",
+  "simba-s": "v21-pilote-simba-s__bench__hyp-test-faisceau5.jsonl",
+  "tetes-hybride": "v21-pilote-tetes-hybride__bench__hyp-test-pas005000.jsonl",
+  "tetes-transducteur": "v21-pilote-tetes-transducteur__bench__hyp-test-pas005000.jsonl",
+  "tetes-transducteur-w2vbert-cpt": "v21-pilote-tetes-transducteur-w2vbert-cpt__bench__hyp-test-pas005000.jsonl",
+};
+const OMNI_V1_HF = /^omniASR\/omniASR_(CTC|LLM)_(300M|1B|3B|7B)(_ZS)?$/;
+
+function urlModele(id) {
+  const v1 = id.match(OMNI_V1_HF);
+  if (v1) return `https://huggingface.co/facebook/omniASR-${v1[1]}-${v1[2]}${v1[3] ? "-ZS" : ""}`;
+  if (id.startsWith("omniASR/")) return "https://github.com/facebookresearch/omnilingual-asr";
+  if (id.startsWith("JML/pilote-")) {
+    const p = id.slice("JML/pilote-".length);
+    return ARCHIVE_JML + (PILOTES_HYP[p] || `v21-pilote-${p}__bench__hyp-test-glouton.jsonl`);
+  }
+  return `https://huggingface.co/${id}`;
+}
+
 function lienModele(id, checkpoint) {
   if (!id) return "—";
-  const url = `https://huggingface.co/${id}`;
+  const url = urlModele(id);
   const base = `<a href="${url}" target="_blank" rel="noopener">${id}</a>`;
   return checkpoint ? `${base}<br><small>↳ ${checkpoint}</small>` : base;
 }
