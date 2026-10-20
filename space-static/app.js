@@ -109,12 +109,41 @@ function categorie(r) {
   return "base";
 }
 
-/* Certains noms du classement ne sont pas des dépôts Hugging Face : les
- * cartes omniASR (dépôts publics « facebook/omniASR-… » ; les v2 ne sont
- * publiées que sur le GitHub d'origine) et les pilotes JML v2.1 (aucun dépôt de modèle : on renvoie
- * vers leurs hypothèses du test, dans l'archive privée JML). Sans cette
- * table, le lien https://huggingface.co/<nom> mène à une page 404. */
-const ARCHIVE_JML = "https://huggingface.co/JaimeMaLangue/fon-meilleur-asr/blob/main/benchmark-v2.1/hypotheses/";
+/* Chaque nom du classement renvoie vers la source réellement évaluée :
+ * - dépôt Hugging Face : la révision exacte téléchargée pour l'évaluation
+ *   (« /tree/<sha> », sha en tête de model_revision) ;
+ * - omniASR (Meta) : chargé par les cartes fairseq2 du paquet
+ *   omnilingual-asr (poids sur dl.fbaipublicfiles.com, pas sur Hugging
+ *   Face) : on renvoie vers la carte, à un commit figé ;
+ * - pilotes JML v2.1 (aucun dépôt de modèle) : leurs hypothèses du test,
+ *   dans l'archive privée JML ; systèmes JML : le paquet évalué.
+ * Sans cela, https://huggingface.co/<nom> mène à une page 404. */
+const CARTES_OMNI = "https://github.com/facebookresearch/omnilingual-asr/blob/94925bae799b77a3e0c802cb02447637b1f70a84/src/omnilingual_asr/cards/models/rc_models_";
+const OMNI = {
+  "omniASR_CTC_300M": "v1.yaml#L47",
+  "omniASR_CTC_1B": "v1.yaml#L55",
+  "omniASR_CTC_3B": "v1.yaml#L63",
+  "omniASR_CTC_7B": "v1.yaml#L71",
+  "omniASR_LLM_300M": "v1.yaml#L79",
+  "omniASR_LLM_1B": "v1.yaml#L87",
+  "omniASR_LLM_3B": "v1.yaml#L95",
+  "omniASR_LLM_7B": "v1.yaml#L103",
+  "omniASR_LLM_7B_ZS": "v1.yaml#L111",
+  "omniASR_CTC_300M_v2": "v2.yaml#L12",
+  "omniASR_CTC_1B_v2": "v2.yaml#L20",
+  "omniASR_CTC_3B_v2": "v2.yaml#L28",
+  "omniASR_CTC_7B_v2": "v2.yaml#L36",
+  "omniASR_LLM_300M_v2": "v2.yaml#L44",
+  "omniASR_LLM_1B_v2": "v2.yaml#L52",
+  "omniASR_LLM_3B_v2": "v2.yaml#L60",
+  "omniASR_LLM_7B_v2": "v2.yaml#L68",
+  "omniASR_LLM_Unlimited_300M_v2": "v2.yaml#L76",
+  "omniASR_LLM_Unlimited_1B_v2": "v2.yaml#L84",
+  "omniASR_LLM_Unlimited_3B_v2": "v2.yaml#L92",
+  "omniASR_LLM_Unlimited_7B_v2": "v2.yaml#L100"
+};
+const ARCHIVE_JML = "https://huggingface.co/JaimeMaLangue/fon-meilleur-asr";
+const HYP_JML = ARCHIVE_JML + "/blob/main/benchmark-v2.1/hypotheses/";
 const PILOTES_HYP = {
   "omni-ctc300m-v21": "omni-ctc300m-v21__bench__hyp-test.jsonl",
   "omni-llm1b-v21-e": "omni-llm1b-v21-e__bench__hyp-test.jsonl",
@@ -130,22 +159,26 @@ const PILOTES_HYP = {
   "tetes-transducteur": "v21-pilote-tetes-transducteur__bench__hyp-test-pas005000.jsonl",
   "tetes-transducteur-w2vbert-cpt": "v21-pilote-tetes-transducteur-w2vbert-cpt__bench__hyp-test-pas005000.jsonl",
 };
-const OMNI_V1_HF = /^omniASR\/omniASR_(CTC|LLM)_(300M|1B|3B|7B)(_ZS)?$/;
 
-function urlModele(id) {
-  const v1 = id.match(OMNI_V1_HF);
-  if (v1) return `https://huggingface.co/facebook/omniASR-${v1[1]}-${v1[2]}${v1[3] ? "-ZS" : ""}`;
-  if (id.startsWith("omniASR/")) return "https://github.com/facebookresearch/omnilingual-asr";
+function urlModele(id, revision) {
+  if (id.startsWith("omniASR/")) {
+    const c = OMNI[id.slice("omniASR/".length)];
+    return c ? CARTES_OMNI + c : "https://github.com/facebookresearch/omnilingual-asr";
+  }
   if (id.startsWith("JML/pilote-")) {
     const p = id.slice("JML/pilote-".length);
-    return ARCHIVE_JML + (PILOTES_HYP[p] || `v21-pilote-${p}__bench__hyp-test-glouton.jsonl`);
+    return HYP_JML + (PILOTES_HYP[p] || `v21-pilote-${p}__bench__hyp-test-glouton.jsonl`);
   }
+  const rev = (revision || "").split(/[#:]/)[0];
+  if (id === "JaimeMaLangue/fon-meilleur-asr" && rev.startsWith("modele-final-vote-v1"))
+    return ARCHIVE_JML + "/tree/main/modele-final-vote-v1";
+  if (/^[0-9a-f]{40}$/.test(rev)) return `https://huggingface.co/${id}/tree/${rev}`;
   return `https://huggingface.co/${id}`;
 }
 
-function lienModele(id, checkpoint) {
+function lienModele(id, checkpoint, revision) {
   if (!id) return "—";
-  const url = urlModele(id);
+  const url = urlModele(id, revision);
   const base = `<a href="${url}" target="_blank" rel="noopener">${id}</a>`;
   return checkpoint ? `${base}<br><small>↳ ${checkpoint}</small>` : base;
 }
@@ -219,7 +252,7 @@ function dessinerClassement() {
     const rev = r.model_revision || "";
     const sep = rev.includes("#") ? "#" : ":";
     const ck = rev.split(sep);
-    const nom = lienModele(r.model_id, ck.length > 1 ? esc(ck.slice(1).join(sep)) : null)
+    const nom = lienModele(r.model_id, ck.length > 1 ? esc(ck.slice(1).join(sep)) : null, rev)
       + (r.contamination_flag ? " ⚠️" : "");
     return `<tr>
       <td class="num">${i + 1} ${medaille[i + 1] || ""}</td>
