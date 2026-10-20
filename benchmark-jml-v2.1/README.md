@@ -156,3 +156,22 @@ depuis les hypothèses archivées du test v2.1 et recoupées par une mesure ind�
 Les deux ensembles qui contiennent MMS-1B sont sous **licence non commerciale** (celle de MMS) : c'est pourquoi le système de
 l'API et le modèle nommé « best » n'utilisent pas MMS, bien que `w2vb_mms_omni` soit légèrement meilleur (14,15 contre 14,19).
 Les fichiers de ces ensembles sont dans le dépôt privé `JaimeMaLangue/fon-meilleur-asr`, dossier `modele-final-vote-v1`.
+
+## 10. ROVER de l'auteur de fonasr : `asrDIL/fon-asr-rover3-fonasr_xlsr_omni-v1` (20/10/2026)
+
+Migration : `supabase/migrations/20261020120000_jml_v2_1_rover_fonasr.sql` (1 ligne, rejouable). Vote mot à mot de JML
+(`inference/vote.py`, code inchangé), avec **fonasr** (asrDIL, w2v-BERT 2.0 en pièces syllabiques, LM 4-gramme + rescorage LSTM)
+à la place du w2v-BERT-cpt de JML, plus XLS-R-1B-cpt + KenLM et omniASR LLM-1B v2 glouton de JML. Contrôle : le même code
+redonne exactement le vote de l'API JML sur les 6 382 énoncés. fonasr 0.9 produit les mêmes sorties que la 0.8 évaluée le
+13/10 (poids, modèles de langue et décodage identiques ; seules des options désactivées par défaut changent).
+
+| % | WER avec tons | CER avec tons | WER sans tons | CER sans tons |
+|---|---|---|---|---|
+| **Test complet (6 382)** : ROVER fonasr | **13,78** | 5,29 | **9,41** | 4,15 |
+| Test complet : vote JML (API) | 14,22 | 5,37 | 9,69 | 4,20 |
+| **Sans fuite (2 674 énoncés, 19 voix jamais entendues par fonasr)** : ROVER fonasr | **13,41** | 4,72 | 8,82 | 3,54 |
+| Sans fuite : vote JML (API) | 13,64 | 4,70 | 8,92 | 3,51 |
+
+Écart apparié par locuteur (ROVER fonasr − vote JML) : test complet −0,45 [−0,60 ; −0,30] avec tons (p < 0,001) ; **sans fuite
+−0,23 [−0,45 ; −0,04] avec tons (p = 0,03)**, −0,09 [−0,29 ; +0,08] sans tons (non significatif). `contamination_flag = true` :
+fonasr a entendu 41 des 60 voix du test ; la ligne « sans fuite » est la comparaison équitable.
