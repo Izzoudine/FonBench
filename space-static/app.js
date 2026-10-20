@@ -167,6 +167,9 @@ function urlModele(id, revision) {
   }
   if (id.startsWith("JML/pilote-")) {
     const p = id.slice("JML/pilote-".length);
+    // Les deux seuls pilotes dont les poids (pas 5 000) ont été gardés.
+    if (["tetes-transducteur-w2vbert-cpt", "w2vbert-cpt-car"].includes(p))
+      return `${ARCHIVE_JML}/tree/main/resultats/v21-pilote-${p}`;
     return HYP_JML + (PILOTES_HYP[p] || `v21-pilote-${p}__bench__hyp-test-glouton.jsonl`);
   }
   const rev = (revision || "").split(/[#:]/)[0];
