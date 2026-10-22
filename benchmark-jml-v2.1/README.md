@@ -175,3 +175,23 @@ redonne exactement le vote de l'API JML sur les 6 382 énoncés. fonasr 0.9 prod
 Écart apparié par locuteur (ROVER fonasr − vote JML) : test complet −0,45 [−0,60 ; −0,30] avec tons (p < 0,001) ; **sans fuite
 −0,23 [−0,45 ; −0,04] avec tons (p = 0,03)**, −0,09 [−0,29 ; +0,08] sans tons (non significatif). `contamination_flag = true` :
 fonasr a entendu 41 des 60 voix du test ; la ligne « sans fuite » est la comparaison équitable.
+
+## 11. Système de `/transcribe` (API JML) depuis le 20/10/2026 : `JaimeMaLangue/fon-best-asr-rover3-fonasr_w2vb_omni-v1`
+
+Migration : `supabase/migrations/20261021120000_jml_v2_1_rover_fonasr_w2vb.sql` (1 ligne, rejouable). Même vote mot à mot de JML
+(`inference/vote.py`, code inchangé, ordre fonasr, w2v-BERT, LLM) que la section 10, avec le **w2v-BERT-cpt + KenLM de JML à la
+place de XLS-R-1B-cpt** : fonasr (asrDIL, LM + rescorage LSTM) + w2v-BERT-cpt + KenLM + omniASR LLM-1B v2 glouton. Hypothèses
+archivées, aucune nouvelle inférence. C'est le système servi par `/transcribe` depuis le 20/10/2026 23:42 UTC (choisi sur les noms
+et les montants, en plus du WER).
+
+| % | WER avec tons | CER avec tons | WER sans tons | CER sans tons |
+|---|---|---|---|---|
+| **Test complet (6 382)** : ROVER fonasr / w2v-BERT / LLM | **13,71** | **5,27** | **9,37** | 4,15 |
+| Test complet : ROVER fonasr / XLS-R / LLM (section 10) | 13,78 | 5,29 | 9,41 | 4,15 |
+| **Sans fuite (2 674 énoncés, 19 voix jamais entendues par fonasr)** : ROVER fonasr / w2v-BERT / LLM | **13,38** | 4,72 | 8,82 | 3,56 |
+| Sans fuite : ROVER fonasr / XLS-R / LLM (section 10) | 13,41 | 4,72 | 8,82 | 3,54 |
+
+Écart apparié par locuteur (w2v-BERT − XLS-R) : test complet −0,07 [−0,16 ; +0,03] avec tons (p = 0,16) ; sans fuite −0,02
+[−0,16 ; +0,11] (p = 0,76) → **non significatifs** : les deux ROVER sont à égalité en WER. Sur le test complet, noms propres
+(mots à majuscule hors début de phrase) écrits exactement : 89,8 % contre 89,2 % ; mots-nombres : 95,9 % dans les deux cas.
+`contamination_flag = true` : fonasr a entendu 41 des 60 voix du test ; la ligne « sans fuite » est la comparaison équitable.
