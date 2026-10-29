@@ -1,0 +1,15 @@
+# ZeroGPU : version de torch acceptée par ZeroGPU, roues CUDA (pas d'index /whl/cpu)
+torch==2.8.0
+spaces
+# transformers 4.x : versions des juges (bench/requirements-score.txt : >=4.45)
+transformers>=4.45,<5
+huggingface_hub>=0.25,<1.0
+rapidfuzz>=3.0
+pandas>=2.0
+numpy>=1.26
+soundfile>=0.12
+imageio-ffmpeg>=0.5
+sentencepiece
+safetensors
+scipy
+librosa
