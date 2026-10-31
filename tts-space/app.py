@@ -37,7 +37,7 @@ JUGE = "jml-w2vbert"  # décision du 29/10/2026 : seul le juge JML est utilisé
 NOMS_PARTIES = {"parole_courante": "Parole courante", "conversation": "Conversation", "bible": "Bible", "bonus_marche": "Bonus marché"}
 TRANCHE = 24  # phrases par créneau GPU
 # RTF (GPU, CPU) relevés dans code/README.md du banc, §5 ; absents des JSON de résultats
-RTF = {"omnivoice": ("0,13–0,18", "5,6–17"), "vits220k_bible": ("0,01", "0,17"), "mms_a1c_bible": ("—", "1,29 (Cloud Run)")}
+RTF = {"omnivoice": ("0,13–0,18", "5,6–17"), "vits220k_bible": ("0,01", "0,17"), "mms_a1c_bible": ("0,027 (T4)", "1,29 (Cloud Run)")}  # T4 : Kaggle, 31/10/2026, 362 phrases
 
 
 def charger_test():
@@ -184,7 +184,7 @@ c'est un niveau de référence, pas un plafond absolu, car ils peuvent être bru
 **Colonnes.** WER = moyenne des 3 parties. CER et Sans tons (WER sans les tons) = même moyenne pour ces mesures. Les colonnes
 Parole courante, Conversation, Bible et Bonus marché donnent le WER de chaque partie. Toutes ces valeurs sont en %.
 La vitesse se compare sur GPU et sur CPU : RTF = temps de calcul ÷ durée de l'audio produit (sous 1 : plus vite que le temps réel).
-GPU : NVIDIA L40S ; CPU : 8 cœurs, sauf mms_a1c_bible mesuré sur le CPU de Cloud Run. — = non mesuré. Manquants = phrases sans audio dans l'envoi, comptées entièrement fausses.
+GPU : NVIDIA L40S ; CPU : 8 cœurs, sauf mms_a1c_bible mesuré sur un GPU T4 et le CPU de Cloud Run. — = non mesuré. Manquants = phrases sans audio dans l'envoi, comptées entièrement fausses.
 
 **Règles.** Aucun entraînement ni réglage sur les phrases ou locuteurs du test. Texte de la colonne `text` tel quel, aucune
 retouche. Un fichier `<id>.wav` (ou `.flac`) par phrase, toute fréquence. **Fichier manquant = phrase entièrement fausse**, sauf
