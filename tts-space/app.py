@@ -36,6 +36,8 @@ FICHIER_TEST = "test_v2.csv"
 JUGE = "jml-w2vbert"  # décision du 29/10/2026 : seul le juge JML est utilisé
 NOMS_PARTIES = {"parole_courante": "Parole courante", "conversation": "Conversation", "bible": "Bible", "bonus_marche": "Bonus marché"}
 TRANCHE = 24  # phrases par créneau GPU
+# RTF (GPU, CPU) relevés dans code/README.md du banc, §5 ; absents des JSON de résultats
+RTF = {"omnivoice": ("0,13–0,18", "5,6–17"), "vits220k_bible": ("0,01", "0,17"), "mms_a1c_bible": ("—", "1,29 (Cloud Run)")}
 
 
 def charger_test():
@@ -78,19 +80,19 @@ def tableau(resultats):
             continue
         m, j = r.get("meta") or {}, r["juges"][JUGE]
         pp = j.get("par_partie", {})
-        ligne = {"Système": ("🎙️ " if r["system"] == "humain" else "") + r["system"], "Voix": m.get("voix", ""),
-                 "Classement (WER)": j.get("classement"), "Classement (CER)": moyenne(pp, "cer"),
-                 "Classement (WER sans tons)": moyenne(pp, "wer_sans_tons")}
+        nom_sys = f"[{r['system']}](https://huggingface.co/{m['hf']})" if m.get("hf") else r["system"]
+        ligne = {"Système": ("🎙️ " if r["system"] == "humain" else "") + nom_sys,
+                 "WER": j.get("classement"), "CER": moyenne(pp, "cer"), "Sans tons": moyenne(pp, "wer_sans_tons")}
         for p, nom in NOMS_PARTIES.items():
-            ligne[f"WER {nom}"] = pp.get(p, {}).get("wer")
-            ligne[f"CER {nom}"] = pp.get(p, {}).get("cer")
+            ligne[nom] = pp.get(p, {}).get("wer")
+        ligne["RTF GPU (L40S)"], ligne["RTF CPU (8 cœurs)"] =RTF.get(r["system"], ("—", "—"))
         ligne.update({"Usage commercial": m.get("commercial", ""), "Manquants": len(r.get("fichiers_manquants", [])),
                       "Date": r.get("date", "")})
         lignes.append(ligne)
     df = pd.DataFrame(lignes)
     if not len(df):
         return df
-    df = df.sort_values("Classement (WER)", na_position="last").reset_index(drop=True)
+    df = df.sort_values("WER", na_position="last").reset_index(drop=True)
     df.insert(0, "#", range(1, len(df) + 1))
     return df
 
@@ -179,6 +181,11 @@ langue) retranscrit l'audio. Plus la transcription est proche du texte, plus la 
 **Classement = moyenne du WER des 3 parties**, plus bas = meilleur. La ligne 🎙️ note les vrais enregistrements avec le même juge :
 c'est un niveau de référence, pas un plafond absolu, car ils peuvent être bruités.
 
+**Colonnes.** WER = moyenne des 3 parties. CER et Sans tons (WER sans les tons) = même moyenne pour ces mesures. Les colonnes
+Parole courante, Conversation, Bible et Bonus marché donnent le WER de chaque partie. Toutes ces valeurs sont en %.
+La vitesse se compare sur GPU et sur CPU : RTF = temps de calcul ÷ durée de l'audio produit (sous 1 : plus vite que le temps réel).
+GPU : NVIDIA L40S ; CPU : 8 cœurs, sauf mms_a1c_bible mesuré sur le CPU de Cloud Run. — = non mesuré. Manquants = phrases sans audio dans l'envoi, comptées entièrement fausses.
+
 **Règles.** Aucun entraînement ni réglage sur les phrases ou locuteurs du test. Texte de la colonne `text` tel quel, aucune
 retouche. Un fichier `<id>.wav` (ou `.flac`) par phrase, toute fréquence. **Fichier manquant = phrase entièrement fausse**, sauf
 pour le bonus, noté seulement s'il est produit. L'intelligibilité n'est pas le naturel : ni ressemblance de voix, ni prosodie.
@@ -188,7 +195,8 @@ with gr.Blocks(title="fon-tts-bench") as demo:
     gr.Markdown("# 🇧🇯 fon-tts-bench — classement TTS fon (privé)")
     gr.Markdown(REGLES)
     with gr.Tab("Classement"):
-        table = gr.Dataframe(interactive=False, wrap=True)
+        table = gr.Dataframe(interactive=False, wrap=True,
+                             datatype=["number", "markdown"] + ["number"] * 7 + ["str", "str", "str", "number", "str"])
         rb = gr.Button("Rafraîchir")
     with gr.Tab("Noter un système"):
         with gr.Row():
