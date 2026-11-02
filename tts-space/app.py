@@ -41,6 +41,11 @@ TRANCHE = 24  # phrases par créneau GPU
 # du dépôt du modèle (EPYC 9555P, 8 fils, bf16, 16 pas)
 RTF = {"jml_voix_fon": ("0,43 (T4)", "0,79 (EPYC, 16 pas)"), "omnivoice": ("0,13–0,18", "5,6–17"), "vits220k_bible": ("0,01", "0,17"),
        "mms_a1c_bible": ("0,027 (T4)", "1,29 (Cloud Run)")}
+# voix livrées avec chaque modèle (fiches et fichiers des dépôts HF : voix/*.pt, voix.json, speakers.pth)
+VOIX = {"jml_voix_fon": "3 : homme2, homme (Bible), femme ; + clonage",
+        "omnivoice": "7 : bible, femme, femme2, femme3, homme1, homme2, l51 ; + clonage",
+        "vits220k_bible": "74 voix fixes (bible, voix JML, BIVARIANT) ; pas de clonage",
+        "mms_a1c_bible": "1 : lecteur de la Bible ; pas de clonage"}
 
 
 def charger_test():
@@ -84,7 +89,7 @@ def tableau(resultats):
         m, j = r.get("meta") or {}, r["juges"][JUGE]
         pp = j.get("par_partie", {})
         nom_sys = f"[{r['system']}](https://huggingface.co/{m['hf']})" if m.get("hf") else r["system"]
-        ligne = {"Système": ("🎙️ " if r["system"] == "humain" else "") + nom_sys,
+        ligne = {"Système": ("🎙️ " if r["system"] == "humain" else "") + nom_sys, "Voix disponibles": VOIX.get(r["system"], "—"),
                  "WER": j.get("classement"), "CER": moyenne(pp, "cer"), "Sans tons": moyenne(pp, "wer_sans_tons")}
         for p, nom in NOMS_PARTIES.items():
             ligne[nom] = pp.get(p, {}).get("wer")
@@ -184,7 +189,8 @@ langue) retranscrit l'audio. Plus la transcription est proche du texte, plus la 
 **Classement = moyenne du WER des 3 parties**, plus bas = meilleur. La ligne 🎙️ note les vrais enregistrements avec le même juge :
 c'est un niveau de référence, pas un plafond absolu, car ils peuvent être bruités.
 
-**Colonnes.** WER = moyenne des 3 parties. CER et Sans tons (WER sans les tons) = même moyenne pour ces mesures. Les colonnes
+**Colonnes.** Voix disponibles = voix livrées avec le modèle (« + clonage » : il imite aussi une voix à partir d'un court
+extrait). WER = moyenne des 3 parties. CER et Sans tons (WER sans les tons) = même moyenne pour ces mesures. Les colonnes
 Parole courante, Conversation, Bible et Bonus marché donnent le WER de chaque partie. Toutes ces valeurs sont en %.
 La vitesse se compare sur GPU et sur CPU : RTF = temps de calcul ÷ durée de l'audio produit (sous 1 : plus vite que le temps réel).
 GPU : NVIDIA L40S ; CPU : 8 cœurs, sauf les valeurs marquées (T4 : Kaggle ; Cloud Run ; EPYC : chiffre donné par l'auteur du modèle, 16 pas). — = non mesuré. Manquants = phrases sans audio dans l'envoi, comptées entièrement fausses.
@@ -199,7 +205,7 @@ with gr.Blocks(title="fon-tts-bench") as demo:
     gr.Markdown(REGLES)
     with gr.Tab("Classement"):
         table = gr.Dataframe(interactive=False, wrap=True,
-                             datatype=["number", "markdown"] + ["number"] * 7 + ["str", "str", "str", "number", "str"])
+                             datatype=["number", "markdown", "str"] + ["number"] * 7 + ["str", "str", "str", "number", "str"])
         rb = gr.Button("Rafraîchir")
     with gr.Tab("Noter un système"):
         with gr.Row():
